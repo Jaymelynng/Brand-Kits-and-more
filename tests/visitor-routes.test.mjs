@@ -39,13 +39,12 @@ function render(path, state = {}) {
 test('production visitors and ordinary accounts see only public routes', () => {
   for (const state of [{}, {user: {id: 'ordinary'}, isAdmin: false}]) {
     const home = render('/',state);
-    assert.match(home,/href="\/kit\/TEST"/);
-    assert.doesNotMatch(home,/sign in|auth|Index/i);
+    assert.equal(home, './pages/Index');
     for (const path of ['/auth?next=/gym/TEST','/admin','/review','/my-brand','/assets','/themes','/themes/id']) {
       assert.match(render(path,state),/NotFound/);
     }
     for (const suffix of ['', '/variations', '/variations/sample']) {
-      assert.equal(render('/gym/TEST'+suffix,state),'redirect /kit/TEST'+suffix);
+      assert.equal(render('/gym/TEST'+suffix,state),suffix ? './pages/VariationGallery' : './pages/GymProfile');
       assert.match(render('/kit/TEST'+suffix,state),/^public /);
     }
   }

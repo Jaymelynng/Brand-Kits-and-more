@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, lazy } from "react";
 import { useNavigate } from "react-router-dom";
 import { useGyms } from "@/hooks/useGyms";
 import { useAuth } from "@/hooks/useAuth";
@@ -14,7 +14,10 @@ import { useToast } from "@/hooks/use-toast";
 import { ChevronUp, Shield } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
+const Auth = lazy(() => import("./Auth"));
+
 const Index = () => {
+  const [promptOpen, setPromptOpen] = useState(false);
   const { data: gyms = [], isLoading, error, refetch, isFetching } = useGyms();
   const { user, isAdmin, loading: authLoading, signOut } = useAuth();
   const [editMode, setEditMode] = useState(false);
@@ -28,7 +31,7 @@ const Index = () => {
 
   const { onTap: onSecretTap, remaining: tapsLeft } = useSecretTap({
     taps: 5,
-    onUnlock: () => isAdmin && navigate("/admin"),
+    onUnlock: () => { if (isAdmin) navigate("/admin"); else setPromptOpen(true); },
   });
 
   const filteredGyms = useMemo(() => {
@@ -225,6 +228,8 @@ const Index = () => {
     });
   };
 
+  if (promptOpen && !isAdmin) return <Auth onClose={() => setPromptOpen(false)} />;
+
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ background: 'hsl(var(--brand-white))' }}>
@@ -259,7 +264,7 @@ const Index = () => {
         onSelectAll={selectAllGyms}
         onClearAll={deselectAllGyms}
         onSecretTap={onSecretTap}
-        tapsLeft={tapsLeft}
+        tapsLeft={isAdmin ? tapsLeft : null}
         onOpenInventory={isAdmin ? () => navigate('/admin?tab=inventory') : undefined}
       />
 
@@ -275,7 +280,7 @@ const Index = () => {
                 <GymCard
                   key={gym.id}
                   gym={gym}
-                  editMode={editMode}
+                  editMode={isAdmin && editMode}
                   showAllLogos={false}
                   selected={selectedGyms.has(gym.code)}
                   onToggleSelect={toggleGymSelection}
@@ -304,7 +309,7 @@ const Index = () => {
         <AdminToolkit
           isOpen={isAdminToolkitOpen}
           onClose={() => setIsAdminToolkitOpen(false)}
-          editMode={editMode}
+          editMode={isAdmin && editMode}
           onToggleEditMode={toggleEditMode}
           onAddNewGym={() => setIsAddModalOpen(true)}
         />

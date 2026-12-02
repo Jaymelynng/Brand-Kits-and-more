@@ -77,7 +77,7 @@ export const BulkActionBar = ({
         }}
       >
         {/* Who is loaded */}
-        <div className="leading-tight" onClick={onSecretTap} title="">
+        <div className="leading-tight select-none touch-manipulation" onClick={onSecretTap} title="">
           <div
             key={selected.length}
             className="animate-in fade-in zoom-in-95 text-[15px] font-extrabold duration-200"
