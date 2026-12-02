@@ -1,5 +1,4 @@
-import { useState, useEffect } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -7,23 +6,10 @@ import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 
-const Auth = () => {
+const Auth = ({ onClose }: { onClose: () => void }) => {
   const [pin, setPin] = useState("");
   const [loading, setLoading] = useState(false);
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const requestedReturn = searchParams.get('returnTo') || searchParams.get('next');
-  const returnTo = requestedReturn && /^\/gym\/[A-Za-z0-9-]+$/.test(requestedReturn) ? requestedReturn : '/';
   const { toast } = useToast();
-
-  useEffect(() => {
-    // Check if user is already logged in
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session) {
-        navigate(returnTo);
-      }
-    });
-  }, [navigate, returnTo]);
 
   const handlePinComplete = async (value: string) => {
     if (value.length !== 4 || loading) return;
@@ -88,7 +74,7 @@ const Auth = () => {
         title: "Welcome back!",
         description: "Access granted.",
       });
-      navigate(returnTo);
+      onClose();
     } catch (error) {
       console.error('Unexpected error:', error);
       toast({
@@ -112,7 +98,7 @@ const Auth = () => {
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle className="text-2xl text-center" style={{ color: 'hsl(var(--brand-rose-gold))' }}>
-            Admin Access
+            Enter PIN
           </CardTitle>
           <CardDescription className="text-center">
             Enter your 4-digit PIN
@@ -121,6 +107,8 @@ const Auth = () => {
         <CardContent>
           <div className="flex flex-col items-center space-y-6 py-4">
             <InputOTP
+              autoFocus
+              aria-label="PIN"
               maxLength={4}
               value={pin}
               onChange={(value) => {
@@ -156,6 +144,7 @@ const Auth = () => {
               </InputOTPGroup>
             </InputOTP>
             
+            <Button variant="ghost" onClick={onClose} disabled={loading}>Cancel</Button>
             {loading && (
               <div className="flex items-center gap-2 text-muted-foreground">
                 <Loader2 className="h-4 w-4 animate-spin" />

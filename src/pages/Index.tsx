@@ -26,11 +26,9 @@ const Index = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
 
-  // Five taps on the gym counter is the admin door. Signed in it opens the
-  // toolkit; otherwise it goes to sign-in. Nothing on the page advertises it.
   const { onTap: onSecretTap, remaining: tapsLeft } = useSecretTap({
     taps: 5,
-    onUnlock: () => navigate(isAdmin ? "/admin" : "/auth"),
+    onUnlock: () => isAdmin && navigate("/admin"),
   });
 
   const filteredGyms = useMemo(() => {
@@ -40,21 +38,7 @@ const Index = () => {
   }, [gyms, searchQuery]);
 
   const handleAdminClick = () => {
-    if (!user) {
-      toast({
-        title: "Admin Login Required",
-        description: "Please sign in to access admin features",
-      });
-      navigate("/auth");
-    } else if (!isAdmin) {
-      toast({
-        title: "Access Denied",
-        description: "You need admin privileges to access this feature",
-        variant: "destructive",
-      });
-    } else {
-      setIsAdminToolkitOpen(true);
-    }
+    if (user && isAdmin) setIsAdminToolkitOpen(true);
   };
 
   const handleSignOut = async () => {

@@ -63,7 +63,7 @@ export default function Admin() {
   });
 
   if (loading) return <div className="admin-loading" role="status">Loading administration…</div>;
-  if (!user) return <Navigate to="/auth" replace />;
+  if (!user) return <Navigate to="/" replace />;
   if (!isAdmin) return <div className="admin-loading"><Shield size={36} /><h1>Administrator access required</h1><button className="admin-action" onClick={() => navigate('/')}>Back to brand kits</button></div>;
 
   const changeTab = (tab: AdminTab) => { setParams({ tab }); main.current?.scrollTo({ top: 0 }); };

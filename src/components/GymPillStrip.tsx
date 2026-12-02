@@ -3,7 +3,7 @@ import { useGyms } from "@/hooks/useGyms";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { ExternalLink, Home, LayoutGrid, LogIn, Settings } from "lucide-react";
+import { ExternalLink, Home, LayoutGrid, Settings } from "lucide-react";
 
 interface GymPillStripProps {
   // Dashboard mode props (only used on front page)
@@ -177,25 +177,6 @@ export const GymPillStrip = ({
 
       {/* Only rendered when signed in as admin. Logged out - which is what a
           vendor following a /kit/ link is - none of this exists in the DOM. */}
-      {/* Signed out, this is the only way in, so it is a labelled button and
-          not a gesture. It costs a vendor nothing to see - it just says the
-          site has an owner - and it costs her nothing to find. */}
-      {!readOnly && !isAdmin && isDashboard && (
-        <button
-          onClick={() => navigate("/auth")}
-          title="Sign in"
-          className="order-first flex shrink-0 items-center gap-1.5 self-center rounded-full px-3 py-2 text-[11px] font-extrabold transition-transform duration-150 hover:scale-105"
-          style={{
-            background: "transparent",
-            color: "#8FA3B4",
-            border: "1.5px solid #35424F",
-          }}
-        >
-          <LogIn className="h-3.5 w-3.5" strokeWidth={2.5} />
-          SIGN IN
-        </button>
-      )}
-
       {isAdmin && !readOnly && (
         <div className="order-first flex shrink-0 items-center gap-1.5 self-center pr-2">
           <button

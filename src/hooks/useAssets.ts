@@ -67,8 +67,9 @@ export const useAssetTypes = () => {
 };
 
 // Fetch all asset categories
-export const useAssetCategories = () => {
+export const useAssetCategories = (enabled = true) => {
   return useQuery({
+    enabled,
     queryKey: ['asset-categories'],
     queryFn: async (): Promise<AssetCategory[]> => {
       const { data, error } = await supabase

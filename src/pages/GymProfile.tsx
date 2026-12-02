@@ -1,4 +1,4 @@
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { GymPillStrip } from "@/components/GymPillStrip";
 import { KitActivityTracker } from "@/components/KitActivityTracker";
 import type { GymLogo } from "@/hooks/useGyms";
@@ -81,7 +81,6 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
    * the vendor never signing in. This makes the URL itself decide.
    */
   const isAdmin = isAdminUser && !solo;
-  const navigate = useNavigate();
   
   // Find gym
   const gym = gyms.find(g => g.code === gymCode || g.id === gymCode);
@@ -92,8 +91,8 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
   const [orderEditor, setOrderEditor] = useState<{ logos: GymLogo[]; label: string } | null>(null);
   
   // Asset system hooks
-  const { data: gymAssets = [] } = useGymAssets(gym?.id);
-  const { data: categories = [] } = useAssetCategories();
+  const { data: gymAssets = [] } = useGymAssets(isAdmin ? gym?.id : undefined);
+  const { data: categories = [] } = useAssetCategories(isAdmin);
   const { data: logoCategories = [] } = useLogoCategories();
   const { data: logoTags = [] } = useLogoTags();
   const toggleTag = useToggleLogoTag();
@@ -152,15 +151,11 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
   const [logoBgMode, setLogoBgMode] = useState<'light' | 'dark'>('light');
   const [downloadingZip, setDownloadingZip] = useState(false);
   const [showVideoManager, setShowVideoManager] = useState(false);
-  // Five taps on the hero mark is the way back in. Signed in as admin it opens
-  // the video manager; otherwise it goes to sign-in and returns you here.
-  const { onTap: onSecretTap, remaining: tapsLeft } = useSecretTap({
+  const { onTap, remaining: tapsLeft } = useSecretTap({
     taps: 5,
-    onUnlock: () => {
-      if (isAdmin) setShowVideoManager(true);
-      else if (!solo) navigate(`/auth?next=/gym/${gymCode}`);
-    },
+    onUnlock: () => { if (isAdmin) setShowVideoManager(true); },
   });
+  const onSecretTap = isAdmin ? onTap : () => {};
   const fileInputRef = useRef<HTMLInputElement>(null);
   const elementFileInputRef = useRef<HTMLInputElement>(null);
   const uploadCardRef = useRef<HTMLDivElement>(null);
@@ -458,27 +453,7 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
   const handleFileUpload = (files: File[]) => {
     if (!gym) return;
     
-    if (!user) {
-      toast({
-        title: "Authentication Required",
-        description: "Please sign in to upload logos",
-        variant: "destructive",
-        action: (
-          <Button 
-            size="sm" 
-            onClick={() => navigate('/auth')}
-            style={{ 
-              background: 'hsl(var(--brand-rose-gold))',
-              color: 'white'
-            }}
-          >
-            Sign In
-          </Button>
-        ),
-      });
-      return;
-    }
-
+    if (!user) return;
     if (!isAdmin) {
       toast({
         title: "Admin Access Required",
@@ -1634,12 +1609,9 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
                     <div className="flex min-w-0 flex-col">
                       <div className="mb-2 flex items-center justify-between gap-2">
                         <CardTitle className="flex-1 text-center text-2xl text-white">Primary logos</CardTitle>
-                        {!solo && (isAdmin ? <Button className="h-10 cursor-pointer whitespace-nowrap px-3 text-[15px] font-semibold hover:brightness-110"
+                        {isAdmin && <Button className="h-10 cursor-pointer whitespace-nowrap px-3 text-[15px] font-semibold hover:brightness-110"
                           style={{ background: primaryColor, color: contrast(primaryColor, '#FFFFFF') >= 4.5 ? '#FFFFFF' : '#111111' }}
-                          onClick={() => setOrderEditor({ logos: primaries, label: 'Primary logos' })}>Change order</Button>
-                          : <Button asChild className="h-10 cursor-pointer bg-slate-900 px-3 text-[15px] text-white hover:bg-slate-700">
-                            <Link to={`/auth?returnTo=${encodeURIComponent(`/gym/${gym.code}`)}`}>Edit kit</Link>
-                          </Button>)}
+                          onClick={() => setOrderEditor({ logos: primaries, label: 'Primary logos' })}>Change order</Button>}
                       </div>
                       {/* A continuous width avoids the old 80% to 50% jump. */}
                       {renderCarousel(reel, "primary-logo-slide", true)}
