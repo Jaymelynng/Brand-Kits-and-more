@@ -15,6 +15,8 @@ export function KitActivityPanel() {
   const [offset, setOffset] = useState(0);
   const report = useQuery({ queryKey: ['kit-activity', gymId, days, kind, sessionId, offset],
     queryFn: async () => {
+      const { error: networkError } = await supabase.functions.invoke('kit-activity-preferences', { body: {} });
+      if (networkError) throw new Error('Your current network could not be added to Hide my activity. Use Refresh to try again.');
       const { data, error } = await supabase.rpc('get_kit_activity', { p_days: days, p_gym_id: gymId, p_kind: kind, p_session_id: sessionId, p_offset: offset });
       if (error) throw new Error('Activity could not be loaded. Check your administrator access and try again.');
       const result = data as unknown as ActivityReport;

@@ -17,7 +17,8 @@ Brand libraries for independently branded gyms, with a shared dashboard for bulk
 - The primary carousel supports thumbnails, arrows, dragging and pause/resume. Rotation pauses during inspection, while offscreen, behind a preview, and when the tab is hidden. Reduced-motion preference disables automatic rotation and depth animation.
 - The gallery's Browse kit rail links directly to graphics, colors and fonts. Graphics provides return links to the other sections. Section jumps preserve the page and move keyboard focus to the destination; reduced-motion preference disables smooth scrolling.
 - Preview opens the original image or animation and measures its dimensions, format and transparency. Graphics use the same viewer with email and phone preview widths, light/dark and palette backgrounds, original downloads and next/previous navigation. Previews scale down when the screen is narrower than the requested width. Preview choices do not change the downloaded file.
-- Both working gym pages and public kit pages exclude Retired artwork and the Retired browse category. Retiring remains available through the logo filing controls; use the administrator inventory to browse or restore retired files. Public galleries also exclude Needs review artwork and hide empty categories. Administrators keep the other empty filing categories. Retired database rows are also hidden by RLS from non-admins. These visibility rules do not revoke previously shared public storage URLs.
+- The main gallery excludes Retired artwork. Administrators retain a **Retired** category button: selecting it clears the other categories, search and tags and shows only retired files. Choosing an active category leaves Retired. Public visitors cannot browse Retired or Needs review, and their empty categories are hidden. Administrators retain empty filing categories. Retired database rows are hidden by RLS from non-admins. These visibility rules do not revoke previously shared public storage URLs.
+- **Log out** is visible in the signed-in dashboard/gym header and Administration header. It clears this browser's session and returns to the public dashboard; other browsers keep their own sessions. Saved administrator data is invalidated on sign-out. Visitors opening a shared URL use their own session and role; the link does not carry the owner's login.
 
 ## Downloads
 
@@ -82,7 +83,7 @@ The icon library is organized in `public/brand-elements/<kit-code>/`. Separate V
 | `/admin?tab=inventory` | Cross-gym logo and asset manager (administrator only) |
 | `/review` | Asset review |
 | `/my-brand` | Personal brand settings |
-| `/auth` | Administrator sign-in |
+| `/auth` | Not a registered route; the existing owner PIN prompt opens from the dashboard gesture |
 
 The QR tables and components remain in the repository, but there is no current `/qr-studio` route.
 
@@ -98,7 +99,7 @@ Individual names and source-specific metadata can be edited in place. Bulk edits
 
 ## Kit activity
 
-Settings → **Kit Activity** reports visits, labeled button clicks, opened logo/graphic/example previews and prepared downloads. Filters cover all gyms or one gym, 24 hours / 7 days / 30 days, action type and one browsing session. **Hide my activity** excludes the administrator's privately saved IP addresses from both rows and totals; turning it off restores their inclusion without deleting events. The preference is saved per administrator account and applies across devices. Results use server totals and 100-row pages, refresh every 30 seconds while the panel is open, and show an explicit empty or error state.
+Settings → **Kit Activity** reports visits, labeled button clicks, opened logo/graphic/example previews and prepared downloads. Filters cover all gyms or one gym, 24 hours / 7 days / 30 days, action type and one browsing session. **Hide my activity** excludes the administrator's privately saved IP addresses from both rows and totals; turning it off restores their inclusion without deleting events. Opening or refreshing the report first remembers the current gateway-verified network through `kit-activity-preferences`, preserving earlier networks and the on/off choice. Failed address registration shows an error rather than implying the current network is hidden. The preference is saved per administrator account and applies across devices. Network matching also hides other visitors on that same network; it is not person identification. Results use server totals and 100-row pages, refresh every 30 seconds while the panel is open, and show an explicit empty or error state.
 
 Collection starts when this feature is deployed; historical visits cannot be recovered. The public kit and working gym pages record anonymous activity, except signed-in administrators. A session ID lives in session storage, expires after 30 minutes of inactivity and is not a person identifier. No names, emails, input values, full user agents, query strings or referrer URLs are collected. Events record only gym, action/item label, server timestamp, temporary session ID, coarse device type and gateway IP. Direct Storage URLs, offline PDFs and actions blocked by privacy tools are outside coverage. A prepared download means a file was handed to the browser, not that it was saved or read.
 

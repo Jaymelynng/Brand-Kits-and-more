@@ -7,7 +7,14 @@ const source = readFileSync(new URL('../src/lib/logoGallery.ts', import.meta.url
 const { outputText } = ts.transpileModule(source, { compilerOptions: {
   module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022,
 } });
-const { galleryCategories, logoTitles } = await import('data:text/javascript,' + encodeURIComponent(outputText));
+const { galleryCategories, logoTitles, toggleGalleryCategory } = await import('data:text/javascript,' + encodeURIComponent(outputText));
+
+test('Retired opens alone and cannot mix retired logos into active category filters', () => {
+  assert.deepEqual(toggleGalleryCategory(['Primary logos', 'Variations'], 'Retired'), ['Retired']);
+  assert.deepEqual(toggleGalleryCategory(['Retired'], 'Animation'), ['Animation']);
+  assert.deepEqual(toggleGalleryCategory(['Retired'], 'Retired'), []);
+  assert.deepEqual(toggleGalleryCategory(['Primary logos'], 'Variations'), ['Primary logos', 'Variations']);
+});
 
 test('only the unfiltered visitor opening defaults to primaries', () => {
   assert.deepEqual(galleryCategories(null, false, true, false), ['Primary logos']);

@@ -14,3 +14,6 @@ verify_jwt = true
 
 [functions.kit-activity-locations]
 verify_jwt = true
+
+[functions.kit-activity-preferences]
+verify_jwt = true

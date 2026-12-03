@@ -45,3 +45,10 @@ export function logoTitles(code: string, logos: GymLogo[]): Map<string, string> 
   }
   return titles;
 }
+
+/** Retired is its own view, never mixed into the active category selection. */
+export function toggleGalleryCategory(selected: string[], name: string): string[] {
+  if (name === 'Retired') return selected.includes(name) ? [] : [name];
+  const active = selected.filter(value => value !== 'Retired');
+  return active.includes(name) ? active.filter(value => value !== name) : [...active, name];
+}

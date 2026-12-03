@@ -10,6 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import { AddGymModal } from '@/components/AddGymModal';
 import { LogoCategoryManager } from '@/components/LogoCategoryManager';
 import { KitActivityPanel } from '@/components/KitActivityPanel';
+import { SignOutButton } from '@/components/SignOutButton';
 import { InventoryManager } from '@/components/InventoryManager';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { copyText } from '@/lib/copyText';
@@ -95,6 +96,7 @@ export default function Admin() {
       <button className="admin-back" onClick={() => navigate('/')} aria-label="Back to brand kits"><ArrowLeft size={21} /></button>
       <div className="admin-heading"><h1>Administration</h1><p>{user.email}</p></div>
       <button className="admin-action admin-my-brand" aria-label="My Brand" onClick={() => navigate('/my-brand')}><Sparkles size={17} /><span>My Brand</span></button>
+      <SignOutButton />
     </header>
     <nav className="admin-nav" aria-label="Administration sections">
       <div className="admin-nav-caption"><Shield size={18} /> Workspace settings</div>

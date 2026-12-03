@@ -26,7 +26,7 @@ import { BrandKitDownload } from "@/components/BrandKitDownload";
 import { isActiveLogo } from "@/lib/logoOrder";
 import { contrast, describeColor, luminance, shade } from "@/lib/shade";
 import { heroPoster, logoUsage } from "@/lib/brandExamples";
-import { galleryCategories, logoTitles } from "@/lib/logoGallery";
+import { galleryCategories, logoTitles, toggleGalleryCategory } from "@/lib/logoGallery";
 import { FilingTray } from "@/components/FilingTray";
 import { CategoryRail } from "@/components/CategoryRail";
 import { lazy, Suspense, useState, useRef, useEffect, useMemo, useCallback } from "react";
@@ -810,10 +810,10 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
     () => logoCategories.map(c => c.name),
     [logoCategories]
   );
-  // Retired artwork belongs in the admin inventory, not the gym-page gallery.
+  // Admins can explicitly open Retired; the main gallery uses activeLogos.
   const visibleLogos = useMemo(() => {
     if (!gym) return [];
-    if (isAdmin) return gym.logos.filter(logo => logo.variant !== 'Retired');
+    if (isAdmin) return gym.logos;
     return activeLogos;
   }, [gym, isAdmin, activeLogos]);
 
@@ -1975,16 +1975,17 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
                     // used to list only categories that already had files,
                     // so the moment a gym was cleared down to Uncategorized
                     // the rail vanished and there was nothing to file into.
-                    categories={logoCategories.filter(c => c.name !== 'Retired' && (isAdmin || c.name !== 'Needs review')).map(c => ({
+                    categories={logoCategories.filter(c => isAdmin || !['Retired', 'Needs review'].includes(c.name)).map(c => ({
                       name: c.name,
                       count: visibleLogos.filter(l => (l.variant || 'Uncategorized') === c.name).length,
                     }))}
                     activeCategories={activeCategories}
                     onToggleCategory={(name) => {
                       clearSelection();
-                      setActiveCategories(prev => prev === null
-                        ? (activeCategories.includes(name) ? [] : [name])
-                        : prev.includes(name) ? prev.filter(x => x !== name) : [...prev, name]);
+                      setActiveCategories(toggleGalleryCategory(activeCategories, name));
+                      if (name === 'Retired' || activeCategories.includes('Retired')) {
+                        setActiveTags([]); setLogoSearch('');
+                      }
                     }}
                     onClearCategories={() => { clearSelection(); setActiveCategories([]); setActiveTags([]); setLogoSearch(''); }}
                     total={activeLogos.length}

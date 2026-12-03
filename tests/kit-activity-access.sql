@@ -19,6 +19,8 @@ do $$ begin
   exception when insufficient_privilege then null; end;
   begin perform public.set_kit_activity_filter(true); raise exception 'Public filter write was allowed';
   exception when insufficient_privilege then null; end;
+  begin perform public.remember_kit_activity_address(gen_random_uuid(),'192.0.2.3'); raise exception 'Public network write was allowed';
+  exception when insufficient_privilege then null; end;
 end $$;
 insert into activity_checks values ('Public IPs and reports are inaccessible',true);
 reset role;
@@ -32,6 +34,8 @@ do $$ begin
   begin perform public.get_kit_activity_location_ips(array['192.0.2.1'::inet]); raise exception 'Browser enrichment access';
   exception when insufficient_privilege then null; end;
   begin perform public.set_kit_activity_filter(true); raise exception 'Non-admin filter write';
+  exception when insufficient_privilege then null; end;
+  begin perform public.remember_kit_activity_address(auth.uid(),'192.0.2.3'); raise exception 'Browser network write';
   exception when insufficient_privilege then null; end;
   begin perform public.get_kit_activity(); raise exception 'Non-admin report access';
   exception when insufficient_privilege then null; end;
@@ -103,6 +107,17 @@ insert into activity_checks values('Saved IP filter updates totals and paginatio
 reset role;
 
 set local role service_role;
+do $$ declare u uuid; p public.kit_activity_preferences; begin
+  u := auth.uid();
+  perform public.remember_kit_activity_address(u,'192.0.2.2');
+  perform public.remember_kit_activity_address(u,'192.0.2.2');
+  select * into p from public.kit_activity_preferences where user_id=u;
+  if p.hide_own_activity or cardinality(p.hidden_ips)<>3
+    or not ('192.0.2.1'::inet=any(p.hidden_ips)) then raise exception 'Remember network lost preference, history or deduplication'; end if;
+  begin perform public.remember_kit_activity_address(gen_random_uuid(),'192.0.2.3'); raise exception 'Unknown owner accepted';
+  exception when insufficient_privilege then null; end;
+end $$;
+insert into activity_checks values('New networks append atomically without duplicates or changing the filter choice',true);
 do $$ declare f record; i int; ok boolean; event_id uuid:=gen_random_uuid(); begin
   select * into f from activity_fixture;
   if (select count(*) from public.get_kit_activity_location_ips(array['192.0.2.1'::inet,'192.0.2.99'::inet]))<>1 then

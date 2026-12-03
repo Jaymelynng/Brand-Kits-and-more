@@ -1297,6 +1297,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      remember_kit_activity_address: {
+        Args: { p_ip: unknown; p_user_id: string }
+        Returns: boolean
+      }
       reorder_gym_logos: {
         Args: {
           p_expected_ids: string[]
