@@ -57,7 +57,7 @@ export const GymPillStrip = ({
   const navigate = useNavigate();
   const { gymCode: activeGymCode } = useParams<{ gymCode: string }>();
 
-  const isDashboard = location.pathname === "/";
+  const isDashboard = location.pathname === "/" || location.pathname === "/kits";
 
   // Publish this strip's real height so the bar below can pin directly under
   // it. A hardcoded offset breaks the moment the tiles change size.
@@ -88,20 +88,18 @@ export const GymPillStrip = ({
   }, [activeGymCode, gyms.length]);
 
   const handlePillClick = (gymCode: string) => {
-    if (readOnly) return;
     if (isDashboard && onToggleGymSelection) {
       onToggleGymSelection(gymCode);
-    } else {
+    } else if (!readOnly) {
       navigate(`/gym/${gymCode}`);
     }
   };
 
   const handleCodeClick = (e: React.MouseEvent, gymCode: string) => {
     e.stopPropagation();
-    if (readOnly) return;
     if (isDashboard && onScrollToGym) {
       onScrollToGym(gymCode);
-    } else {
+    } else if (!readOnly) {
       navigate(`/gym/${gymCode}`);
     }
   };
@@ -216,9 +214,9 @@ export const GymPillStrip = ({
               // Inert on a share link, and it must look inert: a button that
               // does nothing when pressed is worse than one that is clearly
               // not for pressing.
-              disabled={readOnly}
+              disabled={readOnly && !isDashboard}
               title={
-                readOnly
+                readOnly && !isDashboard
                   ? gym.name
                   : isDashboard
                     ? `${isSelected ? "Deselect" : "Select"} ${gym.name}`
@@ -226,7 +224,7 @@ export const GymPillStrip = ({
               }
               className={cn(
                 "relative flex items-center justify-center rounded-lg px-1.5 py-1",
-                readOnly ? "cursor-default" : "active:translate-y-[2px]"
+                readOnly && !isDashboard ? "cursor-default" : "cursor-pointer active:translate-y-[2px]"
               )}
               style={{
                 height: "clamp(40px, 4.2vw, 56px)",
@@ -243,7 +241,7 @@ export const GymPillStrip = ({
                 transition: "box-shadow 220ms ease, transform 220ms ease, background 220ms ease, border-color 220ms ease",
               }}
             >
-              {isDashboard && (
+              {isDashboard && !readOnly && (
                 <span
                   className="absolute -right-1 -top-1 z-10 flex h-4 w-4 cursor-pointer items-center justify-center rounded-full opacity-0 transition-opacity duration-200 group-hover:opacity-100"
                   style={{ backgroundColor: primaryColor }}
@@ -268,11 +266,11 @@ export const GymPillStrip = ({
             {/* Code label — click to jump to that gym */}
             <button
               onClick={(e) => handleCodeClick(e, gym.code)}
-              disabled={readOnly}
-              title={readOnly ? gym.name : isDashboard ? `Scroll to ${gym.code}` : `Go to ${gym.code}`}
+              disabled={readOnly && !isDashboard}
+              title={readOnly && !isDashboard ? gym.name : isDashboard ? `Scroll to ${gym.code}` : `Go to ${gym.code}`}
               className={cn(
                 "rounded-full py-1 text-center text-[15px] font-extrabold leading-none tracking-[0.05em] transition-transform duration-150",
-                readOnly ? "cursor-default" : "hover:scale-105"
+                readOnly && !isDashboard ? "cursor-default" : "cursor-pointer hover:scale-105"
               )}
               style={{
                 // Always filled. The halo on the tile above already says what is

@@ -8,6 +8,15 @@ const { makeInventory, filterInventory, selectRange, inventoryUrls, inventoryCha
 const data = { logos: [{id:'a',gym_id:'gym-a',filename:'Same.png',file_url:'/same.png',variant:'Email logos',treatment:'Raised'}, {id:'b',gym_id:'gym-b',filename:'Same.png',file_url:'/same.png',variant:'Retired'}], elements:[], assets:[{id:'s',filename:'Shared.svg',file_url:'https://example.test/shared.svg',is_all_gyms:true}], assignments:[],categories:[] };
 const gyms = [{id:'gym-a',code:'A'},{id:'gym-b',code:'B'},{id:'future-gym',code:'NEW'}];
 const items = makeInventory(data,gyms);
+
+test('a linked library mirror is shown once through its canonical logo, with the current category',()=>{
+  const mirror={id:'a',logo_id:'a',filename:'Old name.png',file_url:'/old.png',category_id:'legacy'};
+  const actual=makeInventory({...data,assets:[...data.assets,mirror],assignments:[{id:'legacy',asset_id:'a',gym_id:'gym-b',file_url:'/old.png'}]},gyms);
+  assert.equal(actual.length,items.length);
+  assert.equal(actual.find(x=>x.id==='a').group,'Email logos');
+  assert.equal(actual.find(x=>x.id==='a').gyms,'A');
+  assert.equal(actual.find(x=>x.id==='a').file_url,'/same.png');
+});
 test('inventory preserves distinct records with shared URLs, retired files and dynamically added gyms',()=>{
   assert.equal(items.length,3);
   const filtered=filterInventory(items,{kind:'',gymIds:new Set(['future-gym']),groups:new Set(),search:'',featured:false});

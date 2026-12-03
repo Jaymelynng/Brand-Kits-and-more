@@ -40,6 +40,7 @@ const App = () => (
               {/* Public share link: visible gym-logo strip, no editing or routes out. */}
               <Route path="/kit/:gymCode" element={<GymProfile solo />} />
               <Route path="/" element={<Index />} />
+              <Route path="/kits" element={<Index readOnly />} />
               <Route path="/gym/:gymCode" element={<GymProfile />} />
               <Route path="/gym/:gymCode/variations" element={<VariationGallery />} />
               <Route path="/gym/:gymCode/variations/:gallerySlug" element={<VariationGallery />} />

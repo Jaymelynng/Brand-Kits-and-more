@@ -13,13 +13,16 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { ChevronUp, Shield } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { isActiveLogo } from '@/lib/logoOrder';
 
 const Auth = lazy(() => import("./Auth"));
 
-const Index = () => {
+const Index = ({ readOnly = false }: { readOnly?: boolean }) => {
   const [promptOpen, setPromptOpen] = useState(false);
-  const { data: gyms = [], isLoading, error, refetch, isFetching } = useGyms();
-  const { user, isAdmin, loading: authLoading, signOut } = useAuth();
+  const { data: savedGyms = [], isLoading, error, refetch, isFetching } = useGyms();
+  const { user, isAdmin: adminSession, loading: authLoading, signOut } = useAuth();
+  const isAdmin = adminSession && !readOnly;
+  const gyms = useMemo(() => isAdmin ? savedGyms : savedGyms.map(gym => ({ ...gym, logos: gym.logos.filter(isActiveLogo) })), [savedGyms, isAdmin]);
   const [editMode, setEditMode] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isAdminToolkitOpen, setIsAdminToolkitOpen] = useState(false);
@@ -31,7 +34,7 @@ const Index = () => {
 
   const { onTap: onSecretTap, remaining: tapsLeft } = useSecretTap({
     taps: 5,
-    onUnlock: () => { if (isAdmin) navigate("/admin"); else setPromptOpen(true); },
+    onUnlock: () => { if (readOnly) return; if (isAdmin) navigate("/admin"); else setPromptOpen(true); },
   });
 
   const filteredGyms = useMemo(() => {
@@ -253,6 +256,7 @@ const Index = () => {
     <div className="min-h-screen" style={{ background: 'linear-gradient(180deg, #e5e7eb 0%, #e6e6e6 50%, #d6c5bf 100%)' }}>
       <div className="flex min-h-screen flex-col">
       <GymPillStrip
+        readOnly={readOnly}
         selectedGyms={selectedGyms}
         onToggleGymSelection={toggleGymSelection}
         onScrollToGym={scrollToGym}
@@ -263,7 +267,7 @@ const Index = () => {
         selectedCodes={selectedGyms}
         onSelectAll={selectAllGyms}
         onClearAll={deselectAllGyms}
-        onSecretTap={onSecretTap}
+        onSecretTap={readOnly ? undefined : onSecretTap}
         tapsLeft={isAdmin ? tapsLeft : null}
         onOpenInventory={isAdmin ? () => navigate('/admin?tab=inventory') : undefined}
       />
@@ -280,6 +284,7 @@ const Index = () => {
                 <GymCard
                   key={gym.id}
                   gym={gym}
+                  readOnly={readOnly}
                   editMode={isAdmin && editMode}
                   showAllLogos={false}
                   selected={selectedGyms.has(gym.code)}
@@ -299,10 +304,10 @@ const Index = () => {
       </div>
 
       {/* Add Gym Modal */}
-      <AddGymModal 
+      {isAdmin && <AddGymModal
         isOpen={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}
-      />
+      />}
 
       {/* Admin Toolkit - Only show if admin */}
       {isAdmin && (

@@ -138,6 +138,6 @@ export const useSetLogoCategory = () => {
       if (!data) throw new Error('The logo changed while you were editing, or it is still the display logo. Review the refreshed card and try again.');
       return data;
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: ['gyms'] }),
+    onSettled: () => Promise.all(['gyms', 'admin-inventory', 'gym-assets', 'all-assets-with-assignments'].map(key => qc.invalidateQueries({ queryKey: [key] }))),
   });
 };

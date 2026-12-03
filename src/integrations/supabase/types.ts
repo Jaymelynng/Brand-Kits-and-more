@@ -261,6 +261,7 @@ export type Database = {
           file_url: string
           filename: string
           id: string
+          logo_id: string | null
           is_all_gyms: boolean
           is_global: boolean
           updated_at: string | null
@@ -273,6 +274,7 @@ export type Database = {
           file_url: string
           filename: string
           id?: string
+          logo_id?: string | null
           is_all_gyms?: boolean
           is_global?: boolean
           updated_at?: string | null
@@ -285,6 +287,7 @@ export type Database = {
           file_url?: string
           filename?: string
           id?: string
+          logo_id?: string | null
           is_all_gyms?: boolean
           is_global?: boolean
           updated_at?: string | null
@@ -1247,6 +1250,10 @@ export type Database = {
       }
     }
     Functions: {
+      save_logo_details: {
+        Args: { p_logo_id: string; p_expected: Json; p_filename: string; p_file_url: string; p_gym_id: string }
+        Returns: Database["public"]["Tables"]["gym_logos"]["Row"]
+      }
       add_variation_gallery_assets: {
         Args: { p_assets: Json; p_gallery_id: string }
         Returns: number

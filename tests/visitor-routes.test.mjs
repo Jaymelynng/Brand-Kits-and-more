@@ -29,7 +29,7 @@ function render(path, state = {}) {
     if (name.startsWith('@/components/')) return {
       Toaster: () => null, PageBoundary: React.Fragment, TooltipProvider: React.Fragment,
     };
-    if (name.startsWith('./pages/')) return {default: ({solo}) => (solo ? 'public ' : '') + name};
+    if (name.startsWith('./pages/')) return {default: ({solo,readOnly}) => (solo || readOnly ? 'public ' : '') + name};
     return require(name);
   }
   new Function('exports','require',outputText)(exports,dependency);
@@ -40,6 +40,7 @@ test('production visitors and ordinary accounts see only public routes', () => {
   for (const state of [{}, {user: {id: 'ordinary'}, isAdmin: false}]) {
     const home = render('/',state);
     assert.equal(home, './pages/Index');
+    assert.equal(render('/kits',state), 'public ./pages/Index');
     for (const path of ['/auth?next=/gym/TEST','/admin','/review','/my-brand','/assets','/themes','/themes/id']) {
       assert.match(render(path,state),/NotFound/);
     }
@@ -54,5 +55,6 @@ test('workspace waits for the role check and share pages stay read-only for admi
   assert.match(render('/admin',{loading:true,isAdmin:true}),/Loading page/);
   assert.match(render('/admin',{isAdmin:true}),/pages\/Admin/);
   assert.match(render('/kit/TEST',{isAdmin:true}),/^public /);
+  assert.equal(render('/kits',{isAdmin:true}), 'public ./pages/Index');
   assert.match(render('/auth',{isAdmin:true}),/NotFound/);
 });

@@ -28,6 +28,8 @@ export function makeInventory(data: InventorySnapshot, gyms: { id: string; code:
     ...data.elements.map(e => ({ ...base('gym_elements', e, [e.gym_id]), kind: 'Graphics' as const,
       filename: e.display_name || e.element_type, file_url: /^\s*</.test(e.svg_data) ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(e.svg_data)}` : e.svg_data, group: e.element_type })),
     ...data.assets.flatMap(a => {
+      // A linked library row is metadata for the logo above, not another logo.
+      if (a.logo_id) return [];
       const assigned = data.assignments.filter(x => x.asset_id === a.id);
       const shared = { kind: 'Library' as const, filename: a.filename, group: data.categories.find(c => c.id === a.category_id)?.name || 'Uncategorized' };
       return [{ ...base('gym_assets', a, assigned.map(x => x.gym_id), !!(a.is_all_gyms || a.is_global)), ...shared, file_url: a.file_url },

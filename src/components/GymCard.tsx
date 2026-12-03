@@ -15,13 +15,14 @@ import { assetFilename, downloadLogoArchive, fetchAssetFile, saveDownload } from
 
 interface GymCardProps {
   gym: GymWithColors;
+  readOnly?: boolean;
   editMode: boolean;
   showAllLogos?: boolean;
   selected?: boolean;
   onToggleSelect?: (code: string) => void;
 }
 
-export const GymCard = ({ gym, editMode, showAllLogos = false, selected = false, onToggleSelect }: GymCardProps) => {
+export const GymCard = ({ gym, editMode, readOnly = false, showAllLogos = false, selected = false, onToggleSelect }: GymCardProps) => {
   const [copiedStates, setCopiedStates] = useState<Record<string, boolean>>({});
   const [uploadProgress, setUploadProgress] = useState<{ total: number; completed: number } | null>(null);
   const [isDragOver, setIsDragOver] = useState(false);
@@ -377,7 +378,7 @@ export const GymCard = ({ gym, editMode, showAllLogos = false, selected = false,
           </div>
 
           {/* Profile Button — directly under logo */}
-          <Link to={`/gym/${gym.code}`} className="block w-full mb-2">
+          <Link to={`/${readOnly ? 'kit' : 'gym'}/${gym.code}`} className="block w-full mb-2">
             <Button className="w-full h-14 cursor-pointer text-base font-extrabold tracking-wide uppercase hover:brightness-110 active:translate-y-px"
                     style={{
                       ...buttonStyle,
