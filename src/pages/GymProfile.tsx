@@ -1236,6 +1236,7 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
       </div>
       <div 
         className="gym-profile min-h-screen"
+        data-gym-code={gym.code}
         data-public-kit={!isAdmin}
         style={{
           background: `

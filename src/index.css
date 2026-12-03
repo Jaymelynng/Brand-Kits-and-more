@@ -274,6 +274,33 @@ All colors MUST be HSL.
 .kit-hero-heading { align-self: center; padding: clamp(24px, 4vw, 58px); }
 .kit-hero-media { position: relative; min-width: 0; width: 100%; aspect-ratio: 16 / 9; }
 .kit-hero-media > video { object-fit: contain; }
+.gym-profile[data-gym-code="AGA"] .kit-hero-media {
+  display: grid;
+  aspect-ratio: auto;
+  max-height: none;
+}
+.gym-profile[data-gym-code="AGA"] .kit-hero-media > video {
+  position: relative;
+  display: block;
+  grid-area: 1 / 1;
+  height: auto;
+  aspect-ratio: auto 4 / 3;
+}
+.gym-profile[data-gym-code="AGA"] .kit-hero-media > .relative {
+  grid-area: 1 / 1;
+}
+@media (min-width: 768px) {
+  .gym-profile[data-gym-code="AGA"] .kit-hero-video {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 4fr);
+  }
+  .gym-profile[data-gym-code="AGA"] .kit-hero-heading {
+    padding: clamp(12px, 1.5vw, 24px);
+  }
+  .gym-profile[data-gym-code="AGA"] .kit-hero-heading h1 {
+    font-size: clamp(21px, 2.1vw, 34px);
+    overflow-wrap: anywhere;
+  }
+}
 .gym-profile .kit-display-logo { height: clamp(160px, 12vw, 190px) !important; }
 .gym-profile .kit-asset-stats { padding-top: 12px; }
 .gym-profile .kit-asset-stats > div:first-child { display: none; }
