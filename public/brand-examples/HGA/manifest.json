@@ -1,0 +1,45 @@
+{
+  "logoRoles": {},
+  "featuredGraphics": [],
+  "examples": [
+    {
+      "id": "playful",
+      "title": "Playful choices \u00b7 Archive",
+      "image": "/brand-examples/HGA/playful.jpg",
+      "description": "Historical design reference \u00b7 2025-09-17. Original Houston Gymnastics Academy campaign.",
+      "principles": [
+        "Original campaign layout, imagery and wording are preserved.",
+        "The logo, brand colors and program choices show the brand in an actual campaign.",
+        "Archive reference only. Historical offers, contacts and links require fresh verification before reuse."
+      ],
+      "source": {
+        "campaign": "%FIRSTNAME% They've got energy. We've got options!",
+        "date": "2025-09-17",
+        "sha256": "00ebb683dedd4e742492dafbe1c7626a21ff39dae3d48f836f6bcd95c353ac1c",
+        "status": "sent",
+        "kind": "sent-campaign-screenshot",
+        "archiveOnly": true,
+        "sendDate": "2025-09-17T12:09:45-05:00",
+        "record": "C:\\Users\\Jayme\\JAYME PROJECTS\\HUB - ACTIVE CAMPAIGN Variable Command Center\\campaign-library\\data\\raw\\HGA\\campaign-188.json",
+        "screenshotUrl": "https://houstongymnastics.img-us3.com/_screenshot_/5e692005-d2f4-4534-ac92-8d7b8fe4f0bc.jpeg",
+        "screenshotSha256": "dfdc6719abd6803d46b8b778c6a41f6b3fecd31bf1df103827776f57b9077116",
+        "preparedPreviewSha256": "b53a7ae95c89b71e852955d22bcae1d52dd21c11952dd7f4a935a05dc00bb7e1",
+        "preparedPreviewDimensions": {
+          "width": 800,
+          "height": 1613
+        },
+        "renderer": "CUA Edge browser screenshot of the local archival wrapper",
+        "originalContentPreserved": true,
+        "verification": {
+          "htmlByteIdentical": true,
+          "previewVisuallyChecked": true,
+          "dateAndArchiveLabelVisible": true,
+          "externalPublication": false
+        }
+      },
+      "kind": "Historical sent campaign",
+      "archiveOnly": true,
+      "html": "/brand-examples/HGA/playful.html"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "logoRoles": {},
+  "featuredGraphics": [],
+  "examples": [
+    {
+      "id": "playful",
+      "title": "Playful choices \u00b7 Archive",
+      "image": "/brand-examples/SGT/playful.jpg",
+      "description": "Historical design reference \u00b7 2025-09-17. Original Scottsdale Gymnastics campaign.",
+      "principles": [
+        "Original campaign layout, imagery and wording are preserved.",
+        "The logo, brand colors and program choices show the brand in an actual campaign.",
+        "Archive reference only. Historical offers, contacts and links require fresh verification before reuse."
+      ],
+      "source": {
+        "campaign": "%FIRSTNAME% They've got energy. We've got options!",
+        "date": "2025-09-17",
+        "sha256": "20e229aa752a4aaa2651a516a1445b9989b51e74099ded185318a6900f2b694e",
+        "status": "sent",
+        "kind": "sent-campaign-screenshot",
+        "archiveOnly": true,
+        "sendDate": "2025-09-17T12:07:13-05:00",
+        "record": "C:\\Users\\Jayme\\JAYME PROJECTS\\HUB - ACTIVE CAMPAIGN Variable Command Center\\campaign-library\\data\\raw\\SGT\\campaign-218.json",
+        "screenshotUrl": "https://scottsdalegymnastics.img-us3.com/_screenshot_/82869b71-3372-4b84-9d41-15b731018f5b.jpeg",
+        "screenshotSha256": "dee9b68d82b20034202f372cfc3f6f8f5955ce692c8cd9720388d3b0daa6aa51",
+        "preparedPreviewSha256": "d30ce1769b7b017f3ca3dfa57189c1c3cd0e09bfbe14cefc10c9e7845dd60ca9",
+        "preparedPreviewDimensions": {
+          "width": 800,
+          "height": 1686
+        },
+        "renderer": "CUA Edge browser screenshot of the local archival wrapper",
+        "originalContentPreserved": true,
+        "verification": {
+          "htmlByteIdentical": true,
+          "previewVisuallyChecked": true,
+          "dateAndArchiveLabelVisible": true,
+          "externalPublication": false
+        }
+      },
+      "kind": "Historical sent campaign",
+      "archiveOnly": true,
+      "html": "/brand-examples/SGT/playful.html"
+    }
+  ]
+}

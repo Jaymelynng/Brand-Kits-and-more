@@ -1,0 +1,45 @@
+{
+  "logoRoles": {},
+  "featuredGraphics": [],
+  "examples": [
+    {
+      "id": "playful",
+      "title": "Playful choices \u00b7 Archive",
+      "image": "/brand-examples/CRR/playful.jpg",
+      "description": "Historical design reference \u00b7 2025-09-17. Original Capital Gymnastics - Round Rock campaign.",
+      "principles": [
+        "Original campaign layout, imagery and wording are preserved.",
+        "The logo, brand colors and program choices show the brand in an actual campaign.",
+        "Archive reference only. Historical offers, contacts and links require fresh verification before reuse."
+      ],
+      "source": {
+        "campaign": "%FIRSTNAME% They've got energy. We've got options!",
+        "date": "2025-09-17",
+        "sha256": "6f4bbe6341f7083f6adb649890056dd8ad9d6e0904f9c4a2c6ea84d7506952af",
+        "status": "sent",
+        "kind": "sent-campaign-screenshot",
+        "archiveOnly": true,
+        "sendDate": "2025-09-17T12:10:06-05:00",
+        "record": "C:\\Users\\Jayme\\JAYME PROJECTS\\HUB - ACTIVE CAMPAIGN Variable Command Center\\campaign-library\\data\\raw\\CRR\\campaign-185.json",
+        "screenshotUrl": "https://capgymrnd.img-us3.com/_screenshot_/e14cc43a-5a46-4668-9111-3f1c5eb2bae6.jpeg",
+        "screenshotSha256": "0de0b9ec6ce87c49f7a4c1ea597193256a0328f4059d198f058fc1c33f6aa99d",
+        "preparedPreviewSha256": "c61408c79e78eeb2e5934be64e3e0c3b0e456f6656106a483990eacbde65427c",
+        "preparedPreviewDimensions": {
+          "width": 800,
+          "height": 1638
+        },
+        "renderer": "CUA Edge browser screenshot of the local archival wrapper",
+        "originalContentPreserved": true,
+        "verification": {
+          "htmlByteIdentical": true,
+          "previewVisuallyChecked": true,
+          "dateAndArchiveLabelVisible": true,
+          "externalPublication": false
+        }
+      },
+      "kind": "Historical sent campaign",
+      "archiveOnly": true,
+      "html": "/brand-examples/CRR/playful.html"
+    }
+  ]
+}

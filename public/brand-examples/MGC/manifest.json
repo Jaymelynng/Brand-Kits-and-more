@@ -1,0 +1,42 @@
+{
+  "logoRoles": {},
+  "featuredGraphics": [],
+  "examples": [
+    {
+      "id": "halloween",
+      "title": "Halloween \u00b7 Archive",
+      "image": "/brand-examples/MGC/halloween.jpg",
+      "description": "Existing October 2026 design \u00b7 Send status unverified. Archive reference only; not a current offer.",
+      "principles": [
+        "The existing source design is preserved without changing its layout or wording.",
+        "The supplied gym-specific logo, name and booking links identify this design.",
+        "Historical promotional wording remains visible for design reference only; send status has not been verified."
+      ],
+      "source": {
+        "campaign": "MGC-a-deal-worth-screaming-about",
+        "date": "October 2026",
+        "sha256": "61719f07f90e19ea9253630dd016ea50300391e94ed630ca5c1738a8548177f0",
+        "status": "unverified",
+        "kind": "existing-html-design",
+        "archiveOnly": true,
+        "record": "C:\\Users\\Jayme\\JAYME PROJECTS\\HUB - ACTIVE CAMPAIGN Variable Command Center\\EMAILS\\2026-10 Halloween 31 Off\\MGC-a-deal-worth-screaming-about.html",
+        "preparedPreviewSha256": "e761160a0e6cfa624cec9f073be5f6120f27c81907df6c2f00f4c9aa8c3a6332",
+        "preparedPreviewDimensions": {
+          "width": 800,
+          "height": 1831
+        },
+        "renderer": "CUA Edge browser screenshot of the local archival wrapper",
+        "originalContentPreserved": true,
+        "verification": {
+          "htmlByteIdentical": true,
+          "previewVisuallyChecked": true,
+          "dateAndArchiveLabelVisible": true,
+          "externalPublication": false
+        }
+      },
+      "kind": "Historical design \u00b7 Send status unverified",
+      "archiveOnly": true,
+      "html": "/brand-examples/MGC/halloween.html"
+    }
+  ]
+}

@@ -3,7 +3,7 @@ import { trackKitActivity } from '@/lib/kitActivity';
 import { Download, Images, X } from 'lucide-react';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { brandPresentation } from '@/lib/brandExamples';
+import { brandPresentation, exampleProvenance } from '@/lib/brandExamples';
 import { assetFilename, fetchAssetFile, saveDownload } from '@/lib/assetFiles';
 import { useToast } from '@/hooks/use-toast';
 
@@ -29,14 +29,14 @@ export function BrandExamples({ code, ink, accent }: { code: string; ink: string
   return <>
     <Button onClick={() => { setImageError(false); setOpen(true); }} className="mt-2 h-10 w-full cursor-pointer gap-2 text-[15px] shadow-sm hover:brightness-90"
       style={{ backgroundColor: ink, color: '#FFFFFF' }}>
-      <Images size={17} /> Brand in use <span>· {examples.length} examples</span>
+      <Images size={17} /> Brand in use <span>· {examples.length} {examples.length === 1 ? 'example' : 'examples'}</span>
     </Button>
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent data-activity-asset={current.title} className="flex max-h-[94dvh] w-[calc(100%-24px)] max-w-5xl flex-col overflow-y-auto rounded-xl border-2 bg-white p-4 text-slate-950 sm:p-6 [&>button]:hidden" style={{ borderColor: accent }}>
         <div className="sticky -top-4 z-10 bg-white pb-3 pt-1 sm:-top-6" data-example-header>
         <div className="pr-12">
           <DialogTitle className="text-2xl">Brand in use</DialogTitle>
-          <DialogDescription className="mt-1 text-[15px] text-slate-950">Adapted from sent campaigns. Design references, not live offers.</DialogDescription>
+          <DialogDescription className="mt-1 text-[15px] text-slate-950">Design references with source details. Historical offers are not current.</DialogDescription>
         </div>
         <DialogClose asChild><button aria-label="Close examples" className="absolute right-0 top-0 flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg hover:brightness-90" style={{ backgroundColor: ink, color: '#FFFFFF' }}><X size={19} /></button></DialogClose>
         <div className="mt-4 grid grid-cols-3 gap-2" role="group" aria-label="Choose a design example">
@@ -51,7 +51,7 @@ export function BrandExamples({ code, ink, accent }: { code: string; ink: string
         <div className="grid min-h-0 gap-5 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
           <div className="flex min-w-0 items-start justify-center rounded-lg bg-slate-100 p-2">
             {imageError ? <p role="alert" className="p-8 text-base">The preview could not load. Close and reopen this example to retry.</p>
-              : <img key={current.id} src={current.image} alt={`${current.title}: adapted ${code} campaign composition`}
+              : <img key={current.id} src={current.image} alt={`${current.title}: ${code} design reference`}
                 className="max-h-[58dvh] w-full object-contain object-top md:max-h-[66dvh]" onError={() => setImageError(true)} />}
           </div>
           <div className="flex min-w-0 flex-col items-start">
@@ -62,7 +62,7 @@ export function BrandExamples({ code, ink, accent }: { code: string; ink: string
                 <span>{principle}</span>
               </li>)}
             </ol>
-            <p className="mt-5 border-t border-slate-200 pt-4 text-[15px] leading-relaxed">Based on a campaign sent {current.source.date}. Layout and typography have been adapted for this guide.</p>
+            <p className="mt-5 border-t border-slate-200 pt-4 text-[15px] leading-relaxed">{exampleProvenance(current)}</p>
             <Button disabled={busy} onClick={download} className="mt-5 h-11 cursor-pointer gap-2 px-5 text-[15px] hover:brightness-90" style={{ backgroundColor: ink, color: '#FFFFFF' }}>
               <Download size={17} />{busy ? 'Downloading…' : 'Download example'}
             </Button>

@@ -13,8 +13,8 @@
   "usageNotes": {
     "https://fwkiadhkxqnlnvmzpgnw.supabase.co/storage/v1/object/public/gym-logos/82b34218-da57-4d72-92f4-206b6d3289eb-review-TIG_Logo_DarkBlueBG_OrangeLetters.png": "Horizontal layouts with a navy background",
     "https://fwkiadhkxqnlnvmzpgnw.supabase.co/storage/v1/object/public/gym-logos/82b34218-da57-4d72-92f4-206b6d3289eb-0.45365681789627166.png": "Square layouts with a navy background",
-    "https://brandkits.mygymtools.com/brand-elements/TIG/TIG_logo-vector-black.svg": "Scalable black artwork · vector reconstruction",
-    "https://brandkits.mygymtools.com/brand-elements/TIG/TIG_logo-vector-white.svg": "Scalable white artwork · vector reconstruction"
+    "https://brandkits.mygymtools.com/brand-elements/TIG/TIG_logo-vector-black.svg": "Scalable black artwork \u00b7 vector reconstruction",
+    "https://brandkits.mygymtools.com/brand-elements/TIG/TIG_logo-vector-white.svg": "Scalable white artwork \u00b7 vector reconstruction"
   },
   "featuredGraphics": [
     "Gloss wave",
@@ -32,11 +32,17 @@
         "Equal cards, consistent buttons and dark text make the choices easy to compare."
       ],
       "source": {
-        "campaign": "%FIRSTNAME% They've got energy. We've got options! ",
+        "campaign": "%FIRSTNAME% They've got energy. We've got options!",
         "date": "2025-09-17",
-        "sha256": "fdf2bde8002825ca0a7e4107b03dbfe6ac11494ad27d0193d67ce93ebb967b32"
+        "sha256": "fdf2bde8002825ca0a7e4107b03dbfe6ac11494ad27d0193d67ce93ebb967b32",
+        "archiveOnly": false,
+        "status": "sent",
+        "kind": "sent-campaign-html",
+        "sendDate": "2025-09-17T12:07:26-05:00",
+        "record": "C:\\Users\\Jayme\\JAYME PROJECTS\\HUB - ACTIVE CAMPAIGN Variable Command Center\\campaign-library\\data\\raw\\TIG\\campaign-247.json"
       },
-      "kind": "Adapted design example"
+      "kind": "Adapted design example",
+      "archiveOnly": false
     },
     {
       "id": "glow",
@@ -50,10 +56,15 @@
       ],
       "source": {
         "campaign": "TIG - CAMP TO CLASS 2026",
-        "date": "2026-08-25",
-        "sha256": "936357d1c6bb3e8f0bfcfdf99b7401515c9c6f251cb8d8b7c4528bedfc26e64f"
+        "date": "August 2026",
+        "sha256": "936357d1c6bb3e8f0bfcfdf99b7401515c9c6f251cb8d8b7c4528bedfc26e64f",
+        "archiveOnly": false,
+        "status": "unverified",
+        "kind": "existing-html-design",
+        "record": "C:\\Users\\Jayme\\JAYME PROJECTS\\HUB - ACTIVE CAMPAIGN Variable Command Center\\EMAILS\\2026-08 Camp to Class\\TIG-Camper-Class-Offer.html"
       },
-      "kind": "Adapted design example"
+      "kind": "Adapted design example",
+      "archiveOnly": false
     },
     {
       "id": "holiday",
@@ -66,11 +77,17 @@
         "The red and gold come from the supplied holiday artwork and sent gift-card campaign."
       ],
       "source": {
-        "campaign": "New Campaign",
-        "date": "2025-11-11",
-        "sha256": "754bf7d7b936da314224c6e89ba9c5f5f312197a73e759ad3e1412d2a300a1ad"
+        "campaign": "Gift Cards Are Live",
+        "date": "2025-11-10",
+        "sha256": "754bf7d7b936da314224c6e89ba9c5f5f312197a73e759ad3e1412d2a300a1ad",
+        "record": "C:\\Users\\Jayme\\JAYME PROJECTS\\HUB - ACTIVE CAMPAIGN Variable Command Center\\campaign-library\\data\\raw\\TIG\\campaign-266.json",
+        "archiveOnly": false,
+        "status": "sent",
+        "kind": "sent-campaign-html",
+        "sendDate": "2025-11-10T19:27:43-06:00"
       },
-      "kind": "Adapted design example"
+      "kind": "Adapted design example",
+      "archiveOnly": false
     }
   ],
   "vectorNote": "The black and white SVG logos are vector reconstructions of the supplied artwork, not original designer masters. Confirm the final production proof with your supplier; embroidery requires a separate stitch file."

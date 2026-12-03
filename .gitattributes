@@ -1,0 +1,2 @@
+# Historical campaign sources are evidence; preserve their exact bytes.
+public/brand-examples/*/*-source.html -text -whitespace

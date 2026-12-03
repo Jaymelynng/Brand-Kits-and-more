@@ -1,0 +1,45 @@
+{
+  "logoRoles": {},
+  "featuredGraphics": [],
+  "examples": [
+    {
+      "id": "playful",
+      "title": "Playful choices \u00b7 Archive",
+      "image": "/brand-examples/CPF/playful.jpg",
+      "description": "Historical design reference \u00b7 2025-09-17. Original Capital Gymnastics - Pflugerville campaign.",
+      "principles": [
+        "Original campaign layout, imagery and wording are preserved.",
+        "The logo, brand colors and program choices show the brand in an actual campaign.",
+        "Archive reference only. Historical offers, contacts and links require fresh verification before reuse."
+      ],
+      "source": {
+        "campaign": "%FIRSTNAME% They've got energy. We've got options!",
+        "date": "2025-09-17",
+        "sha256": "0c9719fafef15e67fb780888d4b98c431a9e1ab6bb22e25145d4f7c718e9790e",
+        "status": "sent",
+        "kind": "sent-campaign-screenshot",
+        "archiveOnly": true,
+        "sendDate": "2025-09-17T12:11:13-05:00",
+        "record": "C:\\Users\\Jayme\\JAYME PROJECTS\\HUB - ACTIVE CAMPAIGN Variable Command Center\\campaign-library\\data\\raw\\CPF\\campaign-190.json",
+        "screenshotUrl": "https://capgympfl.img-us3.com/_screenshot_/7d470936-b4f6-419f-9b9c-a453fc20004e.jpeg",
+        "screenshotSha256": "ea019a9f4633dfe8c446de332e9fe58ca3b3a949e64337db48b4361c1ade6ba9",
+        "preparedPreviewSha256": "24aa86be56cff9b0928387169fe53be64f04feb06b062a6a3d1f460bf12260d6",
+        "preparedPreviewDimensions": {
+          "width": 800,
+          "height": 1728
+        },
+        "renderer": "CUA Edge browser screenshot of the local archival wrapper",
+        "originalContentPreserved": true,
+        "verification": {
+          "htmlByteIdentical": true,
+          "previewVisuallyChecked": true,
+          "dateAndArchiveLabelVisible": true,
+          "externalPublication": false
+        }
+      },
+      "kind": "Historical sent campaign",
+      "archiveOnly": true,
+      "html": "/brand-examples/CPF/playful.html"
+    }
+  ]
+}

@@ -243,8 +243,8 @@ export async function createBrandGuide(kit: BrandKit): Promise<Blob> {
       text(String(i + 1), x + 9, y + 3, 12, '#FFFFFF', 18);
       y = text(principle, x + 41, y, 16, ink, tw - 41) + 24;
     });
-    text('Adapted design example', x, 465, 19, ink, tw, face);
-    text(`Shows how ${kit.gym.name}'s logo, colors and fonts work together.`, x, 491, 12, ink, tw);
+    text(e.archiveOnly ? 'Historical design reference' : 'Adapted design example', x, 465, 19, ink, tw, face);
+    text(`${e.source.status === 'sent' ? 'Source campaign sent' : 'Design; send status unverified'}: ${e.source.date}.`, x, 491, 12, ink, tw);
     text('Download the full-size example in Examples/. It is a design reference, not a send-ready email.', M, 547, 11);
   });
 
@@ -255,7 +255,7 @@ export async function createBrandGuide(kit: BrandKit): Promise<Blob> {
     ['Fonts/', kit.fonts.length ? 'Installable files where available, licenses, saved weights and official sources.' : 'Font-guide.txt records that no font pairings are saved.'],
     ['Colors/', 'Exact HEX/RGB values, CSS variables, JSON and a GIMP-compatible palette.'],
     ...(kit.elements.length ? [[`${elementCollection}/`, `${kit.elements.length} original ${elementCollection.toLowerCase()}. All remain available, including treatments not featured here.`]] : []),
-    ...(kit.examples.length ? [['Examples/', `${kit.examples.length} adapted compositions, with source dates and usage notes. Design references only.`]] : []),
+    ...(kit.examples.length ? [['Examples/', `${kit.examples.length} design references, with source dates and usage notes. Historical offers are not current.`]] : []),
     ...(kit.gym.hero_video_url ? [['Video/', 'The facility introduction from the online kit, in its original video format.']] : []),
     ['Contents.json', 'Artwork inventory with dimensions and verification checksums.'],
   ];

@@ -4,8 +4,9 @@ export interface BrandExample {
   image: string;
   description: string;
   principles: string[];
-  source: { campaign: string; date: string; sha256: string };
+  source: { campaign: string; date: string; sha256: string; status?: 'sent' | 'unverified'; kind?: string };
   kind: string;
+  archiveOnly?: boolean;
 }
 
 export interface BrandPresentation {
@@ -22,6 +23,15 @@ const presentations = import.meta.glob<BrandPresentation>('/public/brand-example
 
 export function brandPresentation(code: string): BrandPresentation | undefined {
   return presentations[`/public/brand-examples/${code}/manifest.json`];
+}
+
+export function exampleProvenance(example: BrandExample): string {
+  const source = example.source.status === 'sent'
+    ? `Source campaign sent ${example.source.date}.`
+    : `Source design: ${example.source.date}. Send status unverified.`;
+  return `${source} ${example.archiveOnly
+    ? 'The original design and historical wording are preserved as an archive reference; offers are not current.'
+    : 'Layout and typography have been adapted for this guide; this is a design reference.'}`;
 }
 
 /** Only curated file-to-role matches receive usage guidance. */

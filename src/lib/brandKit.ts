@@ -5,7 +5,7 @@ import { luminance } from './shade';
 import { compareLogoOrder, isActiveLogo } from './logoOrder';
 import { elementCollectionName, elementFilename, loadElementFile } from './brandElements';
 import { publicGraphics } from './publicGraphics';
-import { brandPresentation, type BrandExample, type BrandPresentation } from './brandExamples';
+import { brandPresentation, exampleProvenance, type BrandExample, type BrandPresentation } from './brandExamples';
 import { assetFilename, fetchAssetFile, inspectAsset, safeFilename, uniqueAssetPath, type AssetInfo } from './assetFiles';
 export { safeFilename, saveDownload } from './assetFiles';
 
@@ -166,10 +166,10 @@ export async function createBrandKitZip(kit: BrandKit, pdf: Blob) {
   kit.examples.forEach(e => root.file(e.path, e.blob));
   if (kit.video) root.file(kit.video.path, kit.video.blob, { compression: 'STORE' });
   if (kit.examples.length) root.file('Examples/Read-me.txt', [
-    'Adapted design examples', '',
-    'These compositions demonstrate the brand in use. They are not sent campaign screenshots, live offers or send-ready email templates.',
-    'Historical discounts and countdowns are not reproduced. Verify current details and test the email implementation before sending.', '',
-    ...kit.examples.flatMap(({ example: e, path }) => [e.title, `File: ${path}`, `Based on: ${e.source.campaign.trim()} (${e.source.date})`, e.description, ...e.principles, '']),
+    'Brand in use — design references', '',
+    'These files include preserved historical designs or adapted compositions, as identified below. They are not current offers or send-ready email templates.',
+    'Historical wording may include old discounts and countdowns. Verify current details before reusing a design.', '',
+    ...kit.examples.flatMap(({ example: e, path }) => [e.title, `File: ${path}`, `Source: ${e.source.campaign.trim()} (${e.source.date})`, exampleProvenance(e), e.description, ...e.principles, '']),
   ].join('\n'));
   kit.fonts.forEach(f => {
     if (f.blob && f.file) {
@@ -199,7 +199,7 @@ export async function createBrandKitZip(kit: BrandKit, pdf: Blob) {
     'Fonts contains installable files where available, licenses, pairing weights and source links.',
     'Colors contains HEX/RGB values plus CSS, JSON and a GIMP-compatible palette.',
     ...(kit.video ? ['Video contains the facility introduction shown on the online kit, preserved in its original format.'] : []),
-    ...(kit.examples.length ? ['Examples contains adapted campaign compositions. These are design references, not current offers or send-ready email templates.'] : []),
+    ...(kit.examples.length ? ['Examples contains design references with source details in its Read-me. Historical offers are not current; these files are not send-ready email templates.'] : []),
     ...(kit.elements.length ? [`${elementFolder} contains ${kit.elements.length} saved ${elementFolder.toLowerCase()} in their original formats.`, 'For email, download the PNG or copy its URL from the online kit. Preserve its proportions when sizing it to the email width.'] : []),
     ...(kit.elements.some(e => e.format === 'SVG') ? ['SVG graphics also include transparent PNG companions for email. Social-platform symbols are provided as artwork; use them only with your own account links and follow the platform brand guidelines. Glyph sources and licenses are recorded inside the SVG files.'] : []),
     'Transparent logo files have clear pixels, not a printed checkerboard. A white logo needs a dark surface.',

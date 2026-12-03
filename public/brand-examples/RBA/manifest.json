@@ -1,0 +1,45 @@
+{
+  "logoRoles": {},
+  "featuredGraphics": [],
+  "examples": [
+    {
+      "id": "playful",
+      "title": "Playful choices \u00b7 Archive",
+      "image": "/brand-examples/RBA/playful.jpg",
+      "description": "Historical design reference \u00b7 2025-09-17. Original Rowland Ballard - Atascocita campaign.",
+      "principles": [
+        "Original campaign layout, imagery and wording are preserved.",
+        "The logo, brand colors and program choices show the brand in an actual campaign.",
+        "Archive reference only. Historical offers, contacts and links require fresh verification before reuse."
+      ],
+      "source": {
+        "campaign": "%FIRSTNAME% They've got energy. We've got options!",
+        "date": "2025-09-17",
+        "sha256": "25aae090ceacb803c553b7ef6196a4a0efe9085c4055aa9ff265ef550e8e545d",
+        "status": "sent",
+        "kind": "sent-campaign-screenshot",
+        "archiveOnly": true,
+        "sendDate": "2025-09-17T12:04:22-05:00",
+        "record": "C:\\Users\\Jayme\\JAYME PROJECTS\\HUB - ACTIVE CAMPAIGN Variable Command Center\\campaign-library\\data\\raw\\RBA\\campaign-208.json",
+        "screenshotUrl": "https://rbatascocita.img-us3.com/_screenshot_/9dc306ee-9606-4144-9890-892226abd1fb.jpeg",
+        "screenshotSha256": "9af30a92190a808235d6b08b2584b8ef6e57de87eb2811a10c76b9dbef1c34ae",
+        "preparedPreviewSha256": "1bd3795e5344e6b093f174babd3c9464f627c54172c069eec49ab7d7563fc929",
+        "preparedPreviewDimensions": {
+          "width": 800,
+          "height": 1682
+        },
+        "renderer": "CUA Edge browser screenshot of the local archival wrapper",
+        "originalContentPreserved": true,
+        "verification": {
+          "htmlByteIdentical": true,
+          "previewVisuallyChecked": true,
+          "dateAndArchiveLabelVisible": true,
+          "externalPublication": false
+        }
+      },
+      "kind": "Historical sent campaign",
+      "archiveOnly": true,
+      "html": "/brand-examples/RBA/playful.html"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "logoRoles": {},
+  "featuredGraphics": [],
+  "examples": [
+    {
+      "id": "playful",
+      "title": "Playful choices \u00b7 Archive",
+      "image": "/brand-examples/EST/playful.jpg",
+      "description": "Historical design reference \u00b7 2025-09-17. Original Estrella Gymnastics campaign.",
+      "principles": [
+        "Original campaign layout, imagery and wording are preserved.",
+        "The logo, brand colors and program choices show the brand in an actual campaign.",
+        "Archive reference only. Historical offers, contacts and links require fresh verification before reuse."
+      ],
+      "source": {
+        "campaign": "%FIRSTNAME% They've got energy. We've got options!",
+        "date": "2025-09-17",
+        "sha256": "9293c1337a23408eeb9a46e132fb4274025fea4b59dbc0d870265d0f328ae2c6",
+        "status": "sent",
+        "kind": "sent-campaign-screenshot",
+        "archiveOnly": true,
+        "sendDate": "2025-09-17T12:07:59-05:00",
+        "record": "C:\\Users\\Jayme\\JAYME PROJECTS\\HUB - ACTIVE CAMPAIGN Variable Command Center\\campaign-library\\data\\raw\\EST\\campaign-177.json",
+        "screenshotUrl": "https://estrellagym.img-us3.com/_screenshot_/45f479cb-41fd-44a1-a44d-5f7d04d87b21.jpeg",
+        "screenshotSha256": "0856e08919436ad1bdc8af81811b6659938f9da48670cc13135be7ec12969f03",
+        "preparedPreviewSha256": "6ed9d4ac8a4b39774a17d471157bb618eadbba35389b3c9d85abaa43dcfdd11d",
+        "preparedPreviewDimensions": {
+          "width": 800,
+          "height": 1641
+        },
+        "renderer": "CUA Edge browser screenshot of the local archival wrapper",
+        "originalContentPreserved": true,
+        "verification": {
+          "htmlByteIdentical": true,
+          "previewVisuallyChecked": true,
+          "dateAndArchiveLabelVisible": true,
+          "externalPublication": false
+        }
+      },
+      "kind": "Historical sent campaign",
+      "archiveOnly": true,
+      "html": "/brand-examples/EST/playful.html"
+    }
+  ]
+}

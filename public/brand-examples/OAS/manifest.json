@@ -1,0 +1,45 @@
+{
+  "logoRoles": {},
+  "featuredGraphics": [],
+  "examples": [
+    {
+      "id": "playful",
+      "title": "Playful choices \u00b7 Archive",
+      "image": "/brand-examples/OAS/playful.jpg",
+      "description": "Historical design reference \u00b7 2025-09-17. Original Oasis Gymnastics campaign.",
+      "principles": [
+        "Original campaign layout, imagery and wording are preserved.",
+        "The logo, brand colors and program choices show the brand in an actual campaign.",
+        "Archive reference only. Historical offers, contacts and links require fresh verification before reuse."
+      ],
+      "source": {
+        "campaign": "%FIRSTNAME% They've got energy. We've got options!",
+        "date": "2025-09-17",
+        "sha256": "30304d6a2ec04d484cf92143ad0ac6c3e187d757889f9bb7409bb5d6d4ee55ef",
+        "status": "sent",
+        "kind": "sent-campaign-screenshot",
+        "archiveOnly": true,
+        "sendDate": "2025-09-17T12:06:19-05:00",
+        "record": "C:\\Users\\Jayme\\JAYME PROJECTS\\HUB - ACTIVE CAMPAIGN Variable Command Center\\campaign-library\\data\\raw\\OAS\\campaign-228.json",
+        "screenshotUrl": "https://oasisgym.img-us3.com/_screenshot_/68b0d971-cd7b-46cd-ad6e-59f967d1d4d9.jpeg",
+        "screenshotSha256": "e597275302f0a2c493d09fa5ff4e242bd82946c655ef2335cb14f179589645df",
+        "preparedPreviewSha256": "978fafcb48a0bf4eb1150cedb26a5f924d6772a64973297505af3b417e8b8ea7",
+        "preparedPreviewDimensions": {
+          "width": 800,
+          "height": 1759
+        },
+        "renderer": "CUA Edge browser screenshot of the local archival wrapper",
+        "originalContentPreserved": true,
+        "verification": {
+          "htmlByteIdentical": true,
+          "previewVisuallyChecked": true,
+          "dateAndArchiveLabelVisible": true,
+          "externalPublication": false
+        }
+      },
+      "kind": "Historical sent campaign",
+      "archiveOnly": true,
+      "html": "/brand-examples/OAS/playful.html"
+    }
+  ]
+}

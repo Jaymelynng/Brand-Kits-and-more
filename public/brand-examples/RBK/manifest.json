@@ -1,0 +1,45 @@
+{
+  "logoRoles": {},
+  "featuredGraphics": [],
+  "examples": [
+    {
+      "id": "playful",
+      "title": "Playful choices \u00b7 Archive",
+      "image": "/brand-examples/RBK/playful.jpg",
+      "description": "Historical design reference \u00b7 2025-09-17. Original Rowland Ballard - Kingwood campaign.",
+      "principles": [
+        "Original campaign layout, imagery and wording are preserved.",
+        "The logo, brand colors and program choices show the brand in an actual campaign.",
+        "Archive reference only. Historical offers, contacts and links require fresh verification before reuse."
+      ],
+      "source": {
+        "campaign": "New Campaign",
+        "date": "2025-09-17",
+        "sha256": "940d114364bce774dc91b18eb6ca1ba39cd5bace13accb70da28c63036dd7431",
+        "status": "sent",
+        "kind": "sent-campaign-screenshot",
+        "archiveOnly": true,
+        "sendDate": "2025-09-17T12:04:35-05:00",
+        "record": "C:\\Users\\Jayme\\JAYME PROJECTS\\HUB - ACTIVE CAMPAIGN Variable Command Center\\campaign-library\\data\\raw\\RBK\\campaign-177.json",
+        "screenshotUrl": "https://rbkingwood.img-us3.com/_screenshot_/e81ba4c7-2527-4c97-9d4e-be3817ed0dfe.jpeg",
+        "screenshotSha256": "6ca76ce5f243242e41bd37280d45f6981415e824efe07a5b98ac51d4a7557fe0",
+        "preparedPreviewSha256": "a2e0dc4714423810796f221398ce516161848d55762219add8dc4712746791aa",
+        "preparedPreviewDimensions": {
+          "width": 800,
+          "height": 1638
+        },
+        "renderer": "CUA Edge browser screenshot of the local archival wrapper",
+        "originalContentPreserved": true,
+        "verification": {
+          "htmlByteIdentical": true,
+          "previewVisuallyChecked": true,
+          "dateAndArchiveLabelVisible": true,
+          "externalPublication": false
+        }
+      },
+      "kind": "Historical sent campaign",
+      "archiveOnly": true,
+      "html": "/brand-examples/RBK/playful.html"
+    }
+  ]
+}
