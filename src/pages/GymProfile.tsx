@@ -810,10 +810,10 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
     () => logoCategories.map(c => c.name),
     [logoCategories]
   );
-  // Retired and review files are only available through explicit admin categories.
+  // Retired artwork belongs in the admin inventory, not the gym-page gallery.
   const visibleLogos = useMemo(() => {
     if (!gym) return [];
-    if (isAdmin) return gym.logos;
+    if (isAdmin) return gym.logos.filter(logo => logo.variant !== 'Retired');
     return activeLogos;
   }, [gym, isAdmin, activeLogos]);
 
@@ -1757,7 +1757,7 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
         )}
 
         {/* Logo Gallery */}
-        {visibleLogos.length > 0 && (
+        {(isAdmin || visibleLogos.length > 0) && (
           <Card
             className={cn(
               "lg:col-span-4 scroll-mt-28 shadow-2xl border-2 transition-all",
@@ -1971,11 +1971,11 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
                     the logos where a row of pills wrapped and scrolled away. */}
                 {logoCategories.length > 0 && (
                   <CategoryRail
-                    // Every category from the table, empty ones included. It
+                    // Active filing categories from the table, empty ones included. It
                     // used to list only categories that already had files,
                     // so the moment a gym was cleared down to Uncategorized
                     // the rail vanished and there was nothing to file into.
-                    categories={logoCategories.filter(c => isAdmin || !['Retired', 'Needs review'].includes(c.name)).map(c => ({
+                    categories={logoCategories.filter(c => c.name !== 'Retired' && (isAdmin || c.name !== 'Needs review')).map(c => ({
                       name: c.name,
                       count: visibleLogos.filter(l => (l.variant || 'Uncategorized') === c.name).length,
                     }))}
