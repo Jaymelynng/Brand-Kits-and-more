@@ -8,10 +8,12 @@ import { isActiveLogo } from '@/lib/logoOrder';
 import { fetchAssetFile, assetFilename, saveDownload } from '@/lib/assetFiles';
 import { BrandExamples } from './BrandExamples';
 import { elementCollectionName } from '@/lib/brandElements';
+import { publicGraphics } from '@/lib/publicGraphics';
 
 export function BrandKitDownload({ gym }: { gym: GymWithColors }) {
   const fonts = useFontPairings(gym.id);
-  const collectionName = elementCollectionName(gym.elements).toLowerCase();
+  const graphics = publicGraphics(gym.elements);
+  const collectionName = elementCollectionName(graphics).toLowerCase();
   // The page already loads inventory. Refresh explicitly only when exporting.
   const inventory = useGyms({ enabled: false });
   const [working, setWorking] = useState<'zip' | 'pdf' | 'logo' | null>(null);
@@ -64,7 +66,7 @@ export function BrandKitDownload({ gym }: { gym: GymWithColors }) {
     <div className="my-3" data-brand-kit-download aria-busy={!!working}>
       <div className="grid grid-cols-3 gap-2" role="group" aria-label="Download files">
         <Button onClick={() => download('zip')} disabled={!!working} aria-label="Download brand kit"
-          title={`Complete ZIP: all active logo categories, original animations, ${gym.elements.length ? `${collectionName}, ` : ''}colors, fonts and licenses, and the PDF guide. Retired files are excluded.`}
+          title={`Brand kit ZIP with active logos, original animations, ${graphics.length ? `${collectionName}, ` : ''}colors, saved fonts and licenses, and the PDF guide.`}
           className={buttonClass} style={{ backgroundColor: kitFill, color: kitText }}>
           Brand kit
         </Button>

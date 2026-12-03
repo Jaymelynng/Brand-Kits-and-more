@@ -22,10 +22,12 @@ import { LogoMedia } from "@/components/LogoMedia";
 import { FontSpecimen } from "@/components/FontSpecimen";
 import { BrandElements } from '@/components/BrandElements';
 import { elementCollectionName } from '@/lib/brandElements';
+import { publicGraphics } from '@/lib/publicGraphics';
 import { BrandKitDownload } from "@/components/BrandKitDownload";
 import { isActiveLogo } from "@/lib/logoOrder";
 import { contrast, describeColor, luminance, shade } from "@/lib/shade";
 import { logoUsage } from "@/lib/brandExamples";
+import { galleryCategories, logoTitles } from "@/lib/logoGallery";
 import { FilingTray } from "@/components/FilingTray";
 import { CategoryRail } from "@/components/CategoryRail";
 import { lazy, Suspense, useState, useRef, useEffect, useMemo, useCallback } from "react";
@@ -83,7 +85,10 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
   const isAdmin = isAdminUser && !solo;
   
   // Find gym
-  const gym = gyms.find(g => g.code === gymCode || g.id === gymCode);
+  const savedGym = gyms.find(g => g.code === gymCode || g.id === gymCode);
+  const gym = useMemo(() => savedGym && !isAdmin
+    ? { ...savedGym, elements: publicGraphics(savedGym.elements) }
+    : savedGym, [savedGym, isAdmin]);
   const variationGalleries = useVariationGalleries(gym?.id, isAdmin);
   const elementCollection = elementCollectionName(gym?.elements || []);
   const activeLogos = useMemo(() => gym?.logos.filter(isActiveLogo) || [], [gym]);
@@ -107,7 +112,7 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
   // Categories are multi-select too. Picking Variations AND Themed means
   // either of them (OR), because a logo lives in exactly one category so
   // AND across two would always return nothing. Tags stay AND.
-  const [activeCategories, setActiveCategories] = useState<string[]>([]);
+  const [selectedCategories, setActiveCategories] = useState<string[] | null>(null);
 
   const [copiedStates, setCopiedStates] = useState<Record<string, boolean>>({});
   const [isDragOver, setIsDragOver] = useState(false);
@@ -129,6 +134,12 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
   // Clicking a card opens it large. The arrows are for moving.
   const [expandedLogo, setExpandedLogo] = useState<typeof gym.logos[0] | null>(null);
   const [logoSearch, setLogoSearch] = useState('');
+  useEffect(() => {
+    setActiveCategories(null);
+    setActiveTags([]);
+    setLogoSearch('');
+    setExpandedLogo(null);
+  }, [gymCode, isAdmin]);
   const [downloadStatus, setDownloadStatus] = useState('');
   const [darkPreviewUrls, setDarkPreviewUrls] = useState<Set<string>>(new Set());
   const rememberLogoContrast = useCallback((url: string, preferDark: boolean) => {
@@ -851,6 +862,13 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
   // Category first, then tags narrow it. Tags are AND, not OR - picking
   // Circle and Transparent means files that are both, which is how someone
   // actually hunts for a file.
+  const titles = useMemo(() => logoTitles(gym?.code ?? '', activeLogos), [gym?.code, activeLogos]);
+  const usageFor = useCallback((logo: GymLogo) => logoUsage(gym?.code ?? '', logo.file_url)
+    || (logo.is_main_logo ? 'Default logo for this kit' : undefined), [gym?.code]);
+  const activeCategories = useMemo(() => galleryCategories(
+    selectedCategories, isAdmin, activeLogos.some(l => l.variant === 'Primary logos'),
+    !!logoSearch.trim() || activeTags.length > 0,
+  ), [selectedCategories, isAdmin, activeLogos, logoSearch, activeTags.length]);
   const inCategory = useMemo(() => (
     activeCategories.length === 0
       ? activeLogos
@@ -860,8 +878,8 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
   const filteredLogos = useMemo(() => {
     const terms = logoSearch.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
     return inCategory.filter(l => activeTags.every(t => (l.tags || []).includes(t)) && terms.every(term =>
-      [l.filename, l.variant, l.treatment, ...(l.tags || [])].filter(Boolean).join(' ').toLocaleLowerCase().includes(term)));
-  }, [inCategory, activeTags, logoSearch]);
+      [l.filename, titles.get(l.id), usageFor(l), l.variant, l.treatment, ...(l.tags || [])].filter(Boolean).join(' ').toLocaleLowerCase().includes(term)));
+  }, [inCategory, activeTags, logoSearch, titles, usageFor]);
 
   const handleDownloadShown = async () => {
     if (!gym || downloadingZip) return;
@@ -881,7 +899,8 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
     const byKind = new Map<string, { name: string; count: number }[]>();
     logoTags.forEach(t => {
       const others = activeTags.filter(x => x !== t.name);
-      const pool = inCategory.filter(l => others.every(x => (l.tags || []).includes(x)));
+      const pool = (selectedCategories === null ? activeLogos : inCategory)
+        .filter(l => others.every(x => (l.tags || []).includes(x)));
       const count = pool.filter(l => (l.tags || []).includes(t.name)).length;
       if (count === 0) return;
       const list = byKind.get(t.kind) || [];
@@ -889,7 +908,7 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
       byKind.set(t.kind, list);
     });
     return [...byKind.entries()];
-  }, [inCategory, activeTags, logoTags]);
+  }, [inCategory, activeTags, logoTags, activeLogos, selectedCategories]);
 
   if (isLoading) {
     return (
@@ -966,6 +985,18 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
   const actionStyle = { backgroundColor: primaryColor, color: contrast(primaryColor, '#FFFFFF') >= 4.5 ? '#FFFFFF' : '#111111' };
   const primaryHsl = hexToHsl(primaryColor);
   const secondaryHsl = hexToHsl(secondaryColor);
+  const titleFor = (logo: GymLogo) => isAdmin ? logo.filename : titles.get(logo.id) ?? logo.filename;
+  const renderLogoInfo = (logo: GymLogo) => {
+    const usage = usageFor(logo);
+    return <>
+      {isAdmin ? <InlineRename value={logo.filename} onSave={(v) => handleRenameLogo(logo.id, v)} />
+        : <button onClick={() => setExpandedLogo(logo)} title={logo.filename}
+            className="block w-full cursor-zoom-in break-words text-left text-[15px] leading-snug hover:underline">
+            {titleFor(logo)}
+          </button>}
+      {usage && <p className="mt-2 text-[15px] font-normal leading-snug text-slate-700" data-logo-usage>{usage}</p>}
+    </>;
+  };
 
   /**
    * The carousel, defined once and used twice: the primary logos above
@@ -984,7 +1015,7 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
                     contained={contained}
                     suspended={!!expandedLogo}
                     navigation={contained ? Array.from(new Map(items.map(logo => [logo.id, logo])).values()).map(logo => ({
-                      id: logo.id, label: logo.filename,
+                      id: logo.id, label: titleFor(logo),
                       preview: <span className="flex h-full w-full items-center justify-center rounded-md" style={{ background: logoPreviewBackground(logo) }}><LogoMedia url={logo.file_url} alt="" className="h-full w-full object-contain p-1" /></span>,
                     })) : undefined}
                     className={cn("w-full max-w-5xl mx-auto", contained ? "primary-logo-track flex flex-1 flex-col" : "gallery-logo-track")}
@@ -1086,8 +1117,7 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
                                 
                                 {/* Logo Info */}
                                 <div className="text-sm font-bold text-foreground mb-4">
-                                  {isAdmin ? <InlineRename value={logo.filename} onSave={(v) => handleRenameLogo(logo.id, v)} /> : <button onClick={() => setExpandedLogo(logo)} className="block w-full cursor-zoom-in break-words text-left text-[15px] leading-snug hover:underline">{logo.filename.replace(/\.(png|jpe?g|webp|gif|svg|mp4|webm)$/i, '')}</button>}
-                                  {contained && logoUsage(gym.code, logo.file_url) && <p className="mt-2 text-[15px] font-normal leading-snug text-slate-700" data-logo-usage>{logoUsage(gym.code, logo.file_url)}</p>}
+                                  {renderLogoInfo(logo)}
                                 </div>
                                 
                                 {/* Action Buttons */}
@@ -1975,7 +2005,9 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
                     activeCategories={activeCategories}
                     onToggleCategory={(name) => {
                       clearSelection();
-                      setActiveCategories(prev => prev.includes(name) ? prev.filter(x => x !== name) : [...prev, name]);
+                      setActiveCategories(prev => prev === null
+                        ? (activeCategories.includes(name) ? [] : [name])
+                        : prev.includes(name) ? prev.filter(x => x !== name) : [...prev, name]);
                     }}
                     onClearCategories={() => { clearSelection(); setActiveCategories([]); setActiveTags([]); setLogoSearch(''); }}
                     total={activeLogos.length}
@@ -2000,6 +2032,8 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
               {viewMode === 'variations' ? (
                 <VariationBrowser
                   logos={filteredLogos}
+                  titleFor={titleFor}
+                  usageFor={usageFor}
                   gymCode={gym.code}
                   primaryColor={primaryColor}
                   secondaryColor={secondaryColor}
@@ -2079,7 +2113,7 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
                         
                         {/* Logo Info */}
                         <div className="text-sm font-bold text-foreground mb-4">
-                          {isAdmin ? <InlineRename value={logo.filename} onSave={(v) => handleRenameLogo(logo.id, v)} /> : <button onClick={() => setExpandedLogo(logo)} className="block w-full cursor-zoom-in break-words text-left text-[15px] leading-snug hover:underline">{logo.filename.replace(/\.(png|jpe?g|webp|gif|svg|mp4|webm)$/i, '')}</button>}
+                          {renderLogoInfo(logo)}
                         </div>
                         
                         {/* Action Buttons */}
@@ -2191,7 +2225,7 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
                           <div className="logo-list-info flex-1 min-w-0">
                             <div className="flex items-center gap-2 mb-2">
                               <div className="text-lg font-bold text-foreground flex-1 min-w-0">
-                                {isAdmin ? <InlineRename value={logo.filename} onSave={(v) => handleRenameLogo(logo.id, v)} /> : <button onClick={() => setExpandedLogo(logo)} className="block w-full cursor-zoom-in break-words text-left text-[15px] leading-snug hover:underline">{logo.filename.replace(/\.(png|jpe?g|webp|gif|svg|mp4|webm)$/i, '')}</button>}
+                                {renderLogoInfo(logo)}
                               </div>
                               {logo.is_main_logo && (
                                 <div 
@@ -2317,7 +2351,7 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
                         
                         {/* Logo Info */}
                         <div className="text-sm font-bold text-foreground mb-3">
-                          {isAdmin ? <InlineRename value={logo.filename} onSave={(v) => handleRenameLogo(logo.id, v)} /> : <button onClick={() => setExpandedLogo(logo)} className="block w-full cursor-zoom-in break-words text-left text-[15px] leading-snug hover:underline">{logo.filename.replace(/\.(png|jpe?g|webp|gif|svg|mp4|webm)$/i, '')}</button>}
+                          {renderLogoInfo(logo)}
                         </div>
                         
                         {/* Action Buttons */}
@@ -2664,7 +2698,7 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
       )}
 
       {expandedLogo && <LogoPreview logo={gym.logos.find(l => l.id === expandedLogo.id) || expandedLogo}
-        usageNote={logoUsage(gym.code, expandedLogo.file_url)}
+        usageNote={usageFor(expandedLogo)}
         logos={filteredLogos.some(l => l.id === expandedLogo.id) ? filteredLogos : activeLogos}
         palette={gym.colors.map(c => c.color_hex)} onChoose={asset => setExpandedLogo(gym.logos.find(logo => logo.id === asset.id) || null)} onClose={() => setExpandedLogo(null)}>
         {isAdmin && <div className="flex flex-wrap gap-2 border-t pt-3" aria-label="Edit logo tags">

@@ -10,6 +10,34 @@ async function loadPureModule(path) {
 }
 const { fetchAssetFile, assetFilename, uniqueAssetPath } = await loadPureModule('../src/lib/assetFiles.ts');
 const { readAllPages } = await loadPureModule('../src/lib/queryPages.ts');
+const { publicGraphics, socialDestination } = await loadPureModule('../src/lib/publicGraphics.ts');
+
+test('show the seven essentials first and omit unnamed legacy banner uploads', () => {
+  const old = { element_type: 'icon', svg_data: '/gym-logos/abc-012-banner-0.123.png' };
+  const named = { ...old, display_name: 'Saved banner' };
+  const items = ['Messenger', 'Instagram', 'Facebook', 'Floor', 'Beam', 'Bars', 'Vault']
+    .map(display_name => ({ element_type: 'icon', display_name }));
+  assert.deepEqual(publicGraphics([old, named, ...items]), [...items.reverse(), named]);
+});
+
+test('social links follow the saved gym, including numeric Facebook page IDs', () => {
+  const gym = { facebook_url: 'https://www.facebook.com/profile.php?id=1234', instagram_url: 'https://www.instagram.com/gym.example/' };
+  assert.equal(socialDestination(gym, 'Facebook'), gym.facebook_url);
+  assert.equal(socialDestination(gym, 'Instagram'), gym.instagram_url);
+  assert.equal(socialDestination(gym, 'Messenger'), 'https://m.me/1234');
+  assert.equal(socialDestination({ facebook_url: 'https://facebook.com/Gym/' }, 'Messenger'), 'https://m.me/Gym');
+  assert.equal(socialDestination({ facebook_url: 'https://facebook.com.example.org/Gym/' }, 'Facebook'), undefined);
+  assert.equal(socialDestination({}, 'Messenger'), undefined);
+});
+
+test('public graphics omit only divider records without modifying the saved inventory', () => {
+  const elements = ['icon', 'divider', 'social', 'shape', 'banner', ' Divider ', 'background', 'other']
+    .map(element_type => Object.freeze({ element_type, display_name: 'Wave' }));
+  const kept = publicGraphics(Object.freeze(elements));
+  assert.deepEqual(kept, [elements[0], elements[2], elements[3], elements[4], elements[6], elements[7]]);
+  assert.deepEqual(publicGraphics([elements[1]]), []);
+  assert.deepEqual(publicGraphics(kept), kept);
+});
 
 test('rejects missing files and HTML disguised as a successful image response', async () => {
   const original = globalThis.fetch;

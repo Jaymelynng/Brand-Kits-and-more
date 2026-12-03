@@ -6,6 +6,8 @@ import { contrast } from "@/lib/shade";
 
 interface VariationBrowserProps {
   logos: GymLogo[];
+  titleFor: (logo: GymLogo) => string;
+  usageFor: (logo: GymLogo) => string | undefined;
   gymCode: string;
   primaryColor: string;
   secondaryColor: string;
@@ -28,7 +30,7 @@ const GROUNDS = [
 type Ground = (typeof GROUNDS)[number]["key"];
 
 export const VariationBrowser = ({
-  logos,
+  logos, titleFor, usageFor,
   gymCode,
   primaryColor,
   secondaryColor, onDownload, onCopy, onPreview,
@@ -121,8 +123,9 @@ export const VariationBrowser = ({
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
         <div className="w-full min-w-0">
           <div className="break-words text-[15px] font-bold text-foreground" title={active.filename}>
-            {active.filename}
+            {titleFor(active)}
           </div>
+          {usageFor(active) && <p className="mt-2 text-[15px] leading-snug text-slate-700" data-logo-usage>{usageFor(active)}</p>}
           {active.colorway && (
             <div className="mt-0.5 flex items-center gap-1.5">
               <span

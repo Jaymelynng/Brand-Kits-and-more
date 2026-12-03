@@ -4,6 +4,7 @@ import { bundledFont, fontSource } from './brandKitFonts';
 import { luminance } from './shade';
 import { compareLogoOrder, isActiveLogo } from './logoOrder';
 import { elementCollectionName, elementFilename, loadElementFile } from './brandElements';
+import { publicGraphics } from './publicGraphics';
 import { brandPresentation, type BrandExample, type BrandPresentation } from './brandExamples';
 import { assetFilename, fetchAssetFile, inspectAsset, safeFilename, uniqueAssetPath, type AssetInfo } from './assetFiles';
 export { safeFilename, saveDownload } from './assetFiles';
@@ -57,7 +58,9 @@ async function fetchFile(url: string, label: string) {
   return blob;
 }
 
-export async function prepareBrandKit(gym: GymWithColors, pairings: FontPairing[], onProgress: (text: string) => void): Promise<BrandKit> {
+export async function prepareBrandKit(savedGym: GymWithColors, pairings: FontPairing[], onProgress: (text: string) => void): Promise<BrandKit> {
+  // Exports refetch raw records and always use the visitor selection, even for an admin.
+  const gym = { ...savedGym, elements: publicGraphics(savedGym.elements) };
   const originals = gym.logos.filter(isActiveLogo).sort(compareLogoOrder);
   if (!originals.length) throw new Error('No active logos are saved for this gym.');
   const palette = [...new Set(gym.colors.map(c => c.color_hex.toUpperCase()))];

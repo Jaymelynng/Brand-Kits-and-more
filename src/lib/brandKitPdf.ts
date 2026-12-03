@@ -184,8 +184,9 @@ export async function createBrandGuide(kit: BrandKit): Promise<Blob> {
   }
 
   // 6. Selected graphics at realistic email-width proportions.
-  const selected = (kit.presentation?.featuredGraphics || []).map(name => kit.elements.find(e => e.element.display_name === name)).filter((e): e is KitElement => !!e);
-  const graphics = (selected.length ? selected : kit.elements.filter(e => e.element.element_type === 'divider')).slice(0, 2);
+  const dividers = kit.elements.filter(e => e.element.element_type === 'divider');
+  const selected = (kit.presentation?.featuredGraphics || []).map(name => dividers.find(e => e.element.display_name === name)).filter((e): e is KitElement => !!e);
+  const graphics = (selected.length ? selected : dividers).slice(0, 2);
   if (graphics.length) {
     title(`05 / ${elementCollectionName(graphics.map(item => item.element)).toUpperCase()}`, 'Let the divider do a job', 'Use a transition to connect two sections, then leave the reading area calm.');
     for (const [i, e] of graphics.entries()) {

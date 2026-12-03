@@ -13,6 +13,7 @@ import { copyText } from '@/lib/copyText';
 import { elementCollectionName, elementFilename, elementSource, elementTypes, elementTypeLabel, elementPng, isInlineSvg, loadElementFile } from '@/lib/brandElements';
 import { safeFilename, saveDownload } from '@/lib/brandKit';
 import { isActiveLogo } from '@/lib/logoOrder';
+import { graphicRank, socialDestination } from '@/lib/publicGraphics';
 
 interface Props {
   gym: GymWithColors;
@@ -35,7 +36,21 @@ export function BrandElements({ gym, isAdmin, onUpload, onRename, onTypeChange, 
   const darkFill = contrast(ink, '#FFFFFF') >= 4.5 ? ink : '#111827';
   const accentText = contrast(accent, '#FFFFFF') >= 4.5 ? '#FFFFFF' : '#111111';
   const typeOrder: Record<string, number> = { icon: 0, social: 1, shape: 2, banner: 3, background: 4, divider: 5 };
-  const orderedElements = [...gym.elements].sort((a, b) => (typeOrder[a.element_type] ?? 5) - (typeOrder[b.element_type] ?? 5));
+  const orderedElements = [...gym.elements].sort((a, b) => graphicRank(a) - graphicRank(b)
+    || (typeOrder[a.element_type] ?? 5) - (typeOrder[b.element_type] ?? 5));
+  const socialActions = (element: GymElement) => {
+    const url = element.element_type === 'social' && socialDestination(gym, element.display_name);
+    if (!url) return null;
+    return <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] font-semibold">
+      <a href={url} target="_blank" rel="noopener noreferrer" className="text-slate-900 underline underline-offset-4"
+        aria-label={`Open ${gym.name} on ${element.display_name}`}>Open {element.display_name}</a>
+      <button type="button" className="text-slate-700 underline underline-offset-4" aria-label={`Copy ${element.display_name} link`}
+        onClick={async () => {
+          const ok = await copyText(url);
+          toast({ variant: ok ? 'default' : 'destructive', description: ok ? 'Link copied.' : 'Could not copy the link.' });
+        }}>Copy link</button>
+    </div>;
+  };
   const types = [...new Set(orderedElements.map(e => e.element_type))];
   const collectionName = elementCollectionName(gym.elements);
   const visible = filter === 'all' ? orderedElements : orderedElements.filter(e => e.element_type === filter);
@@ -132,10 +147,11 @@ export function BrandElements({ gym, isAdmin, onUpload, onRename, onTypeChange, 
               <h3 className="my-3 break-words text-base font-bold text-slate-950">
                 {isAdmin ? <InlineRename value={element.display_name || element.element_type} onSave={name => onRename(element.id, name)} /> : element.display_name || element.element_type}
               </h3>
+              {socialActions(element)}
               <div className={cn('mt-auto grid gap-2', /\.svg$/i.test(elementFilename(element)) ? 'grid-cols-3' : 'grid-cols-2')}>
                 <Button disabled={!!busy} onClick={() => download([element])} className={buttonClass} style={actionStyle}><Download className="hidden h-4 w-4 shrink-0 sm:block" />{/\.svg$/i.test(elementFilename(element)) ? 'SVG' : 'Download'}</Button>
                 {/\.svg$/i.test(elementFilename(element)) && <Button disabled={!!busy} onClick={() => download([element], false, true)} className={buttonClass} style={secondaryStyle}>PNG</Button>}
-                <Button onClick={async () => {
+                <Button title="Copy artwork" onClick={async () => {
                   const value = isInlineSvg(element.svg_data) ? element.svg_data : new URL(element.svg_data, window.location.origin).href;
                   const ok = await copyText(value);
                   toast({ variant: ok ? 'default' : 'destructive', description: ok ? 'Copied.' : 'Could not copy. Please try again.' });
