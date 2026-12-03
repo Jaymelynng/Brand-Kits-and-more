@@ -4,9 +4,9 @@
   "examples": [
     {
       "id": "halloween",
-      "title": "Halloween \u00b7 Archive",
+      "title": "Halloween · Archive",
       "image": "/brand-examples/AGA/halloween.jpg",
-      "description": "Existing October 2026 design \u00b7 Send status unverified. Archive reference only; not a current offer.",
+      "description": "Existing October 2026 design · Send status unverified. Archive reference only; not a current offer.",
       "principles": [
         "The existing source design is preserved without changing its layout or wording.",
         "The supplied gym-specific logo, name and booking links identify this design.",
@@ -34,9 +34,18 @@
           "externalPublication": false
         }
       },
-      "kind": "Historical design \u00b7 Send status unverified",
+      "kind": "Historical design · Send status unverified",
       "archiveOnly": true,
       "html": "/brand-examples/AGA/halloween.html"
     }
-  ]
+  ],
+  "heroPoster": {
+    "videoUrl": "https://fwkiadhkxqnlnvmzpgnw.supabase.co/storage/v1/object/public/campaign-assets/e0213228-7a91-486d-bf24-a66a68c0ae53-hero-video-1796270216674.mp4",
+    "image": "/brand-videos/AGA/AGA-facility-poster-4a025d53b0.jpg",
+    "timeSeconds": 7,
+    "sha256": "4a025d53b06ffab677963c7000d0594a354de632fa25609893357947432bee13"
+  },
+  "usageNotes": {
+    "https://brandkits.mygymtools.com/brand-logos/AGA/AGA-raised-circle-badge-627eb29f63.png": "Raised emblem in the supplied branded circle"
+  }
 }

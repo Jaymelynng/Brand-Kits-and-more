@@ -4,9 +4,9 @@
   "examples": [
     {
       "id": "playful",
-      "title": "Playful choices \u00b7 Archive",
+      "title": "Playful choices · Archive",
       "image": "/brand-examples/RBK/playful.jpg",
-      "description": "Historical design reference \u00b7 2025-09-17. Original Rowland Ballard - Kingwood campaign.",
+      "description": "Historical design reference · 2025-09-17. Original Rowland Ballard - Kingwood campaign.",
       "principles": [
         "Original campaign layout, imagery and wording are preserved.",
         "The logo, brand colors and program choices show the brand in an actual campaign.",
@@ -41,5 +41,14 @@
       "archiveOnly": true,
       "html": "/brand-examples/RBK/playful.html"
     }
-  ]
+  ],
+  "heroPoster": {
+    "videoUrl": "https://brandkits.mygymtools.com/brand-videos/RBK/RBK-Facility-Brand-Intro-454bbf6452.mp4",
+    "image": "/brand-videos/RBK/RBK-facility-poster-4dd01fa372.jpg",
+    "timeSeconds": 7,
+    "sha256": "4dd01fa372feab8cc77a35417ade55e119873612191cf36cbfb8f61bdbfd219d"
+  },
+  "usageNotes": {
+    "https://brandkits.mygymtools.com/brand-logos/RBK/RBK-raised-circle-badge-1668b7f839.png": "Raised emblem in the supplied branded circle"
+  }
 }

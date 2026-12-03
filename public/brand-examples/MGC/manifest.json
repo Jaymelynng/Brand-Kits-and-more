@@ -4,9 +4,9 @@
   "examples": [
     {
       "id": "halloween",
-      "title": "Halloween \u00b7 Archive",
+      "title": "Halloween · Archive",
       "image": "/brand-examples/MGC/halloween.jpg",
-      "description": "Existing October 2026 design \u00b7 Send status unverified. Archive reference only; not a current offer.",
+      "description": "Existing October 2026 design · Send status unverified. Archive reference only; not a current offer.",
       "principles": [
         "The existing source design is preserved without changing its layout or wording.",
         "The supplied gym-specific logo, name and booking links identify this design.",
@@ -34,9 +34,18 @@
           "externalPublication": false
         }
       },
-      "kind": "Historical design \u00b7 Send status unverified",
+      "kind": "Historical design · Send status unverified",
       "archiveOnly": true,
       "html": "/brand-examples/MGC/halloween.html"
     }
-  ]
+  ],
+  "heroPoster": {
+    "videoUrl": "https://brandkits.mygymtools.com/brand-videos/MGC/MGC-Facility-Brand-Intro-4adfc31f6f.mp4",
+    "image": "/brand-videos/MGC/MGC-facility-poster-5bf0c040d6.jpg",
+    "timeSeconds": 7,
+    "sha256": "5bf0c040d6fdd3d07bd760bd8280fe9b0fc5f68c63600f553575d13ba2b6787f"
+  },
+  "usageNotes": {
+    "https://brandkits.mygymtools.com/brand-logos/MGC/MGC-raised-circle-badge-2102cf8fe1.png": "Raised emblem in the supplied branded circle"
+  }
 }

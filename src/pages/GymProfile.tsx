@@ -26,7 +26,7 @@ import { publicGraphics } from '@/lib/publicGraphics';
 import { BrandKitDownload } from "@/components/BrandKitDownload";
 import { isActiveLogo } from "@/lib/logoOrder";
 import { contrast, describeColor, luminance, shade } from "@/lib/shade";
-import { logoUsage } from "@/lib/brandExamples";
+import { heroPoster, logoUsage } from "@/lib/brandExamples";
 import { galleryCategories, logoTitles } from "@/lib/logoGallery";
 import { FilingTray } from "@/components/FilingTray";
 import { CategoryRail } from "@/components/CategoryRail";
@@ -1273,7 +1273,7 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
 
           {/* Hero Video or Compact Hero Header */}
           {gym.hero_video_url ? (
-            <HeroVideoBackground videoUrl={gym.hero_video_url} title={gym.name} accent={primaryColor} posterUrl={mainLogo?.file_url} overlayOpacity={gym.hero_includes_logo ? 0.12 : 0.5}>
+            <HeroVideoBackground videoUrl={gym.hero_video_url} title={gym.name} accent={primaryColor} posterUrl={heroPoster(gym.code, gym.hero_video_url, mainLogo?.file_url)} overlayOpacity={gym.hero_includes_logo ? 0.12 : 0.5}>
               {/* If the mark is already composited into the video, painting
                   another one over it just doubles the logo. */}
               {gym.hero_includes_logo ? (

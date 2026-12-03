@@ -4,9 +4,9 @@
   "examples": [
     {
       "id": "playful",
-      "title": "Playful choices \u00b7 Archive",
+      "title": "Playful choices · Archive",
       "image": "/brand-examples/OAS/playful.jpg",
-      "description": "Historical design reference \u00b7 2025-09-17. Original Oasis Gymnastics campaign.",
+      "description": "Historical design reference · 2025-09-17. Original Oasis Gymnastics campaign.",
       "principles": [
         "Original campaign layout, imagery and wording are preserved.",
         "The logo, brand colors and program choices show the brand in an actual campaign.",
@@ -41,5 +41,14 @@
       "archiveOnly": true,
       "html": "/brand-examples/OAS/playful.html"
     }
-  ]
+  ],
+  "heroPoster": {
+    "videoUrl": "https://brandkits.mygymtools.com/brand-videos/OAS/OAS-Facility-Brand-Intro-62c22b590f.mp4",
+    "image": "/brand-videos/OAS/OAS-facility-poster-bbdfb13fc9.jpg",
+    "timeSeconds": 7,
+    "sha256": "bbdfb13fc9ffb2cf091a07df85bee81293e3421b124def033e0cd58d7d65fc5e"
+  },
+  "usageNotes": {
+    "https://brandkits.mygymtools.com/brand-logos/OAS/OAS-raised-circle-badge-8646efb94a.png": "Raised emblem in the supplied branded circle"
+  }
 }

@@ -4,9 +4,9 @@
   "examples": [
     {
       "id": "playful",
-      "title": "Playful choices \u00b7 Archive",
+      "title": "Playful choices · Archive",
       "image": "/brand-examples/HGA/playful.jpg",
-      "description": "Historical design reference \u00b7 2025-09-17. Original Houston Gymnastics Academy campaign.",
+      "description": "Historical design reference · 2025-09-17. Original Houston Gymnastics Academy campaign.",
       "principles": [
         "Original campaign layout, imagery and wording are preserved.",
         "The logo, brand colors and program choices show the brand in an actual campaign.",
@@ -41,5 +41,14 @@
       "archiveOnly": true,
       "html": "/brand-examples/HGA/playful.html"
     }
-  ]
+  ],
+  "heroPoster": {
+    "videoUrl": "https://brandkits.mygymtools.com/brand-videos/HGA/HGA-Facility-Living-Flame-Intro-547583be01.mp4",
+    "image": "/brand-videos/HGA/HGA-facility-poster-c7343ff635.jpg",
+    "timeSeconds": 7,
+    "sha256": "c7343ff6350776cdf4aa22283b5bf19bd9da5693b8d77b534dbfab617ca8e438"
+  },
+  "usageNotes": {
+    "https://brandkits.mygymtools.com/brand-logos/HGA/HGA-raised-circle-badge-5632d5fa95.png": "Raised emblem in the supplied branded circle"
+  }
 }

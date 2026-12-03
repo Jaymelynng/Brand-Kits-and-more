@@ -4,9 +4,9 @@
   "examples": [
     {
       "id": "playful",
-      "title": "Playful choices \u00b7 Archive",
+      "title": "Playful choices · Archive",
       "image": "/brand-examples/SGT/playful.jpg",
-      "description": "Historical design reference \u00b7 2025-09-17. Original Scottsdale Gymnastics campaign.",
+      "description": "Historical design reference · 2025-09-17. Original Scottsdale Gymnastics campaign.",
       "principles": [
         "Original campaign layout, imagery and wording are preserved.",
         "The logo, brand colors and program choices show the brand in an actual campaign.",
@@ -41,5 +41,14 @@
       "archiveOnly": true,
       "html": "/brand-examples/SGT/playful.html"
     }
-  ]
+  ],
+  "heroPoster": {
+    "videoUrl": "https://brandkits.mygymtools.com/brand-videos/SGT/SGT-Facility-Brand-Intro-cfb8b5dd0c.mp4",
+    "image": "/brand-videos/SGT/SGT-facility-poster-700c38a457.jpg",
+    "timeSeconds": 7,
+    "sha256": "700c38a45728c03b8dcde7f96b3a60f81d15c49a2ae0ef0c003b1ce12228c204"
+  },
+  "usageNotes": {
+    "https://brandkits.mygymtools.com/brand-logos/SGT/SGT-raised-circle-badge-a2b70c29fb.png": "Raised emblem in the supplied branded circle"
+  }
 }

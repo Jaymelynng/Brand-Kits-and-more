@@ -13,8 +13,9 @@
   "usageNotes": {
     "https://fwkiadhkxqnlnvmzpgnw.supabase.co/storage/v1/object/public/gym-logos/82b34218-da57-4d72-92f4-206b6d3289eb-review-TIG_Logo_DarkBlueBG_OrangeLetters.png": "Horizontal layouts with a navy background",
     "https://fwkiadhkxqnlnvmzpgnw.supabase.co/storage/v1/object/public/gym-logos/82b34218-da57-4d72-92f4-206b6d3289eb-0.45365681789627166.png": "Square layouts with a navy background",
-    "https://brandkits.mygymtools.com/brand-elements/TIG/TIG_logo-vector-black.svg": "Scalable black artwork \u00b7 vector reconstruction",
-    "https://brandkits.mygymtools.com/brand-elements/TIG/TIG_logo-vector-white.svg": "Scalable white artwork \u00b7 vector reconstruction"
+    "https://brandkits.mygymtools.com/brand-elements/TIG/TIG_logo-vector-black.svg": "Scalable black artwork · vector reconstruction",
+    "https://brandkits.mygymtools.com/brand-elements/TIG/TIG_logo-vector-white.svg": "Scalable white artwork · vector reconstruction",
+    "https://brandkits.mygymtools.com/brand-logos/TIG/TIG-raised-circle-badge-fa6946520b.png": "Raised emblem in the supplied branded circle"
   },
   "featuredGraphics": [
     "Gloss wave",
@@ -90,5 +91,11 @@
       "archiveOnly": false
     }
   ],
-  "vectorNote": "The black and white SVG logos are vector reconstructions of the supplied artwork, not original designer masters. Confirm the final production proof with your supplier; embroidery requires a separate stitch file."
+  "vectorNote": "The black and white SVG logos are vector reconstructions of the supplied artwork, not original designer masters. Confirm the final production proof with your supplier; embroidery requires a separate stitch file.",
+  "heroPoster": {
+    "videoUrl": "https://fwkiadhkxqnlnvmzpgnw.supabase.co/storage/v1/object/public/campaign-assets/82b34218-da57-4d72-92f4-206b6d3289eb-hero-video-1789050124882.mp4",
+    "image": "/brand-videos/TIG/TIG-facility-poster-ec1a03de6a.jpg",
+    "timeSeconds": 7,
+    "sha256": "ec1a03de6a737a628e8df31821eb14cf1f662543f2f8db3e2f3c9a030de437b0"
+  }
 }

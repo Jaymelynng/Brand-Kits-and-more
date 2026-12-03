@@ -4,9 +4,9 @@
   "examples": [
     {
       "id": "halloween",
-      "title": "Halloween \u00b7 Archive",
+      "title": "Halloween · Archive",
       "image": "/brand-examples/PLG/halloween.jpg",
-      "description": "Existing October 2026 design \u00b7 Send status unverified. Archive reference only; not a current offer.",
+      "description": "Existing October 2026 design · Send status unverified. Archive reference only; not a current offer.",
       "principles": [
         "The existing source design is preserved without changing its layout or wording.",
         "The supplied gym-specific logo, name and booking links identify this design.",
@@ -34,9 +34,18 @@
           "externalPublication": false
         }
       },
-      "kind": "Historical design \u00b7 Send status unverified",
+      "kind": "Historical design · Send status unverified",
       "archiveOnly": true,
       "html": "/brand-examples/PLG/halloween.html"
     }
-  ]
+  ],
+  "heroPoster": {
+    "videoUrl": "https://brandkits.mygymtools.com/brand-videos/PLG/PLG-Facility-Brand-Intro-f192d5e124.mp4",
+    "image": "/brand-videos/PLG/PLG-facility-poster-6c9bd03746.jpg",
+    "timeSeconds": 7,
+    "sha256": "6c9bd037464e55532761dd179c59c55e00cbae8e2882d72ccaf5dfc191a434d7"
+  },
+  "usageNotes": {
+    "https://brandkits.mygymtools.com/brand-logos/PLG/PLG-raised-circle-badge-1ad8a99c95.png": "Raised emblem in the supplied branded circle"
+  }
 }

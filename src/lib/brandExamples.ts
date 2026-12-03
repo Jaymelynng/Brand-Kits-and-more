@@ -10,6 +10,7 @@ export interface BrandExample {
 }
 
 export interface BrandPresentation {
+  heroPoster?: { videoUrl: string; image: string; timeSeconds: number; sha256: string };
   logoRoles: Partial<Record<'circle' | 'dark' | 'light' | 'white' | 'black' | 'ring' | 'square' | 'glow' | 'holiday', string>>;
   featuredGraphics: string[];
   usageNotes?: Record<string, string>;
@@ -23,6 +24,12 @@ const presentations = import.meta.glob<BrandPresentation>('/public/brand-example
 
 export function brandPresentation(code: string): BrandPresentation | undefined {
   return presentations[`/public/brand-examples/${code}/manifest.json`];
+}
+
+/** A saved frame only belongs to the exact video it was captured from. */
+export function heroPoster(code: string, videoUrl: string, fallback?: string): string | undefined {
+  const poster = brandPresentation(code)?.heroPoster;
+  return poster?.videoUrl === videoUrl ? poster.image : fallback;
 }
 
 export function exampleProvenance(example: BrandExample): string {

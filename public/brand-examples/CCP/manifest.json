@@ -4,9 +4,9 @@
   "examples": [
     {
       "id": "playful",
-      "title": "Playful choices \u00b7 Archive",
+      "title": "Playful choices · Archive",
       "image": "/brand-examples/CCP/playful.jpg",
-      "description": "Historical design reference \u00b7 2025-09-17. Original Capital Gymnastics - Cedar Park campaign.",
+      "description": "Historical design reference · 2025-09-17. Original Capital Gymnastics - Cedar Park campaign.",
       "principles": [
         "Original campaign layout, imagery and wording are preserved.",
         "The logo, brand colors and program choices show the brand in an actual campaign.",
@@ -41,5 +41,14 @@
       "archiveOnly": true,
       "html": "/brand-examples/CCP/playful.html"
     }
-  ]
+  ],
+  "heroPoster": {
+    "videoUrl": "https://brandkits.mygymtools.com/brand-videos/CCP/CCP-Facility-Pan-Intro-e962b9690d.mp4",
+    "image": "/brand-videos/CCP/CCP-facility-poster-20a9fc9792.jpg",
+    "timeSeconds": 7,
+    "sha256": "20a9fc979248a79a8f6e8b632aa838e8b965f5ebcf09747f7202fd9055aaa798"
+  },
+  "usageNotes": {
+    "https://brandkits.mygymtools.com/brand-logos/CCP/CCP-raised-circle-badge-7be76a7056.png": "Raised emblem in the supplied branded circle"
+  }
 }

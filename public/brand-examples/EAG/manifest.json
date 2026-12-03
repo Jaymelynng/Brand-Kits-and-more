@@ -4,9 +4,9 @@
   "examples": [
     {
       "id": "halloween",
-      "title": "Halloween \u00b7 Archive",
+      "title": "Halloween · Archive",
       "image": "/brand-examples/EAG/halloween.jpg",
-      "description": "Existing October 2026 design \u00b7 Send status unverified. Archive reference only; not a current offer.",
+      "description": "Existing October 2026 design · Send status unverified. Archive reference only; not a current offer.",
       "principles": [
         "The existing source design is preserved without changing its layout or wording.",
         "The supplied gym-specific logo, name and booking links identify this design.",
@@ -34,9 +34,18 @@
           "externalPublication": false
         }
       },
-      "kind": "Historical design \u00b7 Send status unverified",
+      "kind": "Historical design · Send status unverified",
       "archiveOnly": true,
       "html": "/brand-examples/EAG/halloween.html"
     }
-  ]
+  ],
+  "heroPoster": {
+    "videoUrl": "https://fwkiadhkxqnlnvmzpgnw.supabase.co/storage/v1/object/public/campaign-assets/5919591d-1a0e-4bc8-853a-8d91f1276e36-hero-video-1796255805782.mp4",
+    "image": "/brand-videos/EAG/EAG-facility-poster-da0fcfc773.jpg",
+    "timeSeconds": 7,
+    "sha256": "da0fcfc7739cfdc1d1cc684e751a72feda32ee53e5bf9c3d9db54d0f5097ca65"
+  },
+  "usageNotes": {
+    "https://brandkits.mygymtools.com/brand-logos/EAG/EAG-raised-circle-badge-a733bbaba7.png": "Raised emblem in the supplied branded circle"
+  }
 }

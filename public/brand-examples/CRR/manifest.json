@@ -4,9 +4,9 @@
   "examples": [
     {
       "id": "playful",
-      "title": "Playful choices \u00b7 Archive",
+      "title": "Playful choices · Archive",
       "image": "/brand-examples/CRR/playful.jpg",
-      "description": "Historical design reference \u00b7 2025-09-17. Original Capital Gymnastics - Round Rock campaign.",
+      "description": "Historical design reference · 2025-09-17. Original Capital Gymnastics - Round Rock campaign.",
       "principles": [
         "Original campaign layout, imagery and wording are preserved.",
         "The logo, brand colors and program choices show the brand in an actual campaign.",
@@ -41,5 +41,14 @@
       "archiveOnly": true,
       "html": "/brand-examples/CRR/playful.html"
     }
-  ]
+  ],
+  "heroPoster": {
+    "videoUrl": "https://fwkiadhkxqnlnvmzpgnw.supabase.co/storage/v1/object/public/campaign-assets/4597a9f9-ae59-48e0-9b24-0b29bba538cc-hero-video-1796276683057.mp4",
+    "image": "/brand-videos/CRR/CRR-facility-poster-87f34b818d.jpg",
+    "timeSeconds": 7,
+    "sha256": "87f34b818d7803bf1fad6be5a4dda99d707d1fe4dad4227470eb6cfe103e30ba"
+  },
+  "usageNotes": {
+    "https://brandkits.mygymtools.com/brand-logos/CRR/CRR-raised-circle-badge-252cebc055.png": "Raised emblem in the supplied branded circle"
+  }
 }

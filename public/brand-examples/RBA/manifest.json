@@ -4,9 +4,9 @@
   "examples": [
     {
       "id": "playful",
-      "title": "Playful choices \u00b7 Archive",
+      "title": "Playful choices · Archive",
       "image": "/brand-examples/RBA/playful.jpg",
-      "description": "Historical design reference \u00b7 2025-09-17. Original Rowland Ballard - Atascocita campaign.",
+      "description": "Historical design reference · 2025-09-17. Original Rowland Ballard - Atascocita campaign.",
       "principles": [
         "Original campaign layout, imagery and wording are preserved.",
         "The logo, brand colors and program choices show the brand in an actual campaign.",
@@ -41,5 +41,14 @@
       "archiveOnly": true,
       "html": "/brand-examples/RBA/playful.html"
     }
-  ]
+  ],
+  "heroPoster": {
+    "videoUrl": "https://brandkits.mygymtools.com/brand-videos/RBA/RBA-Facility-Brand-Intro-e025713bbd.mp4",
+    "image": "/brand-videos/RBA/RBA-facility-poster-893f2b6915.jpg",
+    "timeSeconds": 7,
+    "sha256": "893f2b691576c05201d5dce7a2b6b29c3d0fa4696a4d99a8ecd340aad328187a"
+  },
+  "usageNotes": {
+    "https://brandkits.mygymtools.com/brand-logos/RBA/RBA-raised-circle-badge-1668b7f839.png": "Raised emblem in the supplied branded circle"
+  }
 }

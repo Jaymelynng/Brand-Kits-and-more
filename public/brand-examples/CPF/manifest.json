@@ -4,9 +4,9 @@
   "examples": [
     {
       "id": "playful",
-      "title": "Playful choices \u00b7 Archive",
+      "title": "Playful choices · Archive",
       "image": "/brand-examples/CPF/playful.jpg",
-      "description": "Historical design reference \u00b7 2025-09-17. Original Capital Gymnastics - Pflugerville campaign.",
+      "description": "Historical design reference · 2025-09-17. Original Capital Gymnastics - Pflugerville campaign.",
       "principles": [
         "Original campaign layout, imagery and wording are preserved.",
         "The logo, brand colors and program choices show the brand in an actual campaign.",
@@ -41,5 +41,14 @@
       "archiveOnly": true,
       "html": "/brand-examples/CPF/playful.html"
     }
-  ]
+  ],
+  "heroPoster": {
+    "videoUrl": "https://brandkits.mygymtools.com/brand-videos/CPF/CPF-Facility-Brand-Intro-272f6a0a22.mp4",
+    "image": "/brand-videos/CPF/CPF-facility-poster-0eb4b4e583.jpg",
+    "timeSeconds": 7,
+    "sha256": "0eb4b4e583e71bbcb3e67585cbbfacab1d22d2326c74efd6ff404547cb838e27"
+  },
+  "usageNotes": {
+    "https://brandkits.mygymtools.com/brand-logos/CPF/CPF-raised-circle-badge-7be76a7056.png": "Raised emblem in the supplied branded circle"
+  }
 }
