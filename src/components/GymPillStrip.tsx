@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useGyms } from "@/hooks/useGyms";
 import { cn } from "@/lib/utils";
-import { SignOutButton } from '@/components/SignOutButton';
 import { useAuth } from "@/hooks/useAuth";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { ExternalLink, Home, LayoutGrid, Settings } from "lucide-react";
@@ -127,7 +126,6 @@ export const GymPillStrip = ({
       }}
     >
       {/* Say what this row IS, at a size that can actually be read. */}
-      {isAdmin && !readOnly && <SignOutButton className="bg-white text-slate-950 hover:bg-slate-200" />}
       {isDashboard && (
         <div
           className="mr-2 flex shrink-0 flex-col justify-center pr-4"

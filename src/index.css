@@ -472,3 +472,9 @@ All colors MUST be HSL.
   [data-preview-stage] > button,
   [aria-label="Preview background"] button { min-width: 44px; min-height: 44px; }
 }
+/* Keep account access in the same place on the dashboard, kits and admin pages. */
+:root { --account-bar-height: 48px; }
+.account-bar { position: sticky; top: 0; z-index: 50; height: var(--account-bar-height); display: flex; align-items: center; justify-content: flex-end; gap: 14px; padding: 4px 16px; border-bottom: 1px solid #cbd5e1; background: #fff; color: #0f172a; font-size: 15px; font-weight: 650; }
+.app-view .sticky.top-0 { top: var(--account-bar-height); }
+.app-view .gym-profile-navigation > .sticky { position: static; }
+.app-view .admin-shell { height: calc(100dvh - var(--account-bar-height)); }

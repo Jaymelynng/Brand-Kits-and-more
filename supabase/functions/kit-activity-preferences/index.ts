@@ -21,14 +21,14 @@ Deno.serve(async (req) => {
     if (authError || !user) return reply(401, { error: 'Administrator sign-in required' });
     const { data: role, error: roleError } = await db.from('user_roles').select('role')
       .eq('user_id', user.id).eq('role', 'admin').maybeSingle();
-    if (roleError) return reply(503, { error: 'Activity preferences unavailable' });
+    if (roleError) { console.error('activity-preferences role lookup', roleError.code); return reply(503, { error: 'Activity preferences unavailable' }); }
     if (!role) return reply(403, { error: 'Administrator access required' });
     // Use the same gateway address as the collector; never accept an IP or
     // account ID from request JSON or an arbitrary forwarding-chain entry.
     const address = req.headers.get('cf-connecting-ip')?.trim() || '';
-    if (!isIP(address)) return reply(503, { error: 'Your current network could not be identified' });
+    if (!isIP(address)) { console.error('activity-preferences gateway address unavailable'); return reply(503, { error: 'Your current network could not be identified' }); }
     const { data, error } = await db.rpc('remember_kit_activity_address', { p_user_id: user.id, p_ip: address });
-    if (error || data !== true) return reply(503, { error: 'Your current network could not be saved' });
+    if (error || data !== true) { console.error('activity-preferences save failed', error?.code, error?.message); return reply(503, { error: 'Your current network could not be saved' }); }
     return reply(200, { remembered: true });
-  } catch { return reply(503, { error: 'Activity preferences unavailable' }); }
+  } catch { console.error('activity-preferences unexpected failure'); return reply(503, { error: 'Activity preferences unavailable' }); }
 });

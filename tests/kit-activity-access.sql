@@ -109,6 +109,7 @@ reset role;
 set local role service_role;
 do $$ declare u uuid; p public.kit_activity_preferences; begin
   u := auth.uid();
+  perform set_config('request.jwt.claim.sub','',true);
   perform public.remember_kit_activity_address(u,'192.0.2.2');
   perform public.remember_kit_activity_address(u,'192.0.2.2');
   select * into p from public.kit_activity_preferences where user_id=u;

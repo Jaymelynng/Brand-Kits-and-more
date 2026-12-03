@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, lazy } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useGyms } from "@/hooks/useGyms";
 import { useAuth } from "@/hooks/useAuth";
@@ -8,17 +8,14 @@ import { GymCard } from "@/components/GymCard";
 import { AddGymModal } from "@/components/AddGymModal";
 import { AdminToolkit } from "@/components/AdminToolkit";
 import { BulkActionBar } from "@/components/BulkActionBar";
-import { useSecretTap } from "@/hooks/useSecretTap";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { ChevronUp, Shield } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { isActiveLogo } from '@/lib/logoOrder';
 
-const Auth = lazy(() => import("./Auth"));
 
 const Index = ({ readOnly = false }: { readOnly?: boolean }) => {
-  const [promptOpen, setPromptOpen] = useState(false);
   const { data: savedGyms = [], isLoading, error, refetch, isFetching } = useGyms();
   const { user, isAdmin: adminSession, loading: authLoading, signOut } = useAuth();
   const isAdmin = adminSession && !readOnly;
@@ -32,10 +29,6 @@ const Index = ({ readOnly = false }: { readOnly?: boolean }) => {
   const { toast } = useToast();
   const navigate = useNavigate();
 
-  const { onTap: onSecretTap, remaining: tapsLeft } = useSecretTap({
-    taps: 5,
-    onUnlock: () => { if (readOnly) return; if (isAdmin) navigate("/admin"); else setPromptOpen(true); },
-  });
 
   const filteredGyms = useMemo(() => {
     if (!searchQuery.trim()) return gyms;
@@ -231,7 +224,6 @@ const Index = ({ readOnly = false }: { readOnly?: boolean }) => {
     });
   };
 
-  if (promptOpen && !isAdmin) return <Auth onClose={() => setPromptOpen(false)} />;
 
   if (isLoading) {
     return (
@@ -267,8 +259,6 @@ const Index = ({ readOnly = false }: { readOnly?: boolean }) => {
         selectedCodes={selectedGyms}
         onSelectAll={selectAllGyms}
         onClearAll={deselectAllGyms}
-        onSecretTap={readOnly ? undefined : onSecretTap}
-        tapsLeft={isAdmin ? tapsLeft : null}
         onOpenInventory={isAdmin ? () => navigate('/admin?tab=inventory') : undefined}
       />
 

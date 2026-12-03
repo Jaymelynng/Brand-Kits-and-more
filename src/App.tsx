@@ -3,9 +3,10 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Outlet } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import { PageBoundary } from "@/components/PageBoundary";
+import { AccountBar } from "@/components/AccountBar";
 import GymProfile from "./pages/GymProfile";
 import NotFound from "./pages/NotFound";
 
@@ -17,6 +18,14 @@ const Admin = lazy(() => import("./pages/Admin"));
 const Review = lazy(() => import("./pages/Review"));
 const MyBrand = lazy(() => import("./pages/MyBrand"));
 const VariationGallery = lazy(() => import("./pages/VariationGallery"));
+const Auth = lazy(() => import("./pages/Auth"));
+
+function Login() {
+  const location = useLocation(), navigate = useNavigate();
+  const requested = location.state?.returnTo;
+  const returnTo = typeof requested === 'string' && requested.startsWith('/') && !requested.startsWith('//') && !requested.startsWith('/auth') ? requested : '/';
+  return <Auth onClose={() => navigate(returnTo, { replace: true })} />;
+}
 
 const queryClient = new QueryClient();
 
@@ -32,9 +41,12 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
+        <AccountBar />
+        <div className="app-view">
         <PageBoundary>
           <Suspense fallback={<div role="status" className="flex min-h-[60vh] items-center justify-center bg-white p-6 text-lg font-semibold text-slate-900">Loading page…</div>}>
             <Routes>
+              <Route path="/auth" element={<Login />} />
               <Route path="/kit/:gymCode/variations" element={<VariationGallery solo />} />
               <Route path="/kit/:gymCode/variations/:gallerySlug" element={<VariationGallery solo />} />
               {/* Public share link: visible gym-logo strip, no editing or routes out. */}
@@ -56,6 +68,7 @@ const App = () => (
             </Routes>
           </Suspense>
         </PageBoundary>
+        </div>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
