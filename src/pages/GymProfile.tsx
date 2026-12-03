@@ -149,6 +149,7 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
     });
   }, []);
   const [selectedLogos, setSelectedLogos] = useState<Set<string>>(new Set());
+  const [filingTrayHeight, setFilingTrayHeight] = useState(0);
   const [downloadingSelected, setDownloadingSelected] = useState(false);
   const [copyFallbackText, setCopyFallbackText] = useState<string | null>(null);
   // Dragging a logo carries it, or the whole ticked set if it is one of them.
@@ -2510,10 +2511,11 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
 
       {/* Batch Actions Bar */}
       {selectionMode && selectedLogos.size > 0 && gym && (
-        <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2 z-50 animate-slide-up">
+        <div className="fixed left-1/2 z-[70] max-w-[calc(100vw_-_24px)] -translate-x-1/2 animate-slide-up"
+          style={{ bottom: filingTrayHeight + 12 }}>
           <Card className="bg-white shadow-2xl border-2 border-gym-primary/20">
             <CardContent className="p-4">
-              <div className="flex items-center gap-4">
+              <div className="flex flex-wrap items-center gap-4">
                 <div className="flex items-center gap-2">
                   <div className="h-10 w-10 rounded-full bg-gym-primary/10 flex items-center justify-center">
                     <span className="text-lg font-bold text-gym-primary">{selectedLogos.size}</span>
@@ -2545,7 +2547,7 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
                       Move to
                     </Button>
                   </PopoverTrigger>
-                  <PopoverContent className="w-56 p-2" align="center">
+                  <PopoverContent className="z-[80] w-56 p-2" align="center" side="top">
                     <div className="mb-1 px-1 text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
                       Category
                     </div>
@@ -2574,7 +2576,7 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
                       Tag
                     </Button>
                   </PopoverTrigger>
-                  <PopoverContent className="max-h-80 w-64 overflow-y-auto p-2" align="center">
+                  <PopoverContent className="z-[80] max-h-80 w-64 overflow-y-auto p-2" align="center" side="top">
                     <div className="mb-1 px-1 text-[11px] text-muted-foreground">
                       Click adds to all {selectedLogos.size}. A tag every one already
                       has is removed instead.
@@ -2629,7 +2631,7 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
                       Copy links
                     </Button>
                   </PopoverTrigger>
-                  <PopoverContent className="w-52 p-2" align="center">
+                  <PopoverContent className="z-[80] w-52 p-2" align="center" side="top">
                     <button
                       onClick={() => handleCopySelectedLinks(false)}
                       className="w-full rounded px-2 py-1.5 text-left text-sm font-semibold hover:bg-muted"
@@ -2754,6 +2756,7 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
           onDropCategory={fileIntoCategory}
           onDropTag={applyTag}
           primaryColor={primaryColor}
+          onHeightChange={setFilingTrayHeight}
         />
       )}
 

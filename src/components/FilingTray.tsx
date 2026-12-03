@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { GymLogo } from "@/hooks/useGyms";
 import { LogoCategory } from "@/hooks/useLogoCategories";
 import { LogoTag } from "@/hooks/useLogoTags";
@@ -17,6 +17,7 @@ interface FilingTrayProps {
   /** Which ids the current drag is carrying. */
   getDragIds: () => string[];
   primaryColor: string;
+  onHeightChange?: (height: number) => void;
 }
 
 /**
@@ -28,9 +29,20 @@ interface FilingTrayProps {
  */
 export const FilingTray = ({
   categories, tags, logos, selectedIds, dragging,
-  onDropCategory, onDropTag, getDragIds, primaryColor,
+  onDropCategory, onDropTag, getDragIds, primaryColor, onHeightChange,
 }: FilingTrayProps) => {
   const [over, setOver] = useState<string | null>(null);
+  const trayRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const tray = trayRef.current;
+    if (!tray || !onHeightChange) return;
+    const measure = () => onHeightChange(tray.getBoundingClientRect().height);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(tray);
+    return () => { observer.disconnect(); onHeightChange(0); };
+  }, [onHeightChange]);
 
   const catCount = (name: string) =>
     logos.filter(l => (l.variant || "Uncategorized") === name).length;
@@ -83,7 +95,8 @@ export const FilingTray = ({
 
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-[60] border-t-2 bg-white/97 backdrop-blur-sm transition-transform duration-200"
+      ref={trayRef}
+      className="fixed inset-x-0 bottom-0 z-[60] border-t-2 bg-white transition-transform duration-200"
       style={{
         borderColor: dragging ? primaryColor : "#DCE3EB",
         boxShadow: "0 -8px 28px rgba(16,24,32,0.16)",
