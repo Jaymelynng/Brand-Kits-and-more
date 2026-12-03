@@ -357,6 +357,7 @@ export type Database = {
       }
       gym_elements: {
         Row: {
+          is_public: boolean
           created_at: string | null
           display_name: string | null
           element_color: string
@@ -367,6 +368,7 @@ export type Database = {
           svg_data: string
         }
         Insert: {
+          is_public?: boolean
           created_at?: string | null
           display_name?: string | null
           element_color: string
@@ -377,6 +379,7 @@ export type Database = {
           svg_data: string
         }
         Update: {
+          is_public?: boolean
           created_at?: string | null
           display_name?: string | null
           element_color?: string

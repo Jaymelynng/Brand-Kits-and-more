@@ -1,14 +1,14 @@
 import type { GymElement } from '@/hooks/useGyms';
 import { inspectAsset } from './assetFiles';
 
-export const elementTypes = ['divider', 'banner', 'shape', 'background', 'icon', 'social', 'other'];
+export const elementTypes = ['divider', 'banner', 'animation', 'shape', 'background', 'icon', 'social', 'other'];
 
 export const elementTypeLabel = (type: string) => type === 'social' ? 'Social icons' : type;
 
 /** Name the saved collection by its contents, without promising absent asset types. */
 export function elementCollectionName(elements: readonly Pick<GymElement, 'element_type'>[], plural = true) {
   const types = [...new Set(elements.map(element => element.element_type))];
-  const names: Record<string, string> = { divider: 'Divider', banner: 'Banner', shape: 'Shape', background: 'Background', icon: 'Icon', social: 'Social icon' };
+  const names: Record<string, string> = { divider: 'Divider', banner: 'Banner', animation: 'Animation', shape: 'Shape', background: 'Background', icon: 'Icon', social: 'Social icon' };
   const name = types.length === 1 ? names[types[0]] || 'Graphic' : 'Graphic';
   return plural ? `${name}s` : name;
 }

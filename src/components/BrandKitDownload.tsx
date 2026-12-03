@@ -46,7 +46,7 @@ export function BrandKitDownload({ gym }: { gym: GymWithColors }) {
       if (!currentGym) throw new Error('This gym could not be found. Refresh the page and try again.');
       if (result.error) throw new Error('Could not load the saved fonts. Please try again.');
       const [kitTools, pdfTools] = await Promise.all([import('@/lib/brandKit'), import('@/lib/brandKitPdf')]);
-      const kit = await kitTools.prepareBrandKit(currentGym, result.data || [], setStatus);
+      const kit = await kitTools.prepareBrandKit(currentGym, result.data || [], setStatus, format === 'zip');
       setStatus('Building visual guide…');
       const pdf = await pdfTools.createBrandGuide(kit);
       if (format === 'pdf') kitTools.saveDownload(pdf, `${gym.code}-Brand-Guide.pdf`);
@@ -66,7 +66,7 @@ export function BrandKitDownload({ gym }: { gym: GymWithColors }) {
     <div className="my-3" data-brand-kit-download aria-busy={!!working}>
       <div className="grid grid-cols-3 gap-2" role="group" aria-label="Download files">
         <Button onClick={() => download('zip')} disabled={!!working} aria-label="Download brand kit"
-          title={`Brand kit ZIP with active logos, original animations, ${graphics.length ? `${collectionName}, ` : ''}colors, saved fonts and licenses, and the PDF guide.`}
+          title={`Brand kit ZIP with active logos, original animations, ${graphics.length ? `${collectionName}, ` : ''}${gym.hero_video_url ? 'facility introduction, ' : ''}colors, saved fonts and licenses, and the PDF guide.`}
           className={buttonClass} style={{ backgroundColor: kitFill, color: kitText }}>
           Brand kit
         </Button>

@@ -34,6 +34,7 @@ Implementation: `VariationGalleriesSection.tsx`, `pages/VariationGallery.tsx`, `
 
 - Every active logo in its original format, grouped by its saved category, including email logos, variations, themed artwork and animation.
 - Saved dividers and supporting graphics.
+- The saved facility introduction in its original video format, with duration, dimensions and SHA-256 recorded in the contents inventory. The hero also provides direct video download and URL copying.
 - Adapted campaign examples where supplied, with source dates and a clear distinction from current offers or send-ready emails.
 - A visual PDF guide, actual font files where bundled, their licenses and source links.
 - HEX/RGB palettes as text, JSON, CSS and GPL.
@@ -48,6 +49,10 @@ The panel, editor and PDF use the pairing's saved `sample_heading`, `sample_body
 PNG/JPEG artwork remains raster artwork. Export never labels an embedded raster as a vector master. The guide flags a missing SVG master and does not invent Pantone, CMYK or manufacturing specifications.
 
 ### Artwork preparation for other kits
+
+Public graphics now use `gym_elements.is_public`. The previous Logo Studio divider family and unnamed legacy banner uploads remain in the owner inventory with this flag off; they are not part of visitor pages or exports. Jayme’s supplied email waves, animated confetti headers, and Level Pass animations use the flag on. `scripts/email-brand-asset-batch.json` preserves exact source URLs, verified shared-gym assignments, dimensions, decoded frame counts, checksums and publication readback. `scripts/verify-email-brand-assets.py` rechecks the original bytes. The public filter retains the older exclusion behavior only when reading a record that predates the flag.
+
+Facility intro sources and review manifests live in `assets/review/hero-videos/<kit-code>/`. `scripts/compose-facility-intro.cjs` adapts the recovered TIGAR timing to verified room footage and the existing logo artwork. A manifest records source paths/hashes, canonical accent, transforms, wording, renderer, measured output and visual review. Reviewed MP4s are copied to `public/brand-videos/<kit-code>/`; set `gyms.hero_video_url` and `hero_includes_logo` only after the exact public bytes have been verified. The approved TIGAR intro remains unchanged.
 
 The icon library is organized in `public/brand-elements/<kit-code>/`. Separate Vault, Bars, Beam and Floor PNGs are deployed and registered as named icons in `gym_elements` for every current kit. The 52 additions were checked against their live file hashes, and database readback confirmed each kit has the four apparatus icons; TIGAR's existing set was preserved. Shared brand palettes use matching artwork with separate files for each kit. These raster icons feed the existing gallery, guide and download exports. Facebook, Instagram and Messenger badges are also deployed and registered for every current kit, with transparent 1024px PNGs and native SVGs. The social batch was checked against the live roster and canonical primary/secondary colors on 2026-09-30; all 84 file URLs matched the prepared artwork and all 42 requested assignments were confirmed. TIGAR's existing YouTube and TikTok remain live; those two platforms for other kits remain locally staged. `scripts/brand-element-batch.json` records gym identity, palette sources, generated-image provenance and per-file validation; it is a batch record, not a permanent gym roster.
 

@@ -62,6 +62,8 @@ export interface GymElement {
   element_color: string;
   element_variant?: number;
   display_name?: string | null;
+  /** Visitor page and ZIP/PDF selection; the owner inventory retains hidden files. */
+  is_public?: boolean;
   created_at?: string;
 }
 

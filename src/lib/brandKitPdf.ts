@@ -215,7 +215,8 @@ export async function createBrandGuide(kit: BrandKit): Promise<Blob> {
   const graphicGroups = [
     { name: 'Icons', items: kit.elements.filter(e => e.element.element_type === 'icon') },
     { name: 'Social icons', items: kit.elements.filter(e => e.element.element_type === 'social') },
-    { name: 'Shapes & social graphics', items: kit.elements.filter(e => !['icon', 'social', 'divider'].includes(e.element.element_type)) },
+    { name: 'Shapes & social graphics', items: kit.elements.filter(e => !['icon', 'social', 'divider', 'animation'].includes(e.element.element_type)) },
+    { name: 'Animations', items: kit.elements.filter(e => e.element.element_type === 'animation') },
   ];
   for (const group of graphicGroups) {
     for (let offset = 0; offset < group.items.length; offset += 4) {
@@ -255,6 +256,7 @@ export async function createBrandGuide(kit: BrandKit): Promise<Blob> {
     ['Colors/', 'Exact HEX/RGB values, CSS variables, JSON and a GIMP-compatible palette.'],
     ...(kit.elements.length ? [[`${elementCollection}/`, `${kit.elements.length} original ${elementCollection.toLowerCase()}. All remain available, including treatments not featured here.`]] : []),
     ...(kit.examples.length ? [['Examples/', `${kit.examples.length} adapted compositions, with source dates and usage notes. Design references only.`]] : []),
+    ...(kit.gym.hero_video_url ? [['Video/', 'The facility introduction from the online kit, in its original video format.']] : []),
     ['Contents.json', 'Artwork inventory with dimensions and verification checksums.'],
   ];
   let y = 155;

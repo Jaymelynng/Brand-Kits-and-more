@@ -29,12 +29,16 @@ export interface KitElement extends Omit<KitLogo, 'logo'> {
 export interface KitExample extends Omit<KitLogo, 'logo'> {
   example: BrandExample;
 }
+export interface KitVideo extends Omit<KitLogo, 'logo'> {
+  source: string;
+}
 export interface BrandKit {
   gym: GymWithColors;
   pairings: FontPairing[];
   logos: KitLogo[];
   elements: KitElement[];
   examples: KitExample[];
+  video?: KitVideo;
   presentation?: BrandPresentation;
   fonts: KitFont[];
   palette: string[];
@@ -58,7 +62,7 @@ async function fetchFile(url: string, label: string) {
   return blob;
 }
 
-export async function prepareBrandKit(savedGym: GymWithColors, pairings: FontPairing[], onProgress: (text: string) => void): Promise<BrandKit> {
+export async function prepareBrandKit(savedGym: GymWithColors, pairings: FontPairing[], onProgress: (text: string) => void, includeVideo = true): Promise<BrandKit> {
   // Exports refetch raw records and always use the visitor selection, even for an admin.
   const gym = { ...savedGym, elements: publicGraphics(savedGym.elements) };
   const originals = gym.logos.filter(isActiveLogo).sort(compareLogoOrder);
@@ -103,6 +107,16 @@ export async function prepareBrandKit(savedGym: GymWithColors, pairings: FontPai
     return { example, blob, path: `Examples/${assetFilename(example.id, blob)}`,
       sha256: [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join(''), ...preview };
   }));
+  let video: KitVideo | undefined;
+  if (includeVideo && gym.hero_video_url) {
+    onProgress('Collecting facility introduction…');
+    const blob = await fetchAssetFile(gym.hero_video_url, `${gym.name} facility introduction`);
+    if (!blob.type.startsWith('video/')) throw new Error('The saved facility introduction did not return a video.');
+    const [preview, digest] = await Promise.all([inspectAsset(blob), crypto.subtle.digest('SHA-256', await blob.arrayBuffer())]);
+    video = { source: gym.hero_video_url, blob, ...preview,
+      path: `Video/${assetFilename(`${gym.code}-Facility-Introduction`, blob)}`,
+      sha256: [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('') };
+  }
   onProgress('Preparing fonts…');
   const choices = pairings.flatMap(p => [
     { family: p.heading_font, weight: p.heading_weight },
@@ -124,7 +138,7 @@ export async function prepareBrandKit(savedGym: GymWithColors, pairings: FontPai
   if (!logos.some(l => l.format === 'SVG')) notes.push('No SVG logo artwork is included. Confirm artwork and color requirements with your production supplier. Embroidery requires a separate digitized stitch file.');
   else if (presentation?.vectorNote) notes.push(presentation.vectorNote);
   fonts.filter(f => !f.blob).forEach(f => notes.push(`${f.family} ${f.weight}: use the source link in Fonts; its installable file is not bundled.`));
-  return { gym, pairings, logos, elements, examples, presentation, fonts, palette, created: new Date().toISOString(),
+  return { gym, pairings, logos, elements, examples, video, presentation, fonts, palette, created: new Date().toISOString(),
     url: `${location.origin}/kit/${encodeURIComponent(gym.code)}`, notes };
 }
 
@@ -150,6 +164,7 @@ export async function createBrandKitZip(kit: BrandKit, pdf: Blob) {
     root.file(uniqueAssetPath(e.path.replace(/\.svg$/i, '.png'), graphicPaths), await (await fetch(e.preview)).blob());
   }
   kit.examples.forEach(e => root.file(e.path, e.blob));
+  if (kit.video) root.file(kit.video.path, kit.video.blob, { compression: 'STORE' });
   if (kit.examples.length) root.file('Examples/Read-me.txt', [
     'Adapted design examples', '',
     'These compositions demonstrate the brand in use. They are not sent campaign screenshots, live offers or send-ready email templates.',
@@ -183,6 +198,7 @@ export async function createBrandKitZip(kit: BrandKit, pdf: Blob) {
     'Start with the PDF guide. Logos contains every active logo, organized by its saved category and preserved in its original format.',
     'Fonts contains installable files where available, licenses, pairing weights and source links.',
     'Colors contains HEX/RGB values plus CSS, JSON and a GIMP-compatible palette.',
+    ...(kit.video ? ['Video contains the facility introduction shown on the online kit, preserved in its original format.'] : []),
     ...(kit.examples.length ? ['Examples contains adapted campaign compositions. These are design references, not current offers or send-ready email templates.'] : []),
     ...(kit.elements.length ? [`${elementFolder} contains ${kit.elements.length} saved ${elementFolder.toLowerCase()} in their original formats.`, 'For email, download the PNG or copy its URL from the online kit. Preserve its proportions when sizing it to the email width.'] : []),
     ...(kit.elements.some(e => e.format === 'SVG') ? ['SVG graphics also include transparent PNG companions for email. Social-platform symbols are provided as artwork; use them only with your own account links and follow the platform brand guidelines. Glyph sources and licenses are recorded inside the SVG files.'] : []),
@@ -196,6 +212,7 @@ export async function createBrandKitZip(kit: BrandKit, pdf: Blob) {
     logos: kit.logos.map(l => ({ file: l.path, name: l.logo.filename, category: l.logo.variant || 'Uncategorized', format: l.format, bytes: l.bytes, duration_seconds: l.duration, width: l.width, height: l.height, transparent: l.transparent, sha256: l.sha256, source: l.logo.file_url })),
     graphics: kit.elements.map(e => ({ file: e.path, name: e.element.display_name, type: e.element.element_type, width: e.width, height: e.height, transparent: e.transparent, sha256: e.sha256 })),
     examples: kit.examples.map(e => ({ file: e.path, name: e.example.title, kind: e.example.kind, width: e.width, height: e.height, sha256: e.sha256, source_campaign: e.example.source })),
+    video: kit.video ? { file: kit.video.path, source: kit.video.source, format: kit.video.format, bytes: kit.video.bytes, width: kit.video.width, height: kit.video.height, duration_seconds: kit.video.duration, sha256: kit.video.sha256 } : null,
     pairings: kit.pairings.map(({ name, heading_font, heading_weight, body_font, body_weight, accent_font, accent_weight, email_fallback, notes, sample_heading, sample_body, sample_source }) =>
       ({ name, heading_font, heading_weight, body_font, body_weight, accent_font, accent_weight, email_fallback, notes, sample_heading, sample_body, sample_source })),
     colors, notes: kit.notes }, null, 2));

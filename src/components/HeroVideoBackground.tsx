@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Pause, Play } from "lucide-react";
+import { Copy, Download, Pause, Play } from "lucide-react";
+import { assetFilename, fetchAssetFile, saveDownload } from '@/lib/assetFiles';
 
 interface HeroVideoBackgroundProps {
   videoUrl: string;
@@ -22,6 +23,23 @@ export function HeroVideoBackground({
   const [paused, setPaused] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const [status, setStatus] = useState('');
+  const downloadVideo = async () => {
+    if (downloading) return;
+    setDownloading(true); setStatus('Preparing video…');
+    try {
+      const blob = await fetchAssetFile(videoUrl, 'Facility introduction');
+      if (!blob.type.startsWith('video/')) throw new Error('The saved introduction did not return a video.');
+      saveDownload(blob, assetFilename(`${title || 'Gym'}-Facility-Introduction`, blob));
+      setStatus('Video downloaded.');
+    } catch (error) { setStatus(error instanceof Error ? error.message : 'The video could not be downloaded.'); }
+    finally { setDownloading(false); }
+  };
+  const copyVideo = async () => {
+    try { await navigator.clipboard.writeText(new URL(videoUrl, location.origin).href); setStatus('Video URL copied.'); }
+    catch { setStatus('The video URL could not be copied. Please try again.'); }
+  };
   useEffect(() => { setFailed(false); }, [videoUrl]);
   useEffect(() => {
     const video = videoRef.current;
@@ -46,6 +64,17 @@ export function HeroVideoBackground({
         <span className="text-[15px] font-semibold uppercase tracking-[0.16em] text-white">Brand kit</span>
         <h1 className="mt-4 text-balance text-[clamp(30px,3.5vw,52px)] font-bold leading-[1.08] text-white">{title}</h1>
         <span className="mt-6 block h-1 w-16 rounded-full" style={{ background: accent || '#FFFFFF' }} />
+        <div className="mt-6 flex flex-wrap gap-2">
+          <button type="button" disabled={downloading || failed} onClick={downloadVideo}
+            className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg bg-white px-3 py-2 text-[15px] font-semibold text-slate-950 hover:bg-sky-100 disabled:opacity-60">
+            <Download className="h-4 w-4" />{downloading ? 'Preparing…' : 'Download video'}
+          </button>
+          <button type="button" onClick={copyVideo}
+            className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg bg-white px-3 py-2 text-[15px] font-semibold text-slate-950 hover:bg-sky-100">
+            <Copy className="h-4 w-4" />Copy video URL
+          </button>
+        </div>
+        <p role="status" aria-live="polite" className={status ? 'mt-2 text-[15px] text-white' : 'sr-only'}>{status}</p>
       </div>}
       <div className="kit-hero-media">
       <video

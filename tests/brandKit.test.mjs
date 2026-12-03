@@ -30,13 +30,21 @@ test('social links follow the saved gym, including numeric Facebook page IDs', (
   assert.equal(socialDestination({}, 'Messenger'), undefined);
 });
 
-test('public graphics omit only divider records without modifying the saved inventory', () => {
+test('older records retain the previous visitor selection before publication is saved', () => {
   const elements = ['icon', 'divider', 'social', 'shape', 'banner', ' Divider ', 'background', 'other']
     .map(element_type => Object.freeze({ element_type, display_name: 'Wave' }));
   const kept = publicGraphics(Object.freeze(elements));
   assert.deepEqual(kept, [elements[0], elements[2], elements[3], elements[4], elements[6], elements[7]]);
   assert.deepEqual(publicGraphics([elements[1]]), []);
   assert.deepEqual(publicGraphics(kept), kept);
+});
+
+test('approved waves are published while archived graphics stay out of pages and exports', () => {
+  const wave = Object.freeze({ element_type: 'divider', display_name: 'Wave divider', is_public: true });
+  const archived = Object.freeze({ element_type: 'banner', display_name: 'Old campaign', is_public: false });
+  const gif = Object.freeze({ element_type: 'animation', display_name: 'Confetti header', is_public: true });
+  assert.deepEqual(publicGraphics(Object.freeze([wave, archived, gif])), [wave, gif]);
+  assert.deepEqual(publicGraphics(publicGraphics([wave, archived, gif])), [wave, gif]);
 });
 
 test('rejects missing files and HTML disguised as a successful image response', async () => {
