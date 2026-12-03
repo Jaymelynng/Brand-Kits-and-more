@@ -44,6 +44,7 @@ import { LogoPreview } from '@/components/LogoPreview';
 import { Search, Eye } from 'lucide-react';
 import { HeroLogo } from "@/components/HeroLogo";
 import { VariationBrowser } from "@/components/VariationBrowser";
+import { LogoCategoryControl } from "@/components/LogoCategoryControl";
 import { useSecretTap } from "@/hooks/useSecretTap";
 import { useBackgroundRemoval } from "@/hooks/useBackgroundRemoval";
 import { Pencil } from "lucide-react";
@@ -210,15 +211,17 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
   const [removingBgLogoId, setRemovingBgLogoId] = useState<string | null>(null);
   const [assetModalOpen, setAssetModalOpen] = useState(false);
   const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null);
+  const [selectedAssetLogoId, setSelectedAssetLogoId] = useState<string | null>(null);
   const [editingField, setEditingField] = useState<string | null>(null);
   const [editingFieldValue, setEditingFieldValue] = useState('');
   const updateGymInfoMutation = useUpdateGymInfo();
 
   // Find the gym_asset id for a gym_logo by matching file_url
-  const openAssetModal = (logoFileUrl: string) => {
-    const matchingAsset = gymAssets.find(a => a.file_url === logoFileUrl);
+  const openAssetModal = (logo: GymLogo) => {
+    const matchingAsset = gymAssets.find(a => a.file_url === logo.file_url);
     if (matchingAsset) {
       setSelectedAssetId(matchingAsset.id);
+      setSelectedAssetLogoId(logo.id);
       setAssetModalOpen(true);
     }
   };
@@ -1011,6 +1014,7 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
             {titleFor(logo)}
           </button>}
       {usage && <p className="mt-2 text-[15px] font-normal leading-snug text-slate-700" data-logo-usage>{usage}</p>}
+      {isAdmin && <LogoCategoryControl logo={logo} />}
     </>;
   };
 
@@ -1109,7 +1113,7 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
                                 {!selectionMode && (
                                   <button
                                     aria-label={`${isAdmin ? 'Edit' : 'Preview'} ${logo.filename}`}
-                                    onClick={(e) => { e.stopPropagation(); if (isAdmin && gymAssets.some(a => a.file_url === logo.file_url)) openAssetModal(logo.file_url); else setExpandedLogo(logo); }}
+                                    onClick={(e) => { e.stopPropagation(); if (isAdmin && gymAssets.some(a => a.file_url === logo.file_url)) openAssetModal(logo); else setExpandedLogo(logo); }}
                                     className={cn("absolute z-10 rounded-full flex items-center justify-center bg-white text-slate-950 hover:bg-slate-100 shadow-md transition-all hover:scale-110", contained ? "top-4 left-4 w-9 h-9" : "bottom-3 right-3 w-7 h-7")}
                                   >
                                     {isAdmin ? <Pencil className="w-3.5 h-3.5 text-slate-950" /> : <Eye className="w-3.5 h-3.5 text-slate-950" />}
@@ -2054,6 +2058,7 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
                   primaryColor={primaryColor}
                   secondaryColor={secondaryColor}
                   onDownload={downloadLogo} onCopy={copyUrl} onPreview={setExpandedLogo}
+                  renderCategory={isAdmin ? logo => <LogoCategoryControl logo={logo} /> : undefined}
                 />
               ) : viewMode === 'carousel' ? (
                 renderCarousel(filteredLogos)
@@ -2107,7 +2112,7 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
                         {!selectionMode && (
                           <button
                             aria-label={`${isAdmin ? 'Edit' : 'Preview'} ${logo.filename}`}
-                                    onClick={(e) => { e.stopPropagation(); if (isAdmin && gymAssets.some(a => a.file_url === logo.file_url)) openAssetModal(logo.file_url); else setExpandedLogo(logo); }}
+                                    onClick={(e) => { e.stopPropagation(); if (isAdmin && gymAssets.some(a => a.file_url === logo.file_url)) openAssetModal(logo); else setExpandedLogo(logo); }}
                             className="absolute bottom-3 right-3 z-10 w-7 h-7 rounded-full flex items-center justify-center bg-white/90 hover:bg-white shadow-md transition-all hover:scale-110"
                           >
                             {isAdmin ? <Pencil className="w-3.5 h-3.5 text-slate-950" /> : <Eye className="w-3.5 h-3.5 text-slate-950" />}
@@ -2724,6 +2729,7 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
         usageNote={usageFor(expandedLogo)}
         logos={filteredLogos.some(l => l.id === expandedLogo.id) ? filteredLogos : activeLogos}
         palette={gym.colors.map(c => c.color_hex)} onChoose={asset => setExpandedLogo(gym.logos.find(logo => logo.id === asset.id) || null)} onClose={() => setExpandedLogo(null)}>
+        {isAdmin && <LogoCategoryControl logo={gym.logos.find(l => l.id === expandedLogo.id) || expandedLogo} />}
         {isAdmin && <div className="flex flex-wrap gap-2 border-t pt-3" aria-label="Edit logo tags">
           {logoTags.map(tag => {
             const live = gym.logos.find(l => l.id === expandedLogo.id) || expandedLogo;
@@ -2791,7 +2797,7 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
       <Suspense fallback={<p role="status">Loading editor…</p>}>
         {isAdmin && orderEditor && <LogoOrderEditor gymId={gym.id} gymCode={gym.code} allLogos={gym.logos} logos={orderEditor.logos}
           label={orderEditor.label} ink={showcaseInk} accent={primaryColor} onClose={() => setOrderEditor(null)} />}
-        {isAdmin && assetModalOpen && <AssetModal open={assetModalOpen} onOpenChange={setAssetModalOpen} assetId={selectedAssetId} />}
+        {isAdmin && assetModalOpen && <AssetModal open={assetModalOpen} onOpenChange={setAssetModalOpen} assetId={selectedAssetId} logoId={selectedAssetLogoId} />}
       </Suspense>
       <KitActivityTracker gymId={gym.id} enabled={!authLoading && !isAdminUser} token={session?.access_token} />
     </div>

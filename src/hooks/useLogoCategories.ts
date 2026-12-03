@@ -122,3 +122,22 @@ export const useBulkSetLogoCategory = () => {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["gyms"] }),
   });
 };
+
+/** A checked single-logo change, including an exact-value undo. */
+export const useSetLogoCategory = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ logoId, expected, name }: {
+      logoId: string; expected: string | null; name: string | null;
+    }) => {
+      let query = supabase.from('gym_logos').update({ variant: name }).eq('id', logoId);
+      query = expected === null ? query.is('variant', null) : query.eq('variant', expected);
+      if (name === 'Retired') query = query.eq('is_main_logo', false);
+      const { data, error } = await query.select('id, variant').maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error('The logo changed while you were editing, or it is still the display logo. Review the refreshed card and try again.');
+      return data;
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ['gyms'] }),
+  });
+};

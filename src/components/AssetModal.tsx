@@ -18,11 +18,13 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Copy, Trash2, Download, Plus, Check, AlertTriangle, X, MessageSquare, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { assetFilename, fetchAssetFile, safeFilename, saveDownload } from '@/lib/assetFiles';
+import { LogoCategoryControl } from '@/components/LogoCategoryControl';
 
 interface AssetModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   assetId: string | null;
+  logoId?: string | null;
 }
 
 interface GymAssignmentRow {
@@ -32,11 +34,12 @@ interface GymAssignmentRow {
   isAssigned: boolean;
 }
 
-const AssetModal = ({ open, onOpenChange, assetId }: AssetModalProps) => {
+const AssetModal = ({ open, onOpenChange, assetId, logoId }: AssetModalProps) => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user, isAdmin } = useAuth();
   const { data: gyms = [] } = useGyms();
+  const linkedLogo = gyms.flatMap(gym => gym.logos).find(logo => logo.id === logoId);
   const { data: assetTypes = [] } = useAssetTypes();
   const { data: themeTags = [] } = useThemeTags();
   const { data: assetThemeTags = [] } = useAssetThemeTags(assetId || undefined);
@@ -412,12 +415,14 @@ const AssetModal = ({ open, onOpenChange, assetId }: AssetModalProps) => {
                   <Textarea value={assetDescription} onChange={(e) => setAssetDescription(e.target.value)} className="text-sm min-h-[60px]" disabled={!isAdmin} />
                 </div>
 
-                {/* Category */}
+                {isAdmin && linkedLogo && <LogoCategoryControl logo={linkedLogo} />}
+
+                {/* Asset type is separate from a logo's filing category. */}
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-semibold">Category</Label>
+                  <Label className="text-xs font-semibold">Asset type</Label>
                   <Select value={assetTypeId} onValueChange={setAssetTypeId} disabled={!isAdmin}>
                     <SelectTrigger className="text-sm">
-                      <SelectValue placeholder="Select category..." />
+                      <SelectValue placeholder="Select asset type..." />
                     </SelectTrigger>
                     <SelectContent>
                       {assetTypes.map(t => (

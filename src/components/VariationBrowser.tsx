@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Copy, Download, Eye } from "lucide-react";
 import { GymLogo } from "@/hooks/useGyms";
 import { LogoMedia } from "./LogoMedia";
@@ -14,6 +14,7 @@ interface VariationBrowserProps {
   onDownload: (url: string, name: string) => void;
   onCopy: (url: string) => void;
   onPreview: (logo: GymLogo) => void;
+  renderCategory?: (logo: GymLogo) => ReactNode;
 }
 
 /**
@@ -33,7 +34,7 @@ export const VariationBrowser = ({
   logos, titleFor, usageFor,
   gymCode,
   primaryColor,
-  secondaryColor, onDownload, onCopy, onPreview,
+  secondaryColor, onDownload, onCopy, onPreview, renderCategory,
 }: VariationBrowserProps) => {
   const [ground, setGround] = useState<Ground>("light");
   const [activeId, setActiveId] = useState<string | null>(logos[0]?.id ?? null);
@@ -129,6 +130,7 @@ export const VariationBrowser = ({
             {titleFor(active)}
           </div>
           {usageFor(active) && <p className="mt-2 text-[15px] leading-snug text-slate-700" data-logo-usage>{usageFor(active)}</p>}
+          {renderCategory?.(active)}
           {active.colorway && (
             <div className="mt-0.5 flex items-center gap-1.5">
               <span

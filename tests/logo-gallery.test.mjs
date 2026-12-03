@@ -31,3 +31,55 @@ test('short display names preserve downloadable filenames and distinguish sizes'
   ]);
   assert.equal(logoTitles('EX', [{ id: 'a', filename: 'uuid.png', variant: 'Primary logos' }]).get('a'), 'Primary logo');
 });
+
+function categoryMutation(row, error = null) {
+  const source = readFileSync(new URL('../src/hooks/useLogoCategories.ts', import.meta.url), 'utf8');
+  const { outputText } = ts.transpileModule(source, { compilerOptions: {
+    module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022,
+  } });
+  const supabase = { from: table => {
+    assert.equal(table, 'gym_logos');
+    let updates;
+    const filters = [];
+    const query = {
+      update: values => { updates = values; return query; },
+      eq: (key, value) => { filters.push([key, value]); return query; },
+      is: (key, value) => { filters.push([key, value]); return query; },
+      select: () => query,
+      maybeSingle: async () => {
+        if (error) return { error, data: null };
+        if (!filters.every(([key, value]) => row[key] === value)) return { error: null, data: null };
+        Object.assign(row, updates);
+        return { error: null, data: { ...row } };
+      },
+    };
+    return query;
+  } };
+  const exports = {};
+  const require = name => name === '@tanstack/react-query'
+    ? { useMutation: config => config, useQueryClient: () => ({ invalidateQueries() {} }) }
+    : { supabase };
+  new Function('require', 'exports', outputText)(require, exports);
+  return exports.useSetLogoCategory().mutationFn;
+}
+
+test('category changes preserve the file and undo restores an originally unassigned logo', async () => {
+  const row = { id: 'logo', variant: null, file_url: '/original.svg', is_main_logo: false };
+  const change = categoryMutation(row);
+  await change({ logoId: 'logo', expected: null, name: 'Retired' });
+  assert.equal(row.variant, 'Retired');
+  assert.equal(row.file_url, '/original.svg');
+  await change({ logoId: 'logo', expected: 'Retired', name: null });
+  assert.equal(row.variant, null);
+});
+
+test('stale edits, stale undo, featured retirement and denied writes cannot report a saved category', async () => {
+  const row = { id: 'logo', variant: 'Themed', is_main_logo: false };
+  const change = categoryMutation(row);
+  await assert.rejects(change({ logoId: 'logo', expected: 'Variations', name: 'Animation' }), /changed/);
+  await assert.rejects(change({ logoId: 'logo', expected: 'Retired', name: 'Variations' }), /changed/);
+  row.is_main_logo = true;
+  await assert.rejects(change({ logoId: 'logo', expected: 'Themed', name: 'Retired' }), /display logo/);
+  await assert.rejects(categoryMutation(row, new Error('Permission denied'))({ logoId: 'logo', expected: 'Themed', name: 'Animation' }), /Permission denied/);
+  assert.deepEqual(row, { id: 'logo', variant: 'Themed', is_main_logo: true });
+});
