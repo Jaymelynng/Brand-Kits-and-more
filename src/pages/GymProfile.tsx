@@ -954,6 +954,24 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
   const logoPreviewBackground = (logo: GymLogo) =>
     prefersDarkLogoBackground(logo) ? showcaseInk : logoBgColor;
 
+  const imagePreviewPropsFor = (logo: GymLogo) => ({
+    type: 'button' as const,
+    'aria-label': `${selectionMode ? 'Select' : 'View larger:'} ${logo.filename}`,
+    'aria-pressed': selectionMode ? selectedLogos.has(logo.id) : undefined,
+    title: selectionMode ? 'Select logo' : 'View larger',
+    onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
+      event.stopPropagation();
+      if (selectionMode) toggleLogoSelection(logo.id);
+      else setExpandedLogo(logo);
+    },
+  });
+  const previewCueFor = (logo: GymLogo) => (
+    <span className="logo-preview-cue" aria-hidden="true">
+      {selectionMode ? <CheckSquare /> : <Eye />}
+      <span>{selectionMode ? (selectedLogos.has(logo.id) ? 'Selected' : 'Select') : 'View larger'}</span>
+    </span>
+  );
+
   // Convert hex to HSL for better manipulation
   const hexToHsl = (hex: string) => {
     const r = parseInt(hex.slice(1, 3), 16) / 255;
@@ -1099,8 +1117,9 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
                                 )}
                                 
                                 {/* Logo Display with 3D effect */}
-                                <div 
-                                  className="aspect-[4/3] w-full min-h-0 shrink-0 overflow-hidden flex items-center justify-center mb-4 rounded-xl border-2 border-gym-primary/35 shadow-inner"
+                                <button
+                                  {...imagePreviewPropsFor(logo)}
+                                  className="logo-preview-trigger aspect-[4/3] w-full min-h-0 shrink-0 overflow-hidden flex items-center justify-center mb-4 rounded-xl border-2 border-gym-primary/35 shadow-inner"
                                   style={{ 
                                     backgroundColor: logoPreviewBackground(logo),
                                   }}
@@ -1111,7 +1130,8 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
                                     alt={logo.filename}
                                     className={cn("h-full w-full object-contain", contained ? "p-2" : "p-4")}
                                   />
-                                </div>
+                                  {previewCueFor(logo)}
+                                </button>
                                 
                                 {/* Logo Info */}
                                 <div className="text-sm font-bold text-foreground mb-4">
@@ -2095,8 +2115,9 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
                         )}
                         
                         {/* Logo Display */}
-                        <div 
-                          className="aspect-square w-full min-h-0 shrink-0 overflow-hidden flex items-center justify-center mb-4 rounded-xl border-2 border-gym-primary/35 shadow-inner"
+                        <button
+                          {...imagePreviewPropsFor(logo)}
+                          className="logo-preview-trigger aspect-square w-full min-h-0 shrink-0 overflow-hidden flex items-center justify-center mb-4 rounded-xl border-2 border-gym-primary/35 shadow-inner"
                           style={{ backgroundColor: logoPreviewBackground(logo) }}
                         >
                           <LogoMedia
@@ -2105,7 +2126,8 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
                                     alt={logo.filename}
                                     className="h-full w-full object-contain p-4"
                                   />
-                        </div>
+                          {previewCueFor(logo)}
+                        </button>
                         
                         {/* Logo Info */}
                         <div className="text-sm font-bold text-foreground mb-4">
@@ -2205,8 +2227,9 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
                           )}
                           
                           {/* Logo Thumbnail */}
-                          <div 
-                            className="logo-list-image w-20 h-20 flex items-center justify-center rounded-lg border-2 border-gym-primary/35 flex-shrink-0"
+                          <button
+                            {...imagePreviewPropsFor(logo)}
+                            className="logo-preview-trigger logo-preview-compact logo-list-image w-20 h-20 flex items-center justify-center rounded-lg border-2 border-gym-primary/35 flex-shrink-0"
                             style={{ backgroundColor: logoPreviewBackground(logo) }}
                           >
                             <LogoMedia
@@ -2215,7 +2238,8 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
                                     alt={logo.filename}
                                     className="max-w-full max-h-full object-contain"
                                   />
-                          </div>
+                            {previewCueFor(logo)}
+                          </button>
                           
                           {/* Logo Info */}
                           <div className="logo-list-info flex-1 min-w-0">
@@ -2333,8 +2357,9 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
                         )}
                         
                         {/* Logo Display */}
-                        <div 
-                          className="w-full flex items-center justify-center mb-4 rounded-lg border-2 border-gym-primary/35 p-4"
+                        <button
+                          {...imagePreviewPropsFor(logo)}
+                          className="logo-preview-trigger w-full flex items-center justify-center mb-4 rounded-lg border-2 border-gym-primary/35 p-4"
                           style={{ backgroundColor: logoPreviewBackground(logo) }}
                         >
                           <LogoMedia
@@ -2343,7 +2368,8 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
                                     alt={logo.filename}
                                     className="w-full h-auto object-contain"
                                   />
-                        </div>
+                          {previewCueFor(logo)}
+                        </button>
                         
                         {/* Logo Info */}
                         <div className="text-sm font-bold text-foreground mb-3">

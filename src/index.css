@@ -227,6 +227,47 @@ All colors MUST be HSL.
 /* The same kit on a phone: a complete hero, direct section access, and a
    compact library. Desktop keeps its existing overview and 60/40 showcase. */
 /* Gallery views respond to their panel, including space used by the category rail. */
+.logo-preview-trigger {
+  position: relative;
+  cursor: zoom-in;
+  transition: box-shadow 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+.logo-preview-trigger[aria-pressed] { cursor: pointer; }
+.logo-preview-trigger:hover,
+.logo-preview-trigger:focus-visible {
+  border-color: #0f172a;
+  outline: none;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px #0f172a, 0 8px 18px #0f172a30;
+  transform: translateY(-2px);
+}
+.logo-preview-cue {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 9px;
+  border: 1px solid #fff;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px #0004;
+  pointer-events: none;
+}
+.logo-preview-cue svg { width: 18px; height: 18px; flex-shrink: 0; }
+.logo-preview-trigger:hover .logo-preview-cue,
+.logo-preview-trigger:focus-visible .logo-preview-cue { background: #334155; }
+.logo-preview-compact .logo-preview-cue { padding: 4px; right: 3px; bottom: 3px; }
+.logo-preview-compact .logo-preview-cue > span { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .logo-preview-trigger { transition: none; }
+  .logo-preview-trigger:hover, .logo-preview-trigger:focus-visible { transform: none; }
+}
 .gym-profile [data-logo-results] { container: logo-results / inline-size; }
 .gym-profile [data-logo-masonry] { columns: 240px; }
 .gym-profile .gallery-logo-stage { padding: 8px 0 72px; }

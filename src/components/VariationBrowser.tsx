@@ -73,14 +73,17 @@ export const VariationBrowser = ({
         className="flex flex-col items-center gap-3 rounded-xl p-3 transition-colors duration-300 sm:p-4"
         style={{ background: stageBg }}
       >
-        <div className="flex h-[clamp(160px,45cqi,260px)] w-full min-w-0 items-center justify-center">
+        <button type="button" aria-label={`View larger: ${active.filename}`} title="View larger"
+          onClick={() => onPreview(active)}
+          className="logo-preview-trigger flex h-[clamp(160px,45cqi,260px)] w-full min-w-0 items-center justify-center rounded-lg border-2 border-transparent">
           <LogoMedia
             key={active.id}
             url={active.file_url}
             alt={active.filename}
             className="h-full max-w-full object-contain"
           />
-        </div>
+          <span className="logo-preview-cue" aria-hidden="true"><Eye /><span>View larger</span></span>
+        </button>
         <style>{`@keyframes varIn{0%{opacity:0;transform:scale(0.97)}100%{opacity:1;transform:scale(1)}}`}</style>
 
         {/* what this file actually is, measured */}
