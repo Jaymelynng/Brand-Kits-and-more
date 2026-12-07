@@ -1,3 +1,4 @@
+import { logoCategoryLabel } from '@/lib/logoOrder';
 import { useMemo, useState } from "react";
 import { useGyms } from "@/hooks/useGyms";
 import {
@@ -69,11 +70,11 @@ export const LogoCategoryManager = () => {
   const submitDelete = (c: LogoCategory) => {
     const n = counts.get(c.name) || 0;
     const msg = n
-      ? `Delete "${c.name}"? Its ${n} logo${n === 1 ? "" : "s"} move to Uncategorized. No file is deleted.`
-      : `Delete "${c.name}"? It is empty.`;
+      ? `Delete "${logoCategoryLabel(c.name)}"? Its ${n} logo${n === 1 ? "" : "s"} move to Uncategorized. No file is deleted.`
+      : `Delete "${logoCategoryLabel(c.name)}"? It is empty.`;
     if (!window.confirm(msg)) return;
     remove.mutate({ id: c.id, name: c.name }, {
-      onSuccess: () => toast({ description: `Deleted ${c.name}${n ? ` · ${n} logos moved to Uncategorized` : ""}` }),
+      onSuccess: () => toast({ description: `Deleted ${logoCategoryLabel(c.name)}${n ? ` · ${n} logos moved to Uncategorized` : ""}` }),
       onError: fail,
     });
   };
@@ -91,6 +92,7 @@ export const LogoCategoryManager = () => {
         {categories.map((c, i) => {
           const n = counts.get(c.name) || 0;
           const isEditing = editing === c.id;
+          const isProtected = c.is_protected || c.name === 'Retired';
           return (
             <div
               key={c.id}
@@ -107,7 +109,7 @@ export const LogoCategoryManager = () => {
                       if (e.key === "Enter") submitRename(c);
                       if (e.key === "Escape") setEditing(null);
                     }}
-                    aria-label={`Rename ${c.name}`} className="h-10 w-full min-w-0 text-[15px]"
+                    aria-label={`Rename ${logoCategoryLabel(c.name)}`} className="h-10 w-full min-w-0 text-[15px]"
                   />
                   <button aria-label="Save category name" onClick={() => submitRename(c)} className="admin-action"><Check className="h-4 w-4" /></button>
                   <button aria-label="Cancel category rename" onClick={() => setEditing(null)} className="admin-action"><X className="h-4 w-4" /></button>
@@ -115,8 +117,8 @@ export const LogoCategoryManager = () => {
               ) : (
                 <>
                   <div className="flex items-center gap-1.5 text-[15px] font-bold">
-                    {c.name}
-                    {c.is_protected && <Lock className="h-3 w-3 text-muted-foreground" />}
+                    {logoCategoryLabel(c.name)}
+                    {isProtected && <Lock className="h-3 w-3 text-muted-foreground" />}
                   </div>
                   <div className="mt-1 text-2xl font-extrabold tabular-nums" style={{ color: INK }}>
                     {n}
@@ -128,23 +130,23 @@ export const LogoCategoryManager = () => {
                       disabled={i === 0 || reorder.isPending}
                       onClick={() => reorder.mutate({ a: c, b: categories[i - 1] }, { onError: fail })}
                       className="admin-category-control"
-                      aria-label={`Move ${c.name} left`} title="Move left"
+                      aria-label={`Move ${logoCategoryLabel(c.name)} left`} title="Move left"
                     >
                       <ChevronLeft className="h-3.5 w-3.5" />
                     </button>
                     <button
-                      disabled={c.is_protected}
+                      disabled={isProtected}
                       onClick={() => { setEditing(c.id); setEditValue(c.name); }}
                       className="admin-category-control"
-                      aria-label={`Rename ${c.name}`} title={c.is_protected ? "Built in" : "Rename"}
+                      aria-label={`Rename ${logoCategoryLabel(c.name)}`} title={isProtected ? "Built in" : "Rename"}
                     >
                       <Pencil className="h-3.5 w-3.5" />
                     </button>
                     <button
-                      disabled={c.is_protected}
+                      disabled={isProtected}
                       onClick={() => submitDelete(c)}
                       className="admin-category-control"
-                      aria-label={`Delete ${c.name}`} title={c.is_protected ? "Built in" : "Delete"}
+                      aria-label={`Delete ${logoCategoryLabel(c.name)}`} title={isProtected ? "Built in" : "Delete"}
                     >
                       <Trash2 className="h-3.5 w-3.5 text-destructive" />
                     </button>
@@ -152,7 +154,7 @@ export const LogoCategoryManager = () => {
                       disabled={i === categories.length - 1 || reorder.isPending}
                       onClick={() => reorder.mutate({ a: c, b: categories[i + 1] }, { onError: fail })}
                       className="admin-category-control"
-                      aria-label={`Move ${c.name} right`} title="Move right"
+                      aria-label={`Move ${logoCategoryLabel(c.name)} right`} title="Move right"
                     >
                       <ChevronRight className="h-3.5 w-3.5" />
                     </button>

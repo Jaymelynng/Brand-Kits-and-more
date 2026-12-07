@@ -1,3 +1,4 @@
+import { logoCategoryLabel } from '@/lib/logoOrder';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Check, Copy, Download, Loader2, RotateCcw, X } from 'lucide-react';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -74,7 +75,7 @@ export function LogoPreview<T extends PreviewAsset>({ logo, logos, palette, onCh
         if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); step(event.key === 'ArrowRight' ? 1 : -1); }
       }}>
       <div className="sticky top-0 z-20 bg-white px-4 pb-3 pt-5 pr-16 sm:px-6 sm:pr-16">
-        <DialogDescription className="mb-1 text-[15px] font-semibold text-slate-700">{logo.variant || 'Uncategorized'}{index >= 0 && ` · ${index + 1} of ${logos.length}`}</DialogDescription>
+        <DialogDescription className="mb-1 text-[15px] font-semibold text-slate-700">{logoCategoryLabel(logo.variant)}{index >= 0 && ` · ${index + 1} of ${logos.length}`}</DialogDescription>
         <DialogTitle className="break-words text-lg font-bold leading-snug sm:text-2xl">{logo.filename.replace(/\.(png|jpe?g|webp|gif|svg|mp4|webm)$/i, '')}</DialogTitle>
         {usageNote && <p className="mt-2 text-[15px] leading-snug text-slate-700">{usageNote}</p>}
         <DialogClose asChild><button aria-label="Close preview" className="absolute right-3 top-3 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-slate-900 text-white hover:bg-slate-700"><X className="h-5 w-5" /></button></DialogClose>

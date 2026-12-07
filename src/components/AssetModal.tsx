@@ -1,3 +1,4 @@
+import { logoCategoryLabel } from '@/lib/logoOrder';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -95,7 +96,7 @@ function LogoDetails({ logo, gyms, onClose }: { logo: GymLogo; gyms: GymWithColo
           finally { setDownloading(false); }
         }}>{downloading ? 'Downloading…' : 'Download'}</Button>
       </div>
-      <p className="break-words text-[15px]">Saved in <strong>{gyms.find(g => g.id === logo.gym_id)?.code}</strong> · <strong>{logo.variant || 'Uncategorized'}</strong></p>
+      <p className="break-words text-[15px]">Saved in <strong>{gyms.find(g => g.id === logo.gym_id)?.code}</strong> · <strong>{logoCategoryLabel(logo.variant)}</strong></p>
       {logo.tags?.length ? <p className="text-[15px]">Tags: {logo.tags.join(' · ')}</p> : null}
     </div>
     <div className="min-w-0 space-y-4">

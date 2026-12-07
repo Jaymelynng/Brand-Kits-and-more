@@ -1,3 +1,4 @@
+import { logoCategoryLabel } from '@/lib/logoOrder';
 import { useLayoutEffect, useRef, useState } from "react";
 import { GymLogo } from "@/hooks/useGyms";
 import { LogoCategory } from "@/hooks/useLogoCategories";
@@ -117,7 +118,7 @@ export const FilingTray = ({
           <div className="flex shrink-0 items-center gap-2">
             <FolderInput className="h-4 w-4 shrink-0 text-muted-foreground" />
             {categories.map(c =>
-              bucket(`cat:${c.id}`, c.name, catCount(c.name),
+              bucket(`cat:${c.id}`, logoCategoryLabel(c.name), catCount(c.name),
                 ids => onDropCategory(ids, c.name), "#101820"))}
           </div>
 

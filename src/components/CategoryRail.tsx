@@ -1,3 +1,4 @@
+import { logoCategoryLabel } from '@/lib/logoOrder';
 import { CheckSquare, ChevronDown, ChevronUp, Home } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { shade, readableOn, luminance, tint, contrast } from "@/lib/shade";
@@ -113,7 +114,7 @@ export const CategoryRail = ({
               className="flex w-auto shrink-0 cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-[15px] leading-tight transition-all duration-150 hover:brightness-95 active:translate-y-[2px] md:w-full"
               style={row(on, waiting)}
             >
-              <span className="min-w-0">{c.name}</span>
+              <span className="min-w-0">{logoCategoryLabel(c.name)}</span>
               <span
                 className="inline-flex min-w-[26px] shrink-0 items-center justify-center rounded-full px-1.5 py-0.5 text-[12px] font-black tabular-nums"
                 style={chip(on, waiting)}

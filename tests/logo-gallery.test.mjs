@@ -9,6 +9,40 @@ const { outputText } = ts.transpileModule(source, { compilerOptions: {
 } });
 const { galleryCategories, logoTitles, toggleGalleryCategory } = await import('data:text/javascript,' + encodeURIComponent(outputText));
 
+const orderSource = readFileSync(new URL('../src/lib/logoOrder.ts', import.meta.url), 'utf8');
+const orderModule = ts.transpileModule(orderSource, { compilerOptions: {
+  module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022,
+} });
+const { logosForGallery, logoCategoryLabel } = await import('data:text/javascript,' + encodeURIComponent(orderModule.outputText));
+
+test('All logos includes only active files, including after leaving Retired / Inactive', () => {
+  const logos = [
+    { id: 'primary', variant: 'Primary logos' },
+    { id: 'alternative', variant: 'Variations' },
+    { id: 'unfiled', variant: null },
+    { id: 'old', variant: 'Retired' },
+    { id: 'set-aside', variant: 'Retired' },
+    { id: 'review', variant: 'Needs review' },
+  ].map(Object.freeze);
+  const ids = (categories, admin) => logosForGallery(logos, categories, admin).map(l => l.id);
+  for (const admin of [false, true]) {
+    assert.deepEqual(ids([], admin), ['primary', 'alternative', 'unfiled']);
+    assert.deepEqual(ids(['Variations', 'Retired'], admin), ['alternative']);
+    assert.deepEqual(ids(toggleGalleryCategory(['Retired'], 'Retired'), admin), ['primary', 'alternative', 'unfiled']);
+  }
+  assert.deepEqual(ids(['Retired'], true), ['old', 'set-aside']);
+  assert.deepEqual(ids(['Retired'], false), []);
+  assert.deepEqual(ids(toggleGalleryCategory(['Retired'], 'Variations'), true), ['alternative']);
+  assert.deepEqual(ids(['Needs review'], true), ['review']);
+  assert.equal(logos.length, 6);
+});
+
+test('Retired / Inactive labels the existing saved category without changing other labels', () => {
+  assert.equal(logoCategoryLabel('Retired'), 'Retired / Inactive');
+  assert.equal(logoCategoryLabel('Variations'), 'Variations');
+  assert.equal(logoCategoryLabel(null), 'Uncategorized');
+});
+
 test('Retired opens alone and cannot mix retired logos into active category filters', () => {
   assert.deepEqual(toggleGalleryCategory(['Primary logos', 'Variations'], 'Retired'), ['Retired']);
   assert.deepEqual(toggleGalleryCategory(['Retired'], 'Animation'), ['Animation']);

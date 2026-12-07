@@ -23,7 +23,7 @@ import { BrandElements } from '@/components/BrandElements';
 import { elementCollectionName } from '@/lib/brandElements';
 import { publicGraphics } from '@/lib/publicGraphics';
 import { BrandKitDownload } from "@/components/BrandKitDownload";
-import { isActiveLogo } from "@/lib/logoOrder";
+import { isActiveLogo, logoCategoryLabel, logosForGallery } from "@/lib/logoOrder";
 import { contrast, describeColor, luminance, shade } from "@/lib/shade";
 import { heroPoster, logoUsage } from "@/lib/brandExamples";
 import { galleryCategories, logoTitles, toggleGalleryCategory } from "@/lib/logoGallery";
@@ -838,11 +838,9 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
     selectedCategories, isAdmin, activeLogos.some(l => l.variant === 'Primary logos'),
     !!logoSearch.trim() || activeTags.length > 0,
   ), [selectedCategories, isAdmin, activeLogos, logoSearch, activeTags.length]);
-  const inCategory = useMemo(() => (
-    activeCategories.length === 0
-      ? activeLogos
-      : visibleLogos.filter(l => activeCategories.includes(l.variant || 'Uncategorized'))
-  ), [visibleLogos, activeLogos, activeCategories]);
+  const inCategory = useMemo(() => logosForGallery(
+    gym?.logos || [], activeCategories, isAdmin,
+  ), [gym, activeCategories, isAdmin]);
 
   const filteredLogos = useMemo(() => {
     const terms = logoSearch.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
@@ -1693,7 +1691,7 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
                           boxShadow: on ? `0 0 0 3px ${primaryColor}44` : 'none',
                         }}
                       >
-                        {c.name}
+                        {logoCategoryLabel(c.name)}
                       </button>
                     );
                   })}
@@ -1725,7 +1723,7 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
                   Drag and drop or click to upload PNG, JPG, SVG files
                 </div>
                 <div className="text-sm font-bold mb-6" style={{ color: primaryColor }}>
-                  Filed as {uploadCategory}
+                  Filed as {logoCategoryLabel(uploadCategory)}
                 </div>
                 <input
                   ref={fileInputRef}
@@ -1776,7 +1774,7 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
                 </CardTitle>
                 <div className="kit-gallery-tools flex flex-wrap items-center gap-2">
                   {isAdmin && <Button disabled={filteredLogos.length < 2} className="h-10 cursor-pointer bg-slate-900 text-[15px] font-semibold text-white hover:bg-slate-700"
-                    onClick={() => setOrderEditor({ logos: filteredLogos, label: activeCategories.length ? activeCategories.join(' + ') : 'All active logos' })}>Change order</Button>}
+                    onClick={() => setOrderEditor({ logos: filteredLogos, label: activeCategories.length ? activeCategories.map(logoCategoryLabel).join(' + ') : 'All active logos' })}>Change order</Button>}
                   {/* Download the active library, excluding retired and review files. */}
                   <Button
                     onClick={handleDownloadShown}
@@ -2535,13 +2533,13 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
                         onClick={() => {
                           const ids = [...selectedLogos];
                           bulkSetCategory.mutate({ logoIds: ids, name: c.name }, {
-                            onSuccess: () => toast({ description: `${ids.length} moved to ${c.name}` }),
+                            onSuccess: () => toast({ description: `${ids.length} moved to ${logoCategoryLabel(c.name)}` }),
                             onError: () => toast({ variant: "destructive", description: "Move failed" }),
                           });
                         }}
                         className="flex w-full items-center justify-between rounded px-2 py-1.5 text-left text-sm font-semibold hover:bg-muted"
                       >
-                        {c.name}
+                        {logoCategoryLabel(c.name)}
                       </button>
                     ))}
                   </PopoverContent>
