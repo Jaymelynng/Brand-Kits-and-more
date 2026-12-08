@@ -50,37 +50,5 @@
   },
   "usageNotes": {
     "https://brandkits.mygymtools.com/brand-logos/EST/EST-raised-circle-badge-6da2e34830.png": "Raised emblem in the supplied branded circle"
-  },
-  "baseLogoPackage": {
-    "label": "Base logo",
-    "provenance": "Existing Estrella star logo supplied as vector artwork. Includes SVG, vector PDF and a large transparent PNG.",
-    "preview": "/brand-logos/EST/EST-base-logo-a0d4e008d8.svg",
-    "previewBackground": "#ffffff",
-    "files": [
-      {
-        "label": "SVG",
-        "url": "/brand-logos/EST/EST-base-logo-a0d4e008d8.svg",
-        "filename": "EST-base-logo.svg",
-        "sha256": "a0d4e008d8a3cff4181b3cfd463dcb50fd7a2b2259fcb51b56389767c1620929",
-        "bytes": 6216
-      },
-      {
-        "label": "Vector PDF",
-        "url": "/brand-logos/EST/EST-base-logo-e8c43609eb.pdf",
-        "filename": "EST-base-logo.pdf",
-        "sha256": "e8c43609ebb70f92e5492a56adbe8a1220bf5f094ebb08f418a0071fe7d683a5",
-        "bytes": 4068
-      },
-      {
-        "label": "Large PNG",
-        "url": "/brand-logos/EST/EST-base-logo-a0d4e008d8-4000px.png",
-        "filename": "EST-base-logo-4000px.png",
-        "sha256": "5dfd5e1a7f2c00d4fdf3e958ff0fd55cd66137ce2b1b1922f293a54cb41698bb",
-        "bytes": 201803,
-        "width": 4000,
-        "height": 4000
-      }
-    ]
-  },
-  "vectorNote": "Existing Estrella star logo supplied as vector artwork. Includes SVG, vector PDF and a large transparent PNG."
+  }
 }

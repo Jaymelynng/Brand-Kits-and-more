@@ -47,37 +47,5 @@
   },
   "usageNotes": {
     "https://brandkits.mygymtools.com/brand-logos/EAG/EAG-raised-circle-badge-a733bbaba7.png": "Raised emblem in the supplied branded circle"
-  },
-  "baseLogoPackage": {
-    "label": "Base logo",
-    "provenance": "Vector recreation of the base logo from the available image artwork. Includes scalable SVG and PDF, plus a large PNG.",
-    "preview": "/brand-logos/EAG/EAG-base-logo-41dc14bbd1.svg",
-    "previewBackground": "#ffffff",
-    "files": [
-      {
-        "label": "SVG",
-        "url": "/brand-logos/EAG/EAG-base-logo-41dc14bbd1.svg",
-        "filename": "EAG-base-logo.svg",
-        "sha256": "41dc14bbd1cf963cd530d84ec14e5bcd08cc6d551a354a7c8662742d9b0fd5b2",
-        "bytes": 16208
-      },
-      {
-        "label": "Vector PDF",
-        "url": "/brand-logos/EAG/EAG-base-logo-5ac9247564.pdf",
-        "filename": "EAG-base-logo.pdf",
-        "sha256": "5ac9247564c06797533a32bad6818521820dcb80e6a024fbda98782a58b84698",
-        "bytes": 10762
-      },
-      {
-        "label": "Large PNG",
-        "url": "/brand-logos/EAG/EAG-base-logo-41dc14bbd1-4000px.png",
-        "filename": "EAG-base-logo-4000px.png",
-        "sha256": "eb3602ccfb896132975d45d45c8802c42b168e75642f60872aba73a540267de7",
-        "bytes": 247339,
-        "width": 4000,
-        "height": 2604
-      }
-    ]
-  },
-  "vectorNote": "Vector recreation of the base logo from the available image artwork. Includes scalable SVG and PDF, plus a large PNG."
+  }
 }

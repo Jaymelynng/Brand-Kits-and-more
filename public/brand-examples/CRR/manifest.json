@@ -50,37 +50,5 @@
   },
   "usageNotes": {
     "https://brandkits.mygymtools.com/brand-logos/CRR/CRR-raised-circle-badge-252cebc055.png": "Raised emblem in the supplied branded circle"
-  },
-  "baseLogoPackage": {
-    "label": "Base logo",
-    "provenance": "Vector recreation of the base logo from the available image artwork. Includes scalable SVG and PDF, plus a large PNG.",
-    "preview": "/brand-logos/CRR/CRR-base-logo-e595eaddca.svg",
-    "previewBackground": "#ffffff",
-    "files": [
-      {
-        "label": "SVG",
-        "url": "/brand-logos/CRR/CRR-base-logo-e595eaddca.svg",
-        "filename": "CRR-base-logo.svg",
-        "sha256": "e595eaddca1cc2edaef4a7b04b4cdc2bfa73983b67e7476f3b2287aa0812d946",
-        "bytes": 146468
-      },
-      {
-        "label": "Vector PDF",
-        "url": "/brand-logos/CRR/CRR-base-logo-43d7e6ff62.pdf",
-        "filename": "CRR-base-logo.pdf",
-        "sha256": "43d7e6ff62a5c624adf719671fbc390d3e849da4e0f89a9ec7e304a020023fb6",
-        "bytes": 90013
-      },
-      {
-        "label": "Large PNG",
-        "url": "/brand-logos/CRR/CRR-base-logo-e595eaddca-4000px.png",
-        "filename": "CRR-base-logo-4000px.png",
-        "sha256": "de8ab803533e013dc97bef9e077c00f8917079e613846230560b56d81ed05110",
-        "bytes": 619856,
-        "width": 4000,
-        "height": 4000
-      }
-    ]
-  },
-  "vectorNote": "Vector recreation of the base logo from the available image artwork. Includes scalable SVG and PDF, plus a large PNG."
+  }
 }
