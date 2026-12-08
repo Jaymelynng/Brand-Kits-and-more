@@ -10,6 +10,13 @@ export interface BrandExample {
 }
 
 export interface BrandPresentation {
+  baseLogoPackage?: {
+    label: string;
+    provenance: string;
+    preview: string;
+    previewBackground: string;
+    files: { label: string; url: string; filename: string; sha256: string; bytes: number; width?: number; height?: number }[];
+  };
   heroPoster?: { videoUrl: string; image: string; timeSeconds: number; sha256: string };
   logoRoles: Partial<Record<'circle' | 'dark' | 'light' | 'white' | 'black' | 'ring' | 'square' | 'glow' | 'holiday', string>>;
   featuredGraphics: string[];

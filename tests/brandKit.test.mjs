@@ -12,6 +12,27 @@ const { fetchAssetFile, assetFilename, uniqueAssetPath } = await loadPureModule(
 const { readAllPages } = await loadPureModule('../src/lib/queryPages.ts');
 const { publicGraphics, socialDestination } = await loadPureModule('../src/lib/publicGraphics.ts');
 
+test('base logo downloads retain verified bytes and reject a changed file', async () => {
+  const compile = source => ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText;
+  const dataUrl = source => `data:text/javascript;base64,${Buffer.from(source).toString('base64')}`;
+  const assets = dataUrl(compile(await readFile(new URL('../src/lib/assetFiles.ts', import.meta.url), 'utf8')));
+  const source = compile(await readFile(new URL('../src/lib/baseLogoPackage.ts', import.meta.url), 'utf8')).replace("'./assetFiles'", JSON.stringify(assets));
+  const { loadBaseLogoFiles } = await import(dataUrl(source));
+  const bytes = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0L1 1"/></svg>');
+  const digest = Buffer.from(await crypto.subtle.digest('SHA-256', bytes)).toString('hex');
+  const pkg = { files: [{ label: 'SVG', filename: 'logo.svg', url: '/logo.svg', bytes: bytes.length, sha256: digest }] };
+  const original = globalThis.fetch;
+  try {
+    globalThis.fetch = async () => new Response(bytes);
+    const [file] = await loadBaseLogoFiles(pkg);
+    assert.deepEqual(Buffer.from(await file.blob.arrayBuffer()), bytes);
+    globalThis.fetch = async () => new Response(bytes.toString().replace('L1 1', 'L2 2'));
+    await assert.rejects(loadBaseLogoFiles(pkg), /could not be verified/);
+    globalThis.fetch = async () => new Response('<html>not found</html>');
+    await assert.rejects(loadBaseLogoFiles(pkg), /did not return a supported/);
+  } finally { globalThis.fetch = original; }
+});
+
 test('show the seven essentials first and omit unnamed legacy banner uploads', () => {
   const old = { element_type: 'icon', svg_data: '/gym-logos/abc-012-banner-0.123.png' };
   const named = { ...old, display_name: 'Saved banner' };

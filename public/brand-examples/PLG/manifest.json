@@ -4,9 +4,9 @@
   "examples": [
     {
       "id": "halloween",
-      "title": "Halloween · Archive",
+      "title": "Halloween \u00b7 Archive",
       "image": "/brand-examples/PLG/halloween.jpg",
-      "description": "Existing October 2026 design · Send status unverified. Archive reference only; not a current offer.",
+      "description": "Existing October 2026 design \u00b7 Send status unverified. Archive reference only; not a current offer.",
       "principles": [
         "The existing source design is preserved without changing its layout or wording.",
         "The supplied gym-specific logo, name and booking links identify this design.",
@@ -34,7 +34,7 @@
           "externalPublication": false
         }
       },
-      "kind": "Historical design · Send status unverified",
+      "kind": "Historical design \u00b7 Send status unverified",
       "archiveOnly": true,
       "html": "/brand-examples/PLG/halloween.html"
     }
@@ -47,5 +47,37 @@
   },
   "usageNotes": {
     "https://brandkits.mygymtools.com/brand-logos/PLG/PLG-raised-circle-badge-1ad8a99c95.png": "Raised emblem in the supplied branded circle"
-  }
+  },
+  "baseLogoPackage": {
+    "label": "Base logo",
+    "provenance": "Vector recreation of the base logo from the available image artwork. Includes scalable SVG and PDF, plus a large PNG.",
+    "preview": "/brand-logos/PLG/PLG-base-logo-36bcb2d7b6.svg",
+    "previewBackground": "#ffffff",
+    "files": [
+      {
+        "label": "SVG",
+        "url": "/brand-logos/PLG/PLG-base-logo-36bcb2d7b6.svg",
+        "filename": "PLG-base-logo.svg",
+        "sha256": "36bcb2d7b64dc73b8d32f45bbb8d45793e2a70c885873e103221b7d622aa5723",
+        "bytes": 556864
+      },
+      {
+        "label": "Vector PDF",
+        "url": "/brand-logos/PLG/PLG-base-logo-711847ce4a.pdf",
+        "filename": "PLG-base-logo.pdf",
+        "sha256": "711847ce4a6b0e61e2a2fedcd3cef72281a84cebec7c660eab8465a19b34b482",
+        "bytes": 373400
+      },
+      {
+        "label": "Large PNG",
+        "url": "/brand-logos/PLG/PLG-base-logo-36bcb2d7b6-4000px.png",
+        "filename": "PLG-base-logo-4000px.png",
+        "sha256": "6768437b334cdf5125a3394fcddd907a20ed457ea22f65360c78fd5ceb44074b",
+        "bytes": 1103979,
+        "width": 4000,
+        "height": 3670
+      }
+    ]
+  },
+  "vectorNote": "Vector recreation of the base logo from the available image artwork. Includes scalable SVG and PDF, plus a large PNG."
 }

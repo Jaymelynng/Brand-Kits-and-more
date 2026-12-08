@@ -1,2 +1,5 @@
 # Historical campaign sources are evidence; preserve their exact bytes.
 public/brand-examples/*/*-source.html -text -whitespace
+# Download packages verify exact original bytes, including SVG/PDF line endings.
+public/brand-logos/*/*-base-logo-* -text -whitespace
+public/brand-logos/*/*-base-logo-*.pdf binary

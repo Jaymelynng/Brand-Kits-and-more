@@ -23,9 +23,10 @@ import { BrandElements } from '@/components/BrandElements';
 import { elementCollectionName } from '@/lib/brandElements';
 import { publicGraphics } from '@/lib/publicGraphics';
 import { BrandKitDownload } from "@/components/BrandKitDownload";
+import { BaseLogoPackage } from "@/components/BaseLogoPackage";
 import { isActiveLogo, logoCategoryLabel, logosForGallery } from "@/lib/logoOrder";
 import { contrast, describeColor, luminance, shade } from "@/lib/shade";
-import { heroPoster, logoUsage } from "@/lib/brandExamples";
+import { brandPresentation, heroPoster, logoUsage } from "@/lib/brandExamples";
 import { galleryCategories, logoTitles, toggleGalleryCategory } from "@/lib/logoGallery";
 import { FilingTray } from "@/components/FilingTray";
 import { CategoryRail } from "@/components/CategoryRail";
@@ -1205,6 +1206,7 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
         <GymPillStrip readOnly={solo} />
         <nav className="kit-mobile-navigation" aria-label="Jump to kit section" style={{ background: showcaseInk }}>
           {[
+            ...(brandPresentation(gym.code)?.baseLogoPackage ? [{ id: 'base-logo-package', label: 'Base logo' }] : []),
             ...(activeLogos.length ? [{ id: 'logo-gallery', label: 'Logos' }] : []),
             ...(gym.elements.length ? [{ id: 'brand-elements', label: elementCollection }] : []),
             { id: 'brand-colors', label: 'Colors' },
@@ -1585,7 +1587,7 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
 
       {/* Content Section */}
       <div className="kit-library container mx-auto px-6 pb-12">
-
+          <BaseLogoPackage code={gym.code} />
 
           {/* Its own area. The primaries are the brand; the gallery below is
               the library. Sharing one card squeezed the carousel into the

@@ -22,6 +22,10 @@ Brand libraries for independently branded gyms, with a shared dashboard for bulk
 
 ## Downloads
 
+Each gym with prepared artwork has a **Base logo package** on its profile and public kit, reached directly through **Base logo** in the section navigation. The package previews the actual SVG and downloads SVG, vector PDF, a transparent 4,000-pixel-wide PNG, or one ZIP containing all three plus provenance. Recreated artwork is labeled as a recreation; supplied vectors and artwork extracted from a vector brand guide retain their source description. These packages preserve the enhanced variations and featured logo.
+
+The existing `public/brand-examples/<gym-code>/manifest.json` owns each package's URLs, measured PNG dimensions, byte counts and SHA-256 hashes. Downloads check those hashes and fail visibly if a file cannot be verified. The complete brand-kit ZIP includes the same files under **Base logo**, with their details in `Contents.json`. SVGs contain drawing paths, and PDFs were independently checked for vector drawing content and zero embedded raster images. File-format verification does not establish exact fidelity to a historical designer master.
+
 ### Named variation galleries
 
 **Variation galleries** was removed from the main gym profiles and public kit pages at Jayme's request on December 3, 2026, including its section-navigation link. The original artwork, stored collections and standalone collection routes remain preserved. Each named collection has its own `/kit/:gymCode/variations/:gallerySlug` share link. A visitor can browse, filter by real transparency/background or reference role, select across pages, compare two to four images, preview original files and download one image or a selected/full ZIP. The page adapts to one, two or four images per page to keep browsing compact. Galleries are separate from `gym_logos`: inclusion does not approve artwork, change the featured logo, or add review options to the normal brand-kit PDF/ZIP.
@@ -88,6 +92,8 @@ The icon library is organized in `public/brand-elements/<kit-code>/`. Separate V
 The QR tables and components remain in the repository, but there is no current `/qr-studio` route.
 
 ## Logo and asset inventory
+
+The inventory uses a dark filter rail and style headings, contrasting preview surfaces, and filled action buttons. Auto preview backgrounds adapt for white artwork; Light and Dark remain explicit choices. Style assignment appears when there is a selection. All views retain the same data and bulk actions.
 
 The signed-in dashboard's **Logo manager** button and administration's **Logo & asset inventory** open one workspace for `gym_logos`, `gym_elements` and `gym_assets`. Logos open **By style**: the saved `gym_logos.treatment` field groups matching treatments across brands, with gallery category and color version kept separate. Style names come from the records; filenames never assign a style automatically. Blank treatments appear as **Unassigned style**. The **Matrix** has styles down the side and current gyms across the top; row and column checkboxes select the corresponding records. Clicking a style or cell opens its original artwork in a side panel while retaining the matrix. An empty cell means no assignment within the current filters, not proof that artwork does not exist elsewhere. Counts distinguish active from retired/review records and multiple color versions from gym coverage. The coverage filter shows incomplete style assignments, and Export matrix downloads the visible coverage as CSV.
 

@@ -4,9 +4,9 @@
   "examples": [
     {
       "id": "playful",
-      "title": "Playful choices · Archive",
+      "title": "Playful choices \u00b7 Archive",
       "image": "/brand-examples/SGT/playful.jpg",
-      "description": "Historical design reference · 2025-09-17. Original Scottsdale Gymnastics campaign.",
+      "description": "Historical design reference \u00b7 2025-09-17. Original Scottsdale Gymnastics campaign.",
       "principles": [
         "Original campaign layout, imagery and wording are preserved.",
         "The logo, brand colors and program choices show the brand in an actual campaign.",
@@ -50,5 +50,37 @@
   },
   "usageNotes": {
     "https://brandkits.mygymtools.com/brand-logos/SGT/SGT-raised-circle-badge-a2b70c29fb.png": "Raised emblem in the supplied branded circle"
-  }
+  },
+  "baseLogoPackage": {
+    "label": "Base logo",
+    "provenance": "Scottsdale logo extracted from the existing vector brand guide. Includes SVG, vector PDF and a large transparent PNG.",
+    "preview": "/brand-logos/SGT/SGT-base-logo-0d166b1173.svg",
+    "previewBackground": "#ffffff",
+    "files": [
+      {
+        "label": "SVG",
+        "url": "/brand-logos/SGT/SGT-base-logo-0d166b1173.svg",
+        "filename": "SGT-base-logo.svg",
+        "sha256": "0d166b117379292ad407307724f10fce9f2c1408092988079ca81e258da69932",
+        "bytes": 51073
+      },
+      {
+        "label": "Vector PDF",
+        "url": "/brand-logos/SGT/SGT-base-logo-40ee67484d.pdf",
+        "filename": "SGT-base-logo.pdf",
+        "sha256": "40ee67484d125d5a00767761ebc670092186eb1bb94f2d07d4dc0847948c8ac2",
+        "bytes": 28382
+      },
+      {
+        "label": "Large PNG",
+        "url": "/brand-logos/SGT/SGT-base-logo-0d166b1173-4000px.png",
+        "filename": "SGT-base-logo-4000px.png",
+        "sha256": "96c60756eb832094477c32358f804e90a74bbbdeee4f7a123b0e3ba53a5ad6cf",
+        "bytes": 470409,
+        "width": 4000,
+        "height": 4688
+      }
+    ]
+  },
+  "vectorNote": "Scottsdale logo extracted from the existing vector brand guide. Includes SVG, vector PDF and a large transparent PNG."
 }

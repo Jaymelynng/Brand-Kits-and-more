@@ -4,9 +4,9 @@
   "examples": [
     {
       "id": "halloween",
-      "title": "Halloween · Archive",
+      "title": "Halloween \u00b7 Archive",
       "image": "/brand-examples/AGA/halloween.jpg",
-      "description": "Existing October 2026 design · Send status unverified. Archive reference only; not a current offer.",
+      "description": "Existing October 2026 design \u00b7 Send status unverified. Archive reference only; not a current offer.",
       "principles": [
         "The existing source design is preserved without changing its layout or wording.",
         "The supplied gym-specific logo, name and booking links identify this design.",
@@ -34,7 +34,7 @@
           "externalPublication": false
         }
       },
-      "kind": "Historical design · Send status unverified",
+      "kind": "Historical design \u00b7 Send status unverified",
       "archiveOnly": true,
       "html": "/brand-examples/AGA/halloween.html"
     }
@@ -47,5 +47,37 @@
   },
   "usageNotes": {
     "https://brandkits.mygymtools.com/brand-logos/AGA/AGA-raised-circle-badge-627eb29f63.png": "Raised emblem in the supplied branded circle"
-  }
+  },
+  "baseLogoPackage": {
+    "label": "Base logo",
+    "provenance": "Vector recreation of the flat All Around logo. Includes scalable SVG and PDF, plus a large transparent PNG.",
+    "preview": "/brand-logos/AGA/AGA-base-logo-bae37540e3.svg",
+    "previewBackground": "#ffffff",
+    "files": [
+      {
+        "label": "SVG",
+        "url": "/brand-logos/AGA/AGA-base-logo-bae37540e3.svg",
+        "filename": "AGA-base-logo.svg",
+        "sha256": "bae37540e3b85fbda1d1144d0f8fb19583181d803c8c0c09496505d7b314f2b3",
+        "bytes": 89835
+      },
+      {
+        "label": "Vector PDF",
+        "url": "/brand-logos/AGA/AGA-base-logo-a7d021c966.pdf",
+        "filename": "AGA-base-logo.pdf",
+        "sha256": "a7d021c966dbd5435596b434130480035dd24abbde2e3a8f0fb38ea3d620507c",
+        "bytes": 59720
+      },
+      {
+        "label": "Large PNG",
+        "url": "/brand-logos/AGA/AGA-base-logo-bae37540e3-4000px.png",
+        "filename": "AGA-base-logo-4000px.png",
+        "sha256": "aa151142385e52554a7639e97665fd37fbbd065cca9e3fd0244093a6f34ef47d",
+        "bytes": 323307,
+        "width": 4000,
+        "height": 2667
+      }
+    ]
+  },
+  "vectorNote": "Vector recreation of the flat All Around logo. Includes scalable SVG and PDF, plus a large transparent PNG."
 }

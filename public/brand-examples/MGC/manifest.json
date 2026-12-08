@@ -4,9 +4,9 @@
   "examples": [
     {
       "id": "halloween",
-      "title": "Halloween · Archive",
+      "title": "Halloween \u00b7 Archive",
       "image": "/brand-examples/MGC/halloween.jpg",
-      "description": "Existing October 2026 design · Send status unverified. Archive reference only; not a current offer.",
+      "description": "Existing October 2026 design \u00b7 Send status unverified. Archive reference only; not a current offer.",
       "principles": [
         "The existing source design is preserved without changing its layout or wording.",
         "The supplied gym-specific logo, name and booking links identify this design.",
@@ -34,7 +34,7 @@
           "externalPublication": false
         }
       },
-      "kind": "Historical design · Send status unverified",
+      "kind": "Historical design \u00b7 Send status unverified",
       "archiveOnly": true,
       "html": "/brand-examples/MGC/halloween.html"
     }
@@ -47,5 +47,37 @@
   },
   "usageNotes": {
     "https://brandkits.mygymtools.com/brand-logos/MGC/MGC-raised-circle-badge-2102cf8fe1.png": "Raised emblem in the supplied branded circle"
-  }
+  },
+  "baseLogoPackage": {
+    "label": "Base logo",
+    "provenance": "Vector recreation of the base logo from the available image artwork. Includes scalable SVG and PDF, plus a large PNG.",
+    "preview": "/brand-logos/MGC/MGC-base-logo-ba629b18fb.svg",
+    "previewBackground": "#ffffff",
+    "files": [
+      {
+        "label": "SVG",
+        "url": "/brand-logos/MGC/MGC-base-logo-ba629b18fb.svg",
+        "filename": "MGC-base-logo.svg",
+        "sha256": "ba629b18fb1f7002fb96d73a6d9f6dd1c87c8b135f9a550d3be9ef68437f056d",
+        "bytes": 18523
+      },
+      {
+        "label": "Vector PDF",
+        "url": "/brand-logos/MGC/MGC-base-logo-0e28ef3a1a.pdf",
+        "filename": "MGC-base-logo.pdf",
+        "sha256": "0e28ef3a1a300a8854249bc7fd2e91e3c6a1280faf9b7719d5baf9f0bd84fd73",
+        "bytes": 11818
+      },
+      {
+        "label": "Large PNG",
+        "url": "/brand-logos/MGC/MGC-base-logo-ba629b18fb-4000px.png",
+        "filename": "MGC-base-logo-4000px.png",
+        "sha256": "cc8b0b4627c4d1658656cfc9645da4718114c98bd2df8d29ef9dc6cff45bcdfd",
+        "bytes": 161124,
+        "width": 4000,
+        "height": 1990
+      }
+    ]
+  },
+  "vectorNote": "Vector recreation of the base logo from the available image artwork. Includes scalable SVG and PDF, plus a large PNG."
 }

@@ -4,9 +4,9 @@
   "examples": [
     {
       "id": "playful",
-      "title": "Playful choices · Archive",
+      "title": "Playful choices \u00b7 Archive",
       "image": "/brand-examples/CCP/playful.jpg",
-      "description": "Historical design reference · 2025-09-17. Original Capital Gymnastics - Cedar Park campaign.",
+      "description": "Historical design reference \u00b7 2025-09-17. Original Capital Gymnastics - Cedar Park campaign.",
       "principles": [
         "Original campaign layout, imagery and wording are preserved.",
         "The logo, brand colors and program choices show the brand in an actual campaign.",
@@ -50,5 +50,37 @@
   },
   "usageNotes": {
     "https://brandkits.mygymtools.com/brand-logos/CCP/CCP-raised-circle-badge-7be76a7056.png": "Raised emblem in the supplied branded circle"
-  }
+  },
+  "baseLogoPackage": {
+    "label": "Base logo",
+    "provenance": "Vector recreation of the base logo from the available image artwork. Includes scalable SVG and PDF, plus a large PNG.",
+    "preview": "/brand-logos/CCP/CCP-base-logo-fdabdf991d.svg",
+    "previewBackground": "#ffffff",
+    "files": [
+      {
+        "label": "SVG",
+        "url": "/brand-logos/CCP/CCP-base-logo-fdabdf991d.svg",
+        "filename": "CCP-base-logo.svg",
+        "sha256": "fdabdf991d936d5ad5eeeec27eb35489d9970831a98d7039fbb730fc37d4d6c0",
+        "bytes": 100291
+      },
+      {
+        "label": "Vector PDF",
+        "url": "/brand-logos/CCP/CCP-base-logo-a595b8942b.pdf",
+        "filename": "CCP-base-logo.pdf",
+        "sha256": "a595b8942baf8c3f0e84db165055c5888c95855dbffd309642738ed14d0130d2",
+        "bytes": 56699
+      },
+      {
+        "label": "Large PNG",
+        "url": "/brand-logos/CCP/CCP-base-logo-fdabdf991d-4000px.png",
+        "filename": "CCP-base-logo-4000px.png",
+        "sha256": "81c092c0b6bb0333a36551c1427e89d606e9b8022c5df9a23f0fbece906ee325",
+        "bytes": 642420,
+        "width": 4000,
+        "height": 3991
+      }
+    ]
+  },
+  "vectorNote": "Vector recreation of the base logo from the available image artwork. Includes scalable SVG and PDF, plus a large PNG."
 }

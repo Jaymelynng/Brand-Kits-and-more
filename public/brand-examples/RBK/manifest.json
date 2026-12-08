@@ -4,9 +4,9 @@
   "examples": [
     {
       "id": "playful",
-      "title": "Playful choices · Archive",
+      "title": "Playful choices \u00b7 Archive",
       "image": "/brand-examples/RBK/playful.jpg",
-      "description": "Historical design reference · 2025-09-17. Original Rowland Ballard - Kingwood campaign.",
+      "description": "Historical design reference \u00b7 2025-09-17. Original Rowland Ballard - Kingwood campaign.",
       "principles": [
         "Original campaign layout, imagery and wording are preserved.",
         "The logo, brand colors and program choices show the brand in an actual campaign.",
@@ -50,5 +50,37 @@
   },
   "usageNotes": {
     "https://brandkits.mygymtools.com/brand-logos/RBK/RBK-raised-circle-badge-1668b7f839.png": "Raised emblem in the supplied branded circle"
-  }
+  },
+  "baseLogoPackage": {
+    "label": "Base logo",
+    "provenance": "Vector recreation of the base logo from the available image artwork. Includes scalable SVG and PDF, plus a large PNG.",
+    "preview": "/brand-logos/RBK/RBK-base-logo-26eacb013b.svg",
+    "previewBackground": "#ffffff",
+    "files": [
+      {
+        "label": "SVG",
+        "url": "/brand-logos/RBK/RBK-base-logo-26eacb013b.svg",
+        "filename": "RBK-base-logo.svg",
+        "sha256": "26eacb013b44ffdef813f28e70e36e12904ab92bb6eac4c41b58d58646c19b51",
+        "bytes": 59432
+      },
+      {
+        "label": "Vector PDF",
+        "url": "/brand-logos/RBK/RBK-base-logo-80690469b8.pdf",
+        "filename": "RBK-base-logo.pdf",
+        "sha256": "80690469b81dbf71704c58de13831b73097b11f4c19feefa2dc779fdc1623db1",
+        "bytes": 37728
+      },
+      {
+        "label": "Large PNG",
+        "url": "/brand-logos/RBK/RBK-base-logo-26eacb013b-4000px.png",
+        "filename": "RBK-base-logo-4000px.png",
+        "sha256": "1fd0b57ce198eb89fe3a4a0e9dc588b10248861b9d45d99164fe80527ec220a2",
+        "bytes": 478419,
+        "width": 4000,
+        "height": 4000
+      }
+    ]
+  },
+  "vectorNote": "Vector recreation of the base logo from the available image artwork. Includes scalable SVG and PDF, plus a large PNG."
 }

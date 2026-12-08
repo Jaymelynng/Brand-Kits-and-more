@@ -1,5 +1,5 @@
 import { CheckSquare, Eye, Pencil, X } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { InventoryItem } from '@/lib/inventory';
 import { inventoryLogoActive, styleCell, UNASSIGNED_STYLE, type StyleGroup } from '@/lib/inventoryStyles';
 import { LogoMedia } from './LogoMedia';
@@ -7,6 +7,7 @@ import { LogoMedia } from './LogoMedia';
 type Gym = { id: string; code: string; name: string };
 type Props = {
   groups: StyleGroup[]; gyms: Gym[]; selected: Set<string>; busy: boolean;
+  surface?: string;
   onSelect: (items: InventoryItem[]) => void;
   onOpen: (group: StyleGroup, gym?: Gym) => void;
   onAssign: (key: string) => void;
@@ -19,14 +20,19 @@ function BatchCheckbox({ items, selected, label, onSelect, busy }: { items: Inve
   return <input ref={ref} type="checkbox" aria-label={label} checked={items.length > 0 && count === items.length} disabled={busy || !items.length} onChange={() => onSelect(items)} />;
 }
 
-export function InventoryStyleCards({ groups, gyms, selected, busy, onSelect, onOpen, onAssign }: Props) {
+function StyleSample({ item, surface }: { item: InventoryItem; surface: string }) {
+  const [dark, setDark] = useState(false);
+  return <span><span className="inventory-style-artwork" style={{ backgroundColor: surface === 'Dark' || (surface === 'Auto' && dark) ? '#172433' : surface === 'Light' ? '#fff' : '#dbe3ea' }}><LogoMedia url={item.file_url} alt={item.gyms} onContrast={setDark} /></span><b>{item.gyms}</b></span>;
+}
+
+export function InventoryStyleCards({ groups, gyms, selected, busy, surface = 'Auto', onSelect, onOpen, onAssign }: Props) {
   return <div className="inventory-style-cards">{groups.map(group => {
     const sample = [...new Map(group.items.map(i => [i.gymIds[0] || i.key, i])).values()].slice(0, 3);
     return <article className="inventory-style-card" key={group.key}>
       <div className="inventory-style-title"><BatchCheckbox items={group.items} selected={selected} label={`Select style ${group.label}`} onSelect={onSelect} busy={busy} /><button onClick={() => onOpen(group)}>{group.label}</button></div>
-      <button className="inventory-style-samples" onClick={() => onOpen(group)} aria-label={`Open ${group.label} across gyms`}>{sample.map(item => <span key={item.key}><LogoMedia url={item.file_url} alt={item.gyms} /><b>{item.gyms}</b></span>)}</button>
+      <button className="inventory-style-samples" onClick={() => onOpen(group)} aria-label={`Open ${group.label} across gyms`}>{sample.map(item => <StyleSample key={item.key} item={item} surface={surface} />)}</button>
       <div className="inventory-style-coverage"><strong>{group.activeGymIds.size}/{gyms.length} gyms with active logos</strong><span>{group.items.length} files</span></div>
-      <div className="inventory-style-actions"><button className="admin-action" onClick={() => onOpen(group)}><Eye size={16} />View brands</button>{group.key !== UNASSIGNED_STYLE && <button className="admin-action" disabled={busy || !selected.size} onClick={() => onAssign(group.key)} title="Preview assigning selected logos to this style">Assign selected here</button>}</div>
+      <div className="inventory-style-actions"><button className="admin-action" onClick={() => onOpen(group)}><Eye size={16} />View brands</button>{group.key !== UNASSIGNED_STYLE && selected.size > 0 && <button className="admin-action" disabled={busy} onClick={() => onAssign(group.key)} title="Preview assigning selected logos to this style">Assign selected here</button>}</div>
     </article>;
   })}</div>;
 }

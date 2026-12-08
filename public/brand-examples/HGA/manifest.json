@@ -4,9 +4,9 @@
   "examples": [
     {
       "id": "playful",
-      "title": "Playful choices · Archive",
+      "title": "Playful choices \u00b7 Archive",
       "image": "/brand-examples/HGA/playful.jpg",
-      "description": "Historical design reference · 2025-09-17. Original Houston Gymnastics Academy campaign.",
+      "description": "Historical design reference \u00b7 2025-09-17. Original Houston Gymnastics Academy campaign.",
       "principles": [
         "Original campaign layout, imagery and wording are preserved.",
         "The logo, brand colors and program choices show the brand in an actual campaign.",
@@ -50,5 +50,37 @@
   },
   "usageNotes": {
     "https://brandkits.mygymtools.com/brand-logos/HGA/HGA-raised-circle-badge-5632d5fa95.png": "Raised emblem in the supplied branded circle"
-  }
+  },
+  "baseLogoPackage": {
+    "label": "Base logo",
+    "provenance": "Vector recreation of the base logo from the available image artwork. Includes scalable SVG and PDF, plus a large PNG.",
+    "preview": "/brand-logos/HGA/HGA-base-logo-7d23e8c3b6.svg",
+    "previewBackground": "#ffffff",
+    "files": [
+      {
+        "label": "SVG",
+        "url": "/brand-logos/HGA/HGA-base-logo-7d23e8c3b6.svg",
+        "filename": "HGA-base-logo.svg",
+        "sha256": "7d23e8c3b604d741c1322ee49706fb476cb27d134dbfef500cfffaf9c638afed",
+        "bytes": 49156
+      },
+      {
+        "label": "Vector PDF",
+        "url": "/brand-logos/HGA/HGA-base-logo-fa27b802aa.pdf",
+        "filename": "HGA-base-logo.pdf",
+        "sha256": "fa27b802aa6faed48c13a9921229fa62c17bfd01b1f2b412d2d77715f482ebcf",
+        "bytes": 31955
+      },
+      {
+        "label": "Large PNG",
+        "url": "/brand-logos/HGA/HGA-base-logo-7d23e8c3b6-4000px.png",
+        "filename": "HGA-base-logo-4000px.png",
+        "sha256": "394100ba92ed025a2db644254d842f113e653d090ab1cdeb139292a7d542e46d",
+        "bytes": 344628,
+        "width": 4000,
+        "height": 2795
+      }
+    ]
+  },
+  "vectorNote": "Vector recreation of the base logo from the available image artwork. Includes scalable SVG and PDF, plus a large PNG."
 }

@@ -7,6 +7,7 @@ import { elementCollectionName, elementFilename, loadElementFile } from './brand
 import { publicGraphics } from './publicGraphics';
 import { brandPresentation, exampleProvenance, type BrandExample, type BrandPresentation } from './brandExamples';
 import { assetFilename, fetchAssetFile, inspectAsset, safeFilename, uniqueAssetPath, type AssetInfo } from './assetFiles';
+import { loadBaseLogoFiles } from './baseLogoPackage';
 export { safeFilename, saveDownload } from './assetFiles';
 
 export interface KitLogo extends AssetInfo {
@@ -135,7 +136,7 @@ export async function prepareBrandKit(savedGym: GymWithColors, pairings: FontPai
   }));
   const notes: string[] = [];
   if (!pairings.length) notes.push('No font pairings are saved for this gym.');
-  if (!logos.some(l => l.format === 'SVG')) notes.push('No SVG logo artwork is included. Confirm artwork and color requirements with your production supplier. Embroidery requires a separate digitized stitch file.');
+  if (!logos.some(l => l.format === 'SVG') && !presentation?.baseLogoPackage) notes.push('No SVG logo artwork is included. Confirm artwork and color requirements with your production supplier. Embroidery requires a separate digitized stitch file.');
   else if (presentation?.vectorNote) notes.push(presentation.vectorNote);
   fonts.filter(f => !f.blob).forEach(f => notes.push(`${f.family} ${f.weight}: use the source link in Fonts; its installable file is not bundled.`));
   return { gym, pairings, logos, elements, examples, video, presentation, fonts, palette, created: new Date().toISOString(),
@@ -156,6 +157,12 @@ export async function createBrandKitZip(kit: BrandKit, pdf: Blob) {
   const { default: JSZip } = await import('jszip');
   const zip = new JSZip();
   const root = zip.folder(`${safeFilename(kit.gym.code)}-Brand-Kit`)!;
+  if (kit.presentation?.baseLogoPackage) {
+    const pkg = kit.presentation.baseLogoPackage;
+    const baseFiles = await loadBaseLogoFiles(pkg);
+    baseFiles.forEach(file => root.file(`Base logo/${file.filename}`, file.blob));
+    root.file('Base logo/About these files.txt', pkg.provenance);
+  }
   root.file(`${safeFilename(kit.gym.code)}-Brand-Guide.pdf`, pdf);
   kit.logos.forEach(l => root.file(l.path, l.blob));
   kit.elements.forEach(e => root.file(e.path, e.blob));
@@ -196,6 +203,7 @@ export async function createBrandKitZip(kit: BrandKit, pdf: Blob) {
   root.file('START-HERE.txt', [
     `${kit.gym.name} - Brand Kit`, '',
     'Start with the PDF guide. Logos contains every active logo, organized by its saved category and preserved in its original format.',
+    ...(kit.presentation?.baseLogoPackage ? ['Base logo contains the scalable SVG and vector PDF, a large transparent PNG, and source information.'] : []),
     'Fonts contains installable files where available, licenses, pairing weights and source links.',
     'Colors contains HEX/RGB values plus CSS, JSON and a GIMP-compatible palette.',
     ...(kit.video ? ['Video contains the facility introduction shown on the online kit, preserved in its original format.'] : []),
@@ -209,6 +217,7 @@ export async function createBrandKitZip(kit: BrandKit, pdf: Blob) {
     ...kit.notes, '', `Online library: ${kit.url}`, `Exported: ${kit.created}`,
   ].join('\n'));
   root.file('Contents.json', JSON.stringify({ gym: kit.gym.name, code: kit.gym.code, exported_at: kit.created, source: kit.url,
+    base_logo: kit.presentation?.baseLogoPackage ? { provenance: kit.presentation.baseLogoPackage.provenance, files: kit.presentation.baseLogoPackage.files.map(f => ({ file: `Base logo/${f.filename}`, source: f.url, bytes: f.bytes, sha256: f.sha256, width: f.width, height: f.height })) } : null,
     logos: kit.logos.map(l => ({ file: l.path, name: l.logo.filename, category: l.logo.variant || 'Uncategorized', format: l.format, bytes: l.bytes, duration_seconds: l.duration, width: l.width, height: l.height, transparent: l.transparent, sha256: l.sha256, source: l.logo.file_url })),
     graphics: kit.elements.map(e => ({ file: e.path, name: e.element.display_name, type: e.element.element_type, width: e.width, height: e.height, transparent: e.transparent, sha256: e.sha256 })),
     examples: kit.examples.map(e => ({ file: e.path, name: e.example.title, kind: e.example.kind, width: e.width, height: e.height, sha256: e.sha256, source_campaign: e.example.source })),
