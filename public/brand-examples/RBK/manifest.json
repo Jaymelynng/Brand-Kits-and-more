@@ -51,5 +51,36 @@
   "usageNotes": {
     "https://brandkits.mygymtools.com/brand-logos/RBK/RBK-raised-circle-badge-1668b7f839.png": "Raised emblem in the supplied branded circle"
   },
-  "vectorNote": "Vector recreation of the base logo from the available image artwork. Includes scalable SVG and PDF, plus a large PNG."
+  "vectorNote": "Vector recreation of the original black Rowland Ballard School logo. Includes SVG, vector PDF and a large transparent PNG.",
+  "baseLogoPackage": {
+    "label": "Original black logo",
+    "provenance": "Vector recreation of the original black Rowland Ballard School logo. Includes SVG, vector PDF and a large transparent PNG.",
+    "preview": "/brand-logos/RBA/RBA-base-logo-66ba76ed50.svg",
+    "previewBackground": "#ffffff",
+    "files": [
+      {
+        "label": "SVG",
+        "url": "/brand-logos/RBA/RBA-base-logo-66ba76ed50.svg",
+        "filename": "RBK-original-black-logo.svg",
+        "sha256": "66ba76ed5093c6b210a559077cb2c9121880e202ee11cb639c966f7ca0df1a62",
+        "bytes": 30233
+      },
+      {
+        "label": "Vector PDF",
+        "url": "/brand-logos/RBA/RBA-base-logo-2c492ed27f.pdf",
+        "filename": "RBK-original-black-logo.pdf",
+        "sha256": "2c492ed27f67a6f43365264fd401ce8ab6c8f1925e19e02970beaf245aec12d4",
+        "bytes": 18682
+      },
+      {
+        "label": "Large PNG",
+        "url": "/brand-logos/RBA/RBA-base-logo-4d2fbb9e96-4000px.png",
+        "filename": "RBK-original-black-logo-4000px.png",
+        "sha256": "4d2fbb9e96db33f14f97413f70bcdaee15a3d5d13e212e993230bc85896fffd8",
+        "bytes": 233163,
+        "width": 4000,
+        "height": 4000
+      }
+    ]
+  }
 }

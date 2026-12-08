@@ -24,6 +24,8 @@ Brand libraries for independently branded gyms, with a shared dashboard for bulk
 
 Each gym with prepared artwork has a **Base logo package** on its profile and public kit, reached directly through **Base logo** in the section navigation. The package previews the actual SVG and downloads SVG, vector PDF, a transparent 4,000-pixel-wide PNG, or one ZIP containing all three plus provenance. Recreated artwork is labeled as a recreation; supplied vectors and artwork extracted from a vector brand guide retain their source description. These packages preserve the enhanced variations and featured logo.
 
+RBA and RBK share the vector recreation of the black **ROWLAND BALLARD SCHOOL** logo matched to Jayme's original reference: black Texas, segmented circular monogram, no added outer ring. The revamped blue-Texas version is not the original package. TIGAR's package is withdrawn pending verification of its original artwork; the existing black brush wordmark is a revamped design. Availability as SVG does not establish a logo's historical identity. Source-file evidence belongs in the existing `scripts/brand-element-batch.json` preparation record.
+
 The existing `public/brand-examples/<gym-code>/manifest.json` owns each package's URLs, measured PNG dimensions, byte counts and SHA-256 hashes. Downloads check those hashes and fail visibly if a file cannot be verified. The complete brand-kit ZIP includes the same files under **Base logo**, with their details in `Contents.json`. SVGs contain drawing paths, and PDFs were independently checked for vector drawing content and zero embedded raster images. File-format verification does not establish exact fidelity to a historical designer master.
 
 ### Named variation galleries
