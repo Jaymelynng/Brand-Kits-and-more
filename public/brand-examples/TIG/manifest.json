@@ -97,36 +97,5 @@
     "image": "/brand-videos/TIG/TIG-facility-poster-ec1a03de6a.jpg",
     "timeSeconds": 7,
     "sha256": "ec1a03de6a737a628e8df31821eb14cf1f662543f2f8db3e2f3c9a030de437b0"
-  },
-  "baseLogoPackage": {
-    "label": "Base logo",
-    "provenance": "Black TIGAR wordmark, recreated as scalable artwork. Includes SVG, vector PDF and a large transparent PNG.",
-    "preview": "/brand-elements/TIG/TIG_logo-vector-black.svg",
-    "previewBackground": "#ffffff",
-    "files": [
-      {
-        "label": "SVG",
-        "url": "/brand-elements/TIG/TIG_logo-vector-black.svg",
-        "filename": "TIG-base-logo.svg",
-        "sha256": "902b06d8636e129aba2c33a9121a41651b371c0cf2b8aa08c9017e3ddef8cdf4",
-        "bytes": 25127
-      },
-      {
-        "label": "Vector PDF",
-        "url": "/brand-logos/TIG/TIG-base-logo-654a1595ec.pdf",
-        "filename": "TIG-base-logo.pdf",
-        "sha256": "654a1595ec1a0c440c2738ed6c8095eb08f0dcecc95ec3d4ad93f466a65f0113",
-        "bytes": 11664
-      },
-      {
-        "label": "Large PNG",
-        "url": "/brand-logos/TIG/TIG-base-logo-ac05141314-4000px.png",
-        "filename": "TIG-base-logo-4000px.png",
-        "sha256": "5c5e6b7ed57da970ec0f7824c3a2722981e938f6ce5787ea16e0fdf7eaf22c77",
-        "bytes": 135849,
-        "width": 4000,
-        "height": 1530
-      }
-    ]
   }
 }
