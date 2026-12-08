@@ -50,37 +50,5 @@
   },
   "usageNotes": {
     "https://brandkits.mygymtools.com/brand-logos/OAS/OAS-raised-circle-badge-8646efb94a.png": "Raised emblem in the supplied branded circle"
-  },
-  "baseLogoPackage": {
-    "label": "Base logo",
-    "provenance": "Vector recreation of the base logo from the available image artwork. Includes scalable SVG and PDF, plus a large PNG.",
-    "preview": "/brand-logos/OAS/OAS-base-logo-1ddd7feca1.svg",
-    "previewBackground": "#ffffff",
-    "files": [
-      {
-        "label": "SVG",
-        "url": "/brand-logos/OAS/OAS-base-logo-1ddd7feca1.svg",
-        "filename": "OAS-base-logo.svg",
-        "sha256": "1ddd7feca19c402abe4072980aef96f628f70c13fccb2c489cfa7394935053c0",
-        "bytes": 292302
-      },
-      {
-        "label": "Vector PDF",
-        "url": "/brand-logos/OAS/OAS-base-logo-bba635fce8.pdf",
-        "filename": "OAS-base-logo.pdf",
-        "sha256": "bba635fce820a666e4e2f81be84259422c064936d3c92c84dc79a9bcbf7f9250",
-        "bytes": 174098
-      },
-      {
-        "label": "Large PNG",
-        "url": "/brand-logos/OAS/OAS-base-logo-1ddd7feca1-4000px.png",
-        "filename": "OAS-base-logo-4000px.png",
-        "sha256": "a0d7d811f5c653a14f8af47ad4292bf8f974827bb843ff4d71f868d5755061b7",
-        "bytes": 569456,
-        "width": 4000,
-        "height": 4000
-      }
-    ]
-  },
-  "vectorNote": "Vector recreation of the base logo from the available image artwork. Includes scalable SVG and PDF, plus a large PNG."
+  }
 }
