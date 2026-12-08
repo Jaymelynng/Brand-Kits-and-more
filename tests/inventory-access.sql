@@ -20,6 +20,15 @@ begin
   changes := (select jsonb_agg(jsonb_build_object('source',e->>'source','id',e->>'id','before',e->'after','after',e->'before')) from jsonb_array_elements(changes)e);
   result := public.edit_inventory_items(changes);
   if result <> 2 or (select count(*) from public.gym_logos where id in (a,b) and filename like 'Inventory test%') <> 2 then raise exception 'Undo failed'; end if;
+  -- Shared style assignment must persist on both originals without changing their category or URL.
+  changes := jsonb_build_array(
+    jsonb_build_object('source','gym_logos','id',a,'before',jsonb_build_object('treatment',null),'after',jsonb_build_object('treatment','Test shared circle')),
+    jsonb_build_object('source','gym_logos','id',b,'before',jsonb_build_object('treatment',null),'after',jsonb_build_object('treatment','Test shared circle')));
+  result := public.edit_inventory_items(changes);
+  if result <> 2 or (select count(*) from public.gym_logos where id in(a,b) and treatment='Test shared circle' and variant='Uncategorized' and file_url in('https://example.test/a.png','https://example.test/b.png')) <> 2 then raise exception 'Style membership save changed unrelated metadata'; end if;
+  changes := (select jsonb_agg(jsonb_build_object('source',e->>'source','id',e->>'id','before',e->'after','after',e->'before')) from jsonb_array_elements(changes)e);
+  perform public.edit_inventory_items(changes);
+  if exists(select 1 from public.gym_logos where id in(a,b) and treatment is not null) then raise exception 'Style membership Undo failed'; end if;
   begin
     perform public.edit_inventory_items(jsonb_build_array(
       jsonb_build_object('source','gym_logos','id',least(a,b),'before',jsonb_build_object('treatment',null),'after',jsonb_build_object('treatment','must rollback')),
