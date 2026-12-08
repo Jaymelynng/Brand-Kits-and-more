@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { Copy, Download, Eye } from "lucide-react";
 import { GymLogo } from "@/hooks/useGyms";
 import { LogoMedia } from "./LogoMedia";
+import { LogoFileDetails } from './LogoFileDetails';
 import { contrast } from "@/lib/shade";
 
 interface VariationBrowserProps {
@@ -63,8 +64,6 @@ export const VariationBrowser = ({
           ? primaryColor
           : undefined;
 
-  const w = active.width as number | undefined;
-  const h = active.height as number | undefined;
   const hasAlpha = active.has_alpha as boolean | undefined;
 
   return (
@@ -89,11 +88,6 @@ export const VariationBrowser = ({
 
         {/* what this file actually is, measured */}
         <div className="flex w-full flex-wrap gap-1.5">
-          {w && h && (
-            <span className="rounded-full bg-black/65 px-2.5 py-1 text-[15px] font-bold text-white">
-              {w} × {h}
-            </span>
-          )}
           {hasAlpha != null && (
             <span
               className="rounded-full px-2.5 py-1 text-[15px] font-bold text-white"
@@ -130,6 +124,7 @@ export const VariationBrowser = ({
             {titleFor(active)}
           </div>
           {usageFor(active) && <p className="mt-2 text-[15px] leading-snug text-slate-700" data-logo-usage>{usageFor(active)}</p>}
+          <LogoFileDetails url={active.file_url} />
           {renderCategory?.(active)}
           {active.colorway && (
             <div className="mt-0.5 flex items-center gap-1.5">

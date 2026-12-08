@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { ToastAction } from '@/components/ui/toast';
 import { LogoMedia } from '@/components/LogoMedia';
 import { LogoCategoryControl } from '@/components/LogoCategoryControl';
+import { LogoFileDetails } from '@/components/LogoFileDetails';
 import { useGyms, type GymLogo, type GymWithColors } from '@/hooks/useGyms';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
@@ -97,6 +98,7 @@ function LogoDetails({ logo, gyms, onClose }: { logo: GymLogo; gyms: GymWithColo
         }}>{downloading ? 'Downloading…' : 'Download'}</Button>
       </div>
       <p className="break-words text-[15px]">Saved in <strong>{gyms.find(g => g.id === logo.gym_id)?.code}</strong> · <strong>{logoCategoryLabel(logo.variant)}</strong></p>
+      <LogoFileDetails url={logo.file_url} />
       {logo.tags?.length ? <p className="text-[15px]">Tags: {logo.tags.join(' · ')}</p> : null}
     </div>
     <div className="min-w-0 space-y-4">

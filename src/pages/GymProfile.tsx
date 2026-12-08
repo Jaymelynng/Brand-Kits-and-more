@@ -44,6 +44,7 @@ import { Search, Eye } from 'lucide-react';
 import { HeroLogo } from "@/components/HeroLogo";
 import { VariationBrowser } from "@/components/VariationBrowser";
 import { LogoCategoryControl } from "@/components/LogoCategoryControl";
+import { LogoFileDetails } from '@/components/LogoFileDetails';
 import { useSecretTap } from "@/hooks/useSecretTap";
 import { useBackgroundRemoval } from "@/hooks/useBackgroundRemoval";
 import { Pencil } from "lucide-react";
@@ -979,6 +980,7 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
             className="block w-full cursor-zoom-in break-words text-left text-[15px] leading-snug hover:underline">
             {titleFor(logo)}
           </button>}
+      <LogoFileDetails url={logo.file_url} />
       {usage && <p className="mt-2 text-[15px] font-normal leading-snug text-slate-700" data-logo-usage>{usage}</p>}
       {isAdmin && <LogoCategoryControl logo={logo} />}
     </>;
