@@ -379,13 +379,15 @@ All colors MUST be HSL.
   .gym-profile-navigation [aria-label="Gym logos"] { padding: 8px 12px; }
   .kit-mobile-navigation {
     display: flex;
-    gap: 6px;
-    padding: 6px 12px;
+    flex-wrap: wrap;
+    gap: clamp(4px, 6vw - 16px, 6px);
+    padding: 6px clamp(6px, 10vw - 26px, 12px);
     box-shadow: 0 4px 12px #0003;
   }
   .kit-mobile-navigation button {
     flex: 1;
-    min-width: 0;
+    min-width: min-content;
+    padding-inline: 2px;
     min-height: 44px;
     border: 1px solid #ffffff60;
     border-radius: 8px;

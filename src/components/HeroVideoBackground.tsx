@@ -115,8 +115,9 @@ export function HeroVideoBackground({
       </div>
       {failed && <p className="absolute bottom-3 left-3 rounded-lg bg-slate-950 px-3 py-2 text-[15px] text-white">Introduction unavailable</p>}
       {!failed && <button type="button" aria-label={playing ? 'Pause introduction' : 'Play introduction'} onClick={() => setPaused(playing)}
-        className="absolute bottom-3 right-3 flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-white/60 bg-slate-950/90 px-3 py-2 text-[15px] font-semibold text-white shadow-lg hover:bg-slate-700">
-        {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}{playing ? 'Pause' : 'Play'}
+        className="absolute right-2 top-2 flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-white/60 bg-slate-950/90 px-3 py-2 text-[15px] font-semibold text-white shadow-lg hover:bg-slate-700 sm:bottom-3 sm:right-3 sm:top-auto">
+        {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+        <span className="hidden sm:inline">{playing ? 'Pause' : 'Play'}</span>
       </button>}
       </div>
     </div>
