@@ -1,6 +1,7 @@
 import { useParams, Link, useLocation, useNavigate } from "react-router-dom";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { GymPillStrip } from "@/components/GymPillStrip";
+import { LogoActions } from "@/components/AccountBar";
 import { KitActivityTracker } from "@/components/KitActivityTracker";
 import type { GymLogo } from "@/hooks/useGyms";
 import { useGyms, useSetMainLogo, useUploadLogo, useDeleteLogo, useUploadElement, useDeleteElement, useUpdateElementType, useUpdateGymColor, useAddGymColor, useUpdateGymInfo, useRenameLogo, useRenameElement } from "@/hooks/useGyms";
@@ -59,7 +60,7 @@ const HeroVideoManager = lazy(() => import('@/components/HeroVideoManager').then
 const LogoOrderEditor = lazy(() => import('@/components/LogoOrderEditor').then(module => ({ default: module.LogoOrderEditor })));
 
 interface GymProfileProps {
-  /** Solo mode: a shareable single-gym page with no way into the rest of the app. */
+  /** Shared kit. Only authenticated admins see links to the working page. */
   solo?: boolean;
 }
 
@@ -76,14 +77,9 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
   const { gymCode } = useParams<{ gymCode: string }>();
   const { data: gyms = [], isLoading, error, refetch, isFetching } = useGyms();
   const { user, session, isAdmin: isAdminUser, loading: authLoading } = useAuth();
-  /**
-   * A /kit/CODE share link is read-only for everyone, the owner included.
-   * Gating the edit controls on isAdmin alone meant opening her own share
-   * link showed Add Logos, Select and a Delete button on all 80 cards - and
-   * "the vendor isn't an admin so they won't see it" is a promise resting on
-   * the vendor never signing in. This makes the URL itself decide.
-   */
-  const isAdmin = isAdminUser && !solo;
+  // Show shortcuts where admins are looking, keep mutations on /gym only.
+  const canManageLogos = !authLoading && !!user && isAdminUser;
+  const isAdmin = canManageLogos && !solo;
   
   // Find gym
   const savedGym = gyms.find(g => g.code === gymCode || g.id === gymCode);
@@ -93,7 +89,6 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
   const elementCollection = elementCollectionName(gym?.elements || []);
   const activeLogos = useMemo(() => gym?.logos.filter(isActiveLogo) || [], [gym]);
   const raisedLogoCount = useMemo(() => activeLogos.filter(logo => /raised/i.test(logo.treatment || '')).length, [activeLogos]);
-  const [orderEditor, setOrderEditor] = useState<{ logos: GymLogo[]; label: string } | null>(null);
   
   // Asset system hooks
   const { data: logoCategories = [], isLoading: categoriesLoading, refetch: retryCategories } = useLogoCategories();
@@ -103,10 +98,16 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
   const bulkToggleTag = useBulkToggleLogoTag();
   const location = useLocation();
   const navigate = useNavigate();
-  // The account bar links into the working route. A shared kit stays read-only.
   const showUpload = isAdmin && location.hash === '#upload-logo';
+  const showOrder = isAdmin && location.hash === '#reorder-logos';
+  const closeLogoTool = () => {
+    if (location.state?.fromLogoActions) navigate(-1);
+    else navigate({ pathname: location.pathname, search: location.search, hash: '' }, { replace: true });
+  };
+  const initialCategory = typeof location.state?.category === 'string' ? location.state.category : 'Primary logos';
   const [uploadCategory, setUploadCategory] = useState('Primary logos');
   const [uploadResult, setUploadResult] = useState('');
+  const [uploadedIds, setUploadedIds] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
   const categoryReady = logoCategories.some(c => c.name === uploadCategory);
   // Tags narrow whatever category is showing. A logo lives in one category
@@ -120,10 +121,11 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
   const [copiedStates, setCopiedStates] = useState<Record<string, boolean>>({});
   const [isDragOver, setIsDragOver] = useState(false);
   useEffect(() => {
-    setUploadCategory('Primary logos');
+    setUploadCategory(initialCategory);
     setUploadResult('');
+    setUploadedIds([]);
     setIsDragOver(false);
-  }, [gymCode, showUpload]);
+  }, [gymCode, showUpload, initialCategory]);
   const [viewMode, setViewMode] = useState<'variations' | 'carousel' | 'grid' | 'list' | 'masonry'>('grid');
 
   const [showBackToTop, setShowBackToTop] = useState(false);
@@ -145,7 +147,7 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
     setActiveTags([]);
     setLogoSearch('');
     setExpandedLogo(null);
-  }, [gymCode, isAdmin]);
+  }, [gymCode, canManageLogos]);
   const [downloadStatus, setDownloadStatus] = useState('');
   const [darkPreviewUrls, setDarkPreviewUrls] = useState<Set<string>>(new Set());
   const rememberLogoContrast = useCallback((url: string, preferDark: boolean) => {
@@ -176,12 +178,6 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
   const onSecretTap = isAdmin ? onTap : () => {};
   const fileInputRef = useRef<HTMLInputElement>(null);
   const elementFileInputRef = useRef<HTMLInputElement>(null);
-  const uploadLink = isAdmin && (
-    <Link to="#upload-logo" aria-haspopup="dialog"
-      className="inline-flex min-h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg bg-white px-3 text-[15px] font-bold text-slate-950 shadow-md hover:bg-blue-100 focus-visible:ring-2 focus-visible:ring-blue-600">
-      <Upload className="h-4 w-4" aria-hidden="true" />Upload logo
-    </Link>
-  );
   const { toast } = useToast();
   const setMainLogoMutation = useSetMainLogo();
   const uploadLogoMutation = useUploadLogo();
@@ -458,11 +454,12 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
     if (showUpload && !categoryReady) return;
     setUploading(true);
     setUploadResult('');
+    setUploadedIds([]);
     try {
       // Each file must settle, including earlier files in a multi-file selection.
       const results = await Promise.allSettled(files.map(async file => {
         if (!file.type.startsWith('image/')) throw new Error('Choose an image file.');
-        await uploadLogoMutation.mutateAsync({ gymId: gym.id, file, variant });
+        return (await uploadLogoMutation.mutateAsync({ gymId: gym.id, file, variant })).id;
       }));
       const failed = files.filter((_, i) => results[i].status === 'rejected');
       const count = files.length - failed.length;
@@ -470,8 +467,10 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
         count && `Uploaded ${count} ${count === 1 ? 'logo' : 'logos'} to ${gym.name} · ${logoCategoryLabel(variant)}.`,
         failed.length && `Could not upload ${failed.map(file => file.name).join(', ')}. Check the files and try again.`,
       ].filter(Boolean).join(' ');
-      if (showUpload) setUploadResult(message);
-      else toast({ description: message, variant: failed.length ? 'destructive' : 'default' });
+      if (showUpload) {
+        setUploadResult(message);
+        setUploadedIds(results.flatMap(result => result.status === 'fulfilled' ? [result.value] : []));
+      } else toast({ description: message, variant: failed.length ? 'destructive' : 'default' });
     } finally {
       setUploading(false);
     }
@@ -878,6 +877,10 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
   }
 
   const mainLogo = activeLogos.find(logo => logo.is_main_logo);
+  const uploadedCategory = uploadedIds.length
+    ? logosForGallery(gym.logos, [uploadCategory], true) : [];
+  const canReorderUpload = uploadedCategory.length > 1
+    && uploadedIds.every(id => uploadedCategory.some(logo => logo.id === id));
   // An animated mark, if this gym has one. It is video on pure black and gets
   // screen-blended over the hero footage, so the gym is never covered up.
   const logoAnimation = gym.logos.find(l => l.variant === 'Animation');
@@ -1589,10 +1592,7 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
                     <div className="flex min-w-0 flex-col">
                       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                         <CardTitle className="flex-auto text-center text-2xl text-white">Primary logos</CardTitle>
-                        {uploadLink}
-                        {isAdmin && <Button className="h-10 cursor-pointer whitespace-nowrap px-3 text-[15px] font-semibold hover:brightness-110"
-                          style={{ background: primaryColor, color: contrast(primaryColor, '#FFFFFF') >= 4.5 ? '#FFFFFF' : '#111111' }}
-                          onClick={() => setOrderEditor({ logos: primaries, label: 'Primary logos' })}>Change order</Button>}
+                        {canManageLogos && <LogoActions gymCode={gym.code} />}
                       </div>
                       {/* A continuous width avoids the old 80% to 50% jump. */}
                       {renderCarousel(reel, "primary-logo-slide", true)}
@@ -1618,9 +1618,7 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
 
 
         {showUpload && (
-          <Dialog open onOpenChange={open => {
-            if (!open) navigate({ pathname: location.pathname, search: location.search, hash: '' }, { replace: true });
-          }}>
+          <Dialog open onOpenChange={open => { if (!open && !uploading) closeLogoTool(); }}>
             <DialogContent className="max-h-[92dvh] w-[calc(100%-24px)] max-w-xl overflow-y-auto rounded-xl bg-white p-5 text-slate-950 sm:p-6">
               <DialogHeader className="pr-6 text-left">
                 <DialogTitle className="text-2xl">Upload logo</DialogTitle>
@@ -1631,7 +1629,7 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
                 <div className="flex flex-wrap gap-2">
                   {logoCategories.map(c => (
                     <button key={c.id} type="button" aria-pressed={uploadCategory === c.name}
-                      onClick={() => { setUploadCategory(c.name); setUploadResult(''); }}
+                      onClick={() => { setUploadCategory(c.name); setUploadResult(''); setUploadedIds([]); }}
                       className={cn('min-h-10 cursor-pointer rounded-lg px-3 py-2 text-[15px] font-bold shadow-sm focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2',
                         uploadCategory === c.name ? 'bg-slate-900 text-white hover:bg-slate-700' : 'bg-slate-100 text-slate-950 hover:bg-blue-100')}>
                       {logoCategoryLabel(c.name)}
@@ -1665,7 +1663,13 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
               </div>
               {uploadResult && (
                 <div className="flex flex-wrap items-center gap-3">
-                  <p role="status" className="min-w-0 flex-1 break-words text-base font-semibold">{uploadResult}</p>
+                  <p role="status" className="w-full break-words text-base font-semibold">{uploadResult}</p>
+                  {canReorderUpload && (
+                    <Button type="button" className="cursor-pointer bg-blue-700 text-white hover:bg-blue-800"
+                      onClick={() => navigate('#reorder-logos', { replace: true, state: {
+                        fromLogoActions: location.state?.fromLogoActions, category: uploadCategory, uploadedIds,
+                      } })}>Reorder logos</Button>
+                  )}
                   <DialogClose asChild>
                     <Button type="button" className="cursor-pointer bg-slate-900 text-white hover:bg-slate-700">Done</Button>
                   </DialogClose>
@@ -1690,12 +1694,18 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
           >
             <CardHeader>
               <div className="flex items-center justify-between flex-wrap gap-3">
-                <CardTitle className="text-2xl text-white">
-                  {isDragOver ? '⬇️ Drop files to upload' : `📁 Logo Gallery (${filteredLogos.length} files)`}
-                </CardTitle>
+                <div className="flex flex-wrap items-center gap-3">
+                  <CardTitle className="text-2xl text-white">
+                    {isDragOver ? '⬇️ Drop files to upload' : `📁 Logo Gallery (${filteredLogos.length} files)`}
+                  </CardTitle>
+                  {canManageLogos && <LogoActions gymCode={gym.code} gallery={{
+                    ids: filteredLogos.map(logo => logo.id),
+                    label: activeCategories.length ? activeCategories.map(logoCategoryLabel).join(' + ') : 'All active logos',
+                    category: activeCategories.length === 1 && !['Retired', 'Needs review'].includes(activeCategories[0])
+                      ? activeCategories[0] : undefined,
+                  }} />}
+                </div>
                 <div className="kit-gallery-tools flex flex-wrap items-center gap-2">
-                  {isAdmin && <Button disabled={filteredLogos.length < 2} className="h-10 cursor-pointer bg-slate-900 text-[15px] font-semibold text-white hover:bg-slate-700"
-                    onClick={() => setOrderEditor({ logos: filteredLogos, label: activeCategories.length ? activeCategories.map(logoCategoryLabel).join(' + ') : 'All active logos' })}>Change order</Button>}
                   {/* Download the active library, excluding retired and review files. */}
                   <Button
                     onClick={handleDownloadShown}
@@ -1779,7 +1789,6 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
                     </Button>
                   )}
 
-                  {uploadLink}
                 </div>
               </div>
 
@@ -2640,8 +2649,9 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
 
       {/* Asset Modal */}
       <Suspense fallback={<p role="status">Loading editor…</p>}>
-        {isAdmin && orderEditor && <LogoOrderEditor gymId={gym.id} gymCode={gym.code} allLogos={gym.logos} logos={orderEditor.logos}
-          label={orderEditor.label} ink={showcaseInk} accent={primaryColor} onClose={() => setOrderEditor(null)} />}
+        {showOrder && <LogoOrderEditor key={gym.id} gymId={gym.id} gymName={gym.name} gymCode={gym.code} allLogos={gym.logos}
+          category={initialCategory} gallery={location.state?.gallery} uploadedIds={location.state?.uploadedIds}
+          ink={showcaseInk} accent={primaryColor} onClose={closeLogoTool} />}
         {isAdmin && assetModalOpen && <AssetModal open={assetModalOpen} onOpenChange={setAssetModalOpen} logoId={selectedAssetLogoId} />}
       </Suspense>
       <KitActivityTracker gymId={gym.id} enabled={!authLoading && !isAdminUser} token={session?.access_token} />

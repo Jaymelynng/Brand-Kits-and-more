@@ -477,6 +477,27 @@ All colors MUST be HSL.
 /* Keep account access in the same place on the dashboard, kits and admin pages. */
 :root { --account-bar-height: 48px; }
 .account-bar { position: sticky; top: 0; z-index: 50; height: var(--account-bar-height); display: flex; align-items: center; justify-content: flex-end; gap: 14px; padding: 4px 16px; border-bottom: 1px solid #cbd5e1; background: #fff; color: #0f172a; font-size: 15px; font-weight: 650; }
+.logo-actions { display: inline-flex; align-items: stretch; gap: 6px; max-width: 100%; }
+.account-bar .logo-actions { margin-right: auto; }
+.logo-actions a {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 40px; padding: 6px 12px; border-radius: 8px; border: 1px solid #ffffffb3;
+  background: #1d4ed8; color: white; box-shadow: 0 2px 5px #02061730;
+  font-size: 15px; line-height: 1.2; text-align: center; font-weight: 700; cursor: pointer;
+}
+.logo-actions a + a { background: white; border-color: #1e3a8a; color: #172554; }
+.logo-actions a:hover { background: #1e3a8a; color: white; }
+.logo-actions a:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; box-shadow: 0 0 0 2px white; }
+@media (max-width: 639px) {
+  .gym-profile .logo-actions { width: 100%; }
+  .gym-profile .logo-actions a { flex: 1; min-height: 44px; }
+  .account-bar:has(.logo-actions) { gap: 6px; padding-inline: 6px; }
+  .logo-actions a, .account-bar:has(.logo-actions) > button { padding-inline: 8px; gap: 4px; }
+}
+@media (max-width: 419px) {
+  .logo-actions svg, .account-bar:has(.logo-actions) > button svg { display: none; }
+  .logo-actions a, .account-bar:has(.logo-actions) > button { padding-inline: 5px; }
+}
 .app-view .sticky.top-0 { top: var(--account-bar-height); }
 .app-view .gym-profile-navigation > .sticky { position: static; }
 .app-view .admin-shell { height: calc(100dvh - var(--account-bar-height)); }

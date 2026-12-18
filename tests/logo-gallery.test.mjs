@@ -13,7 +13,22 @@ const orderSource = readFileSync(new URL('../src/lib/logoOrder.ts', import.meta.
 const orderModule = ts.transpileModule(orderSource, { compilerOptions: {
   module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022,
 } });
-const { logosForGallery, logoCategoryLabel } = await import('data:text/javascript,' + encodeURIComponent(orderModule.outputText));
+const { logosForGallery, logoCategoryLabel, logoOrderViews, mergeLogoOrder } = await import('data:text/javascript,' + encodeURIComponent(orderModule.outputText));
+
+test('logo tools open on primary, uploaded category, or the exact gallery results in saved order', () => {
+  const all = ['Primary logos', 'Variations', 'Retired', 'Primary logos', 'Variations', 'Needs review']
+    .map((variant, i) => ({ id: String(i), variant }));
+  const ids = views => views.map(view => view.logos.map(logo => logo.id).join(''));
+  const primary = logoOrderViews(all, 'Primary logos');
+  assert.deepEqual(ids(primary), ['03', '0134']);
+  assert.deepEqual(ids(logoOrderViews(all, 'Variations')), ['14', '03', '0134']);
+  const gallery = logoOrderViews(all, 'Primary logos', { ids: ['4', 'other gym', '0'], label: 'All active logos' });
+  assert.deepEqual(ids(gallery), ['04', '03', '0134']);
+  assert.equal(gallery[0].label, 'Filtered gallery');
+  assert.equal(mergeLogoOrder(all, gallery[0].logos.slice().reverse()).join(''), '412305');
+  assert.deepEqual(ids(logoOrderViews(all, 'Primary logos', { ids: [], label: 'All active logos' })), ['', '03', '0134']);
+  assert.deepEqual(ids(logoOrderViews(all, 'Primary logos', { ids: ['2'], label: 'Retired' })), ['2', '03', '0134']);
+});
 
 test('All logos includes only active files, including after leaving Retired / Inactive', () => {
   const logos = [
