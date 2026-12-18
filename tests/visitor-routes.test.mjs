@@ -59,3 +59,30 @@ test('workspace waits for the role check and share pages stay read-only for admi
   assert.equal(render('/kits',{isAdmin:true}), 'public ./pages/Index');
   assert.equal(render('/auth',{isAdmin:true}), './pages/Auth');
 });
+
+test('only confirmed admins get a logo upload shortcut and it targets the working gym', () => {
+  const code = readFileSync(new URL('../src/components/AccountBar.tsx', import.meta.url), 'utf8');
+  const compiled = ts.transpileModule(code, {compilerOptions: {
+    jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022,
+  }});
+  function bar(path, auth) {
+    const exports = {};
+    new Function('exports', 'require', compiled.outputText)(exports, name => {
+      if (name.endsWith('/useAuth')) return {useAuth: () => auth};
+      if (name.endsWith('/SignOutButton')) return {SignOutButton: () => null};
+      return require(name);
+    });
+    return renderToStaticMarkup(React.createElement(require('react-router-dom').StaticRouter,
+      {location: path}, React.createElement(exports.AccountBar)));
+  }
+  const admin = {user: {id: 'admin'}, isAdmin: true, loading: false};
+  for (const path of ['/kit/TEST', '/gym/TEST']) {
+    for (const state of [{}, {user: {id: 'ordinary'}}, {...admin, loading: true}]) {
+      assert.doesNotMatch(bar(path, state), /#upload-logo/);
+    }
+    assert.match(bar(path, admin), /href="\/gym\/TEST#upload-logo"/);
+  }
+  for (const path of ['/kits', '/admin', '/kit/TEST/variations/sample']) {
+    assert.doesNotMatch(bar(path, admin), /#upload-logo/);
+  }
+});

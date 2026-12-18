@@ -1,4 +1,5 @@
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useLocation, useNavigate } from "react-router-dom";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { GymPillStrip } from "@/components/GymPillStrip";
 import { KitActivityTracker } from "@/components/KitActivityTracker";
 import type { GymLogo } from "@/hooks/useGyms";
@@ -95,14 +96,19 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
   const [orderEditor, setOrderEditor] = useState<{ logos: GymLogo[]; label: string } | null>(null);
   
   // Asset system hooks
-  const { data: logoCategories = [] } = useLogoCategories();
+  const { data: logoCategories = [], isLoading: categoriesLoading, refetch: retryCategories } = useLogoCategories();
   const { data: logoTags = [] } = useLogoTags();
   const toggleTag = useToggleLogoTag();
   const bulkSetCategory = useBulkSetLogoCategory();
   const bulkToggleTag = useBulkToggleLogoTag();
-  // Which category the next drop gets. Chosen before the files land, so
-  // uploading and filing are one action instead of two.
-  const [uploadCategory, setUploadCategory] = useState('Uncategorized');
+  const location = useLocation();
+  const navigate = useNavigate();
+  // The account bar links into the working route. A shared kit stays read-only.
+  const showUpload = isAdmin && location.hash === '#upload-logo';
+  const [uploadCategory, setUploadCategory] = useState('Primary logos');
+  const [uploadResult, setUploadResult] = useState('');
+  const [uploading, setUploading] = useState(false);
+  const categoryReady = logoCategories.some(c => c.name === uploadCategory);
   // Tags narrow whatever category is showing. A logo lives in one category
   // but wears many tags, so these stack: Circle + Transparent means both.
   const [activeTags, setActiveTags] = useState<string[]>([]);
@@ -113,11 +119,14 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
 
   const [copiedStates, setCopiedStates] = useState<Record<string, boolean>>({});
   const [isDragOver, setIsDragOver] = useState(false);
-  const [uploadingFiles, setUploadingFiles] = useState<Record<string, number>>({});
+  useEffect(() => {
+    setUploadCategory('Primary logos');
+    setUploadResult('');
+    setIsDragOver(false);
+  }, [gymCode, showUpload]);
   const [viewMode, setViewMode] = useState<'variations' | 'carousel' | 'grid' | 'list' | 'masonry'>('grid');
 
   const [showBackToTop, setShowBackToTop] = useState(false);
-  const [showUpload, setShowUpload] = useState(false);
   const [showElementUpload, setShowElementUpload] = useState(false);
   const [elementType, setElementType] = useState<string>('banner');
   const [isDragOverElement, setIsDragOverElement] = useState(false);
@@ -167,20 +176,12 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
   const onSecretTap = isAdmin ? onTap : () => {};
   const fileInputRef = useRef<HTMLInputElement>(null);
   const elementFileInputRef = useRef<HTMLInputElement>(null);
-  const uploadCardRef = useRef<HTMLDivElement>(null);
-
-  const handleToggleUpload = () => {
-    const next = !showUpload;
-    setShowUpload(next);
-    if (next) {
-      requestAnimationFrame(() => {
-        setTimeout(() => {
-          uploadCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          fileInputRef.current?.focus();
-        }, 50);
-      });
-    }
-  };
+  const uploadLink = isAdmin && (
+    <Link to="#upload-logo" aria-haspopup="dialog"
+      className="inline-flex min-h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg bg-white px-3 text-[15px] font-bold text-slate-950 shadow-md hover:bg-blue-100 focus-visible:ring-2 focus-visible:ring-blue-600">
+      <Upload className="h-4 w-4" aria-hidden="true" />Upload logo
+    </Link>
+  );
   const { toast } = useToast();
   const setMainLogoMutation = useSetMainLogo();
   const uploadLogoMutation = useUploadLogo();
@@ -447,65 +448,33 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setIsDragOver(false);
-    const files = Array.from(e.dataTransfer.files);
-    handleFileUpload(files);
+    void handleFileUpload(Array.from(e.dataTransfer.files));
   };
 
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
-    handleFileUpload(files);
-  };
-
-  const handleFileUpload = (files: File[]) => {
-    if (!gym) return;
-    
-    if (!user) return;
-    if (!isAdmin) {
-      toast({
-        title: "Admin Access Required",
-        description: "You need admin privileges to upload logos. Click the diamond button and grant yourself admin access.",
-        variant: "destructive",
-      });
-      return;
+  const handleFileUpload = async (files: File[]) => {
+    if (!gym || !user || !isAdmin || uploading || !files.length) return;
+    // Preserve the gallery's direct-drop behavior. Only the dialog selects a category.
+    const variant = showUpload ? uploadCategory : 'Uncategorized';
+    if (showUpload && !categoryReady) return;
+    setUploading(true);
+    setUploadResult('');
+    try {
+      // Each file must settle, including earlier files in a multi-file selection.
+      const results = await Promise.allSettled(files.map(async file => {
+        if (!file.type.startsWith('image/')) throw new Error('Choose an image file.');
+        await uploadLogoMutation.mutateAsync({ gymId: gym.id, file, variant });
+      }));
+      const failed = files.filter((_, i) => results[i].status === 'rejected');
+      const count = files.length - failed.length;
+      const message = [
+        count && `Uploaded ${count} ${count === 1 ? 'logo' : 'logos'} to ${gym.name} · ${logoCategoryLabel(variant)}.`,
+        failed.length && `Could not upload ${failed.map(file => file.name).join(', ')}. Check the files and try again.`,
+      ].filter(Boolean).join(' ');
+      if (showUpload) setUploadResult(message);
+      else toast({ description: message, variant: failed.length ? 'destructive' : 'default' });
+    } finally {
+      setUploading(false);
     }
-    
-    files.forEach((file) => {
-      if (!file.type.startsWith('image/')) {
-        toast({
-          variant: "destructive",
-          description: `${file.name} is not an image file`,
-        });
-        return;
-      }
-
-      const fileKey = `${file.name}-${Date.now()}`;
-      setUploadingFiles(prev => ({ ...prev, [fileKey]: 0 }));
-
-      uploadLogoMutation.mutate(
-        { gymId: gym.id, file, variant: uploadCategory },
-        {
-          onSuccess: () => {
-            setUploadingFiles(prev => {
-              const { [fileKey]: _, ...rest } = prev;
-              return rest;
-            });
-            toast({
-              description: `${file.name} uploaded successfully!`,
-            });
-          },
-          onError: () => {
-            setUploadingFiles(prev => {
-              const { [fileKey]: _, ...rest } = prev;
-              return rest;
-            });
-            toast({
-              variant: "destructive",
-              description: `Failed to upload ${file.name}`,
-            });
-          }
-        }
-      );
-    });
   };
 
   const handleDeleteLogo = (logoId: string, filename: string) => {
@@ -1618,8 +1587,9 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
                       kit for sat behind a wall of type. */}
                   <div className="grid grid-cols-1 gap-[clamp(12px,1.5vw,24px)] lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-stretch" data-brand-showcase>
                     <div className="flex min-w-0 flex-col">
-                      <div className="mb-2 flex items-center justify-between gap-2">
-                        <CardTitle className="flex-1 text-center text-2xl text-white">Primary logos</CardTitle>
+                      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                        <CardTitle className="flex-auto text-center text-2xl text-white">Primary logos</CardTitle>
+                        {uploadLink}
                         {isAdmin && <Button className="h-10 cursor-pointer whitespace-nowrap px-3 text-[15px] font-semibold hover:brightness-110"
                           style={{ background: primaryColor, color: contrast(primaryColor, '#FFFFFF') >= 4.5 ? '#FFFFFF' : '#111111' }}
                           onClick={() => setOrderEditor({ logos: primaries, label: 'Primary logos' })}>Change order</Button>}
@@ -1647,115 +1617,62 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
 
 
 
-        {/* Upload Interface - Always visible for admins when no logos exist */}
-        {(gym.logos.length === 0 || showUpload) && isAdmin && (
-          <Card ref={uploadCardRef} className="lg:col-span-4 bg-white shadow-xl mb-4 animate-fade-in border-2 scroll-mt-24" style={{ borderColor: `${primaryColor}40` }}>
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <div>
-                  <CardTitle className="text-2xl">
-                    {gym.logos.length === 0 ? '📤 Upload Your First Logo' : '📤 Upload New Logos'}
-                  </CardTitle>
-                  {gym.logos.length === 0 && (
-                    <p className="text-sm text-muted-foreground mt-2">
-                      Start building your brand asset library
-                    </p>
-                  )}
-                </div>
-                {gym.logos.length > 0 && (
-                  <Button
-                    onClick={() => setShowUpload(false)}
-                    variant="ghost"
-                    size="sm"
-                    className="text-muted-foreground hover:text-foreground"
-                  >
-                    <X className="w-4 h-4" />
-                  </Button>
-                )}
-              </div>
-            </CardHeader>
-            <CardContent>
-              {/* Pick the category first, then drop. One step, not two. */}
-              <div className="mb-4">
-                <div className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground mb-2">
-                  File these as
-                </div>
+        {showUpload && (
+          <Dialog open onOpenChange={open => {
+            if (!open) navigate({ pathname: location.pathname, search: location.search, hash: '' }, { replace: true });
+          }}>
+            <DialogContent className="max-h-[92dvh] w-[calc(100%-24px)] max-w-xl overflow-y-auto rounded-xl bg-white p-5 text-slate-950 sm:p-6">
+              <DialogHeader className="pr-6 text-left">
+                <DialogTitle className="text-2xl">Upload logo</DialogTitle>
+                <DialogDescription className="text-base font-semibold text-slate-800">{gym.name}</DialogDescription>
+              </DialogHeader>
+              <fieldset disabled={uploading} className="min-w-0">
+                <legend className="mb-2 font-bold">Logo category</legend>
                 <div className="flex flex-wrap gap-2">
-                  {logoCategories.map(c => {
-                    const on = uploadCategory === c.name;
-                    return (
-                      <button
-                        key={c.id}
-                        type="button"
-                        onClick={() => setUploadCategory(c.name)}
-                        className="rounded-full px-4 py-2 text-xs font-extrabold transition-all duration-150"
-                        style={{
-                          background: on ? primaryColor : '#F1F4F8',
-                          color: on ? '#FFFFFF' : '#41505F',
-                          boxShadow: on ? `0 0 0 3px ${primaryColor}44` : 'none',
-                        }}
-                      >
-                        {logoCategoryLabel(c.name)}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-              <div
-                className={cn(
-                  "border-2 border-dashed rounded-xl p-12 text-center transition-all duration-300 cursor-pointer",
-                  isDragOver 
-                    ? "border-gym-primary/60 shadow-2xl" 
-                    : "border-gym-primary/35 hover:border-gym-primary/55 hover:shadow-lg"
-                )}
-                style={{
-                  backgroundColor: isDragOver ? `${primaryColor}20` : `${primaryColor}10`,
-                }}
-                onDragOver={handleDragOver}
-                onDragLeave={handleDragLeave}
-                onDrop={handleDrop}
-                onClick={() => fileInputRef.current?.click()}
-              >
-                <Upload 
-                  className="w-16 h-16 mx-auto mb-6" 
-                  style={{ color: primaryColor }}
-                />
-                <div className="text-2xl font-bold mb-3 text-foreground">
-                  {isDragOver ? "Drop files here" : "Upload Brand Assets"}
-                </div>
-                <div className="text-lg text-muted-foreground mb-6">
-                  Drag and drop or click to upload PNG, JPG, SVG files
-                </div>
-                <div className="text-sm font-bold mb-6" style={{ color: primaryColor }}>
-                  Filed as {logoCategoryLabel(uploadCategory)}
-                </div>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  multiple
-                  accept="image/*"
-                  onChange={handleFileSelect}
-                  className="hidden"
-                />
-              </div>
-
-              {/* Upload Progress */}
-              {Object.keys(uploadingFiles).length > 0 && (
-                <div className="mt-6 space-y-3">
-                  <div className="text-sm font-medium">Uploading files...</div>
-                  {Object.entries(uploadingFiles).map(([fileKey, progress]) => (
-                    <div key={fileKey} className="space-y-2">
-                      <div className="flex justify-between text-sm">
-                        <span className="truncate">{fileKey.split('-')[0]}</span>
-                        <span>{Math.round(progress)}%</span>
-                      </div>
-                      <Progress value={progress} className="h-2" />
-                    </div>
+                  {logoCategories.map(c => (
+                    <button key={c.id} type="button" aria-pressed={uploadCategory === c.name}
+                      onClick={() => { setUploadCategory(c.name); setUploadResult(''); }}
+                      className={cn('min-h-10 cursor-pointer rounded-lg px-3 py-2 text-[15px] font-bold shadow-sm focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2',
+                        uploadCategory === c.name ? 'bg-slate-900 text-white hover:bg-slate-700' : 'bg-slate-100 text-slate-950 hover:bg-blue-100')}>
+                      {logoCategoryLabel(c.name)}
+                    </button>
                   ))}
                 </div>
+                {!categoryReady && (categoriesLoading
+                  ? <p role="status">Loading categories…</p>
+                  : <p role="alert">Choose an available category or{' '}
+                      <button type="button" className="cursor-pointer font-bold underline" onClick={() => void retryCategories()}>reload categories</button>.
+                    </p>)}
+              </fieldset>
+              <div onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop}
+                className={cn('rounded-xl border-2 border-dashed px-3 py-5 text-center',
+                  isDragOver ? 'border-blue-700 bg-blue-100' : 'border-slate-400 bg-slate-50')}>
+                <Button type="button" disabled={uploading || !categoryReady}
+                  onClick={() => fileInputRef.current?.click()}
+                  className="min-h-11 cursor-pointer bg-blue-700 text-base font-bold text-white shadow-md hover:bg-blue-800">
+                  {uploading ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Upload className="mr-2 h-5 w-5" />}
+                  {uploading ? 'Uploading…' : 'Choose files'}
+                </Button>
+                <input ref={fileInputRef} type="file" multiple accept="image/*" aria-label="Logo files"
+                  onChange={e => {
+                    void handleFileUpload(Array.from(e.target.files || []));
+                    e.target.value = '';
+                  }} className="hidden" />
+                <p className="mt-3 text-[15px] text-slate-900">Choose files or drop them here to upload immediately.</p>
+                {uploadCategory === 'Primary logos' && (
+                  <p className="mt-1 text-[15px] text-slate-800">Your current display logo stays in place.</p>
+                )}
+              </div>
+              {uploadResult && (
+                <div className="flex flex-wrap items-center gap-3">
+                  <p role="status" className="min-w-0 flex-1 break-words text-base font-semibold">{uploadResult}</p>
+                  <DialogClose asChild>
+                    <Button type="button" className="cursor-pointer bg-slate-900 text-white hover:bg-slate-700">Done</Button>
+                  </DialogClose>
+                </div>
               )}
-            </CardContent>
-          </Card>
+            </DialogContent>
+          </Dialog>
         )}
 
         {/* Logo Gallery */}
@@ -1862,28 +1779,7 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
                     </Button>
                   )}
 
-                  {/* Never gated at all, so a share link offered Add Logos to
-                      anyone who opened it. */}
-                  {isAdmin && (
-                    <Button
-                      onClick={handleToggleUpload}
-                      variant="outline"
-                      size="sm"
-                      className="font-semibold shadow-lg bg-white text-foreground border-white/50 hover:bg-white/90"
-                    >
-                      {showUpload ? (
-                        <>
-                          <X className="w-4 h-4 mr-2" />
-                          Hide Upload
-                        </>
-                      ) : (
-                        <>
-                          <Plus className="w-4 h-4 mr-2" />
-                          Add Logos
-                        </>
-                      )}
-                    </Button>
-                  )}
+                  {uploadLink}
                 </div>
               </div>
 
