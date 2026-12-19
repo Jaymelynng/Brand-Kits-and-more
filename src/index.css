@@ -486,6 +486,19 @@ All colors MUST be HSL.
   font-size: 15px; line-height: 1.2; text-align: center; font-weight: 700; cursor: pointer;
 }
 .logo-actions a + a { background: white; border-color: #1e3a8a; color: #172554; }
+.logo-actions a.studio-link { background: #10263d; border-color: #10263d; color: #fff; }
+.studio-link svg { color: #83e8db; }
+.logo-actions a.studio-link:hover { background: #065f61; }
+@media (max-width: 795px) {
+  .account-bar:has(.studio-link) > span { display: none; }
+  .logo-actions:has(.studio-link) { gap: 4px; }
+  .logo-actions:has(.studio-link) a { min-width: 0; padding: 3px 6px; line-height: 1.1; }
+}
+@media (max-width: 545px) {
+  .logo-actions:has(.studio-link) svg { display: none; }
+  .account-bar:has(.studio-link) .logo-actions a { min-height: 40px; padding-inline: 3px; }
+  .account-bar:has(.studio-link) > button { white-space: normal; height: auto; line-height: 1.1; flex-shrink: 1; }
+}
 .logo-actions a:hover { background: #1e3a8a; color: white; }
 .logo-actions a:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; box-shadow: 0 0 0 2px white; }
 @media (max-width: 639px) {

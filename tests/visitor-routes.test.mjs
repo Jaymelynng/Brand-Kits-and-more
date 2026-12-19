@@ -60,7 +60,7 @@ test('workspace waits for the role check and share pages stay read-only for admi
   assert.equal(render('/auth',{isAdmin:true}), './pages/Auth');
 });
 
-test('only confirmed admins get both logo shortcuts, pointing to the same working gym', () => {
+test('only confirmed admins see the logo tools and the preview stays on the current kit', () => {
   const code = readFileSync(new URL('../src/components/AccountBar.tsx', import.meta.url), 'utf8');
   const compiled = ts.transpileModule(code, {compilerOptions: {
     jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022,
@@ -78,14 +78,15 @@ test('only confirmed admins get both logo shortcuts, pointing to the same workin
   const admin = {user: {id: 'admin'}, isAdmin: true, loading: false};
   for (const path of ['/kit/TEST', '/gym/TEST']) {
     for (const state of [{}, {user: {id: 'ordinary'}}, {...admin, loading: true}, {...admin, user: null}]) {
-      assert.doesNotMatch(bar(path, state), /#upload-logo|#reorder-logos/);
+      assert.doesNotMatch(bar(path, state), /#upload-logo|#reorder-logos|#logo-studio/);
     }
     const tools = bar(path, admin);
     assert.match(tools, /href="\/gym\/TEST#upload-logo"/);
     assert.match(tools, /href="\/gym\/TEST#reorder-logos"/);
-    assert.match(tools, /Upload logo.*Reorder logos/);
+    assert.ok(tools.includes('href="' + path + '#logo-studio"'));
+    assert.match(tools, /Upload logo.*Reorder logos.*New experience/);
   }
   for (const path of ['/kits', '/admin', '/kit/TEST/variations/sample']) {
-    assert.doesNotMatch(bar(path, admin), /#upload-logo|#reorder-logos/);
+    assert.doesNotMatch(bar(path, admin), /#upload-logo|#reorder-logos|#logo-studio/);
   }
 });

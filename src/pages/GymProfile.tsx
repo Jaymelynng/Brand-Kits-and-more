@@ -55,6 +55,7 @@ import { useLogoCategories, useBulkSetLogoCategory } from "@/hooks/useLogoCatego
 import { useLogoTags, useToggleLogoTag, useBulkToggleLogoTag } from "@/hooks/useLogoTags";
 
 const AssetModal = lazy(() => import('@/components/AssetModal'));
+const LogoStudio = lazy(() => import('@/components/LogoStudio'));
 const AssetRenamer = lazy(() => import('@/components/AssetRenamer').then(module => ({ default: module.AssetRenamer })));
 const HeroVideoManager = lazy(() => import('@/components/HeroVideoManager').then(module => ({ default: module.HeroVideoManager })));
 const LogoOrderEditor = lazy(() => import('@/components/LogoOrderEditor').then(module => ({ default: module.LogoOrderEditor })));
@@ -100,6 +101,11 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
   const navigate = useNavigate();
   const showUpload = isAdmin && location.hash === '#upload-logo';
   const showOrder = isAdmin && location.hash === '#reorder-logos';
+  const showStudio = canManageLogos && location.hash === '#logo-studio';
+  const closeStudio = () => {
+    if (location.state?.fromKit) navigate(-1);
+    else navigate({ pathname: location.pathname, search: location.search, hash: '#logo-gallery' }, { replace: true });
+  };
   const closeLogoTool = () => {
     if (location.state?.fromLogoActions) navigate(-1);
     else navigate({ pathname: location.pathname, search: location.search, hash: '' }, { replace: true });
@@ -2648,6 +2654,9 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
 
 
       {/* Asset Modal */}
+      {showStudio && <Suspense fallback={<p role="status" className="fixed inset-0 z-[90] grid place-items-center bg-white text-lg text-slate-950">Opening logo studio…</p>}>
+        <LogoStudio key={user.id + gym.id} gyms={gyms} initialGym={gym} userId={user.id} onClose={closeStudio} />
+      </Suspense>}
       <Suspense fallback={<p role="status">Loading editor…</p>}>
         {showOrder && <LogoOrderEditor key={gym.id} gymId={gym.id} gymName={gym.name} gymCode={gym.code} allLogos={gym.logos}
           category={initialCategory} gallery={location.state?.gallery} uploadedIds={location.state?.uploadedIds}
