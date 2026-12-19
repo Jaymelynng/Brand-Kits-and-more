@@ -13,54 +13,7 @@ const orderSource = readFileSync(new URL('../src/lib/logoOrder.ts', import.meta.
 const orderModule = ts.transpileModule(orderSource, { compilerOptions: {
   module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022,
 } });
-const { logosForGallery, logoCategoryLabel, logoOrderViews, mergeLogoOrder, isActiveLogo } = await import('data:text/javascript,' + encodeURIComponent(orderModule.outputText));
-
-const studio = {};
-const studioCode = ts.transpileModule(readFileSync(new URL('../src/lib/logoStudio.ts', import.meta.url), 'utf8'), {
-  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
-});
-new Function('exports', 'require', studioCode.outputText)(studio, name => {
-  if (name === './logoOrder') return { isActiveLogo };
-  if (name === './logoGallery') return { logoTitles };
-  throw new Error('Unexpected studio dependency ' + name);
-});
-
-test('studio keeps active categories and order while grouping shared originals within each gym', () => {
-  const logos = ['Primary logos', 'Variations', 'Retired', 'Needs review', 'Variations'].map((variant, i) => ({
-    id: String(i), variant, filename: 'Sample ' + i + '.png', file_url: (i === 1 ? '0' : i) + '.png',
-    tags: i === 1 ? ['Wide', 'Raised'] : [], has_alpha: false,
-  }));
-  const items = studio.activeArtwork({ id: 'left', code: 'TEST', logos });
-  const other = studio.activeArtwork({ id: 'right', code: 'TEST', logos });
-  assert.deepEqual(items.map(a => a.logo.id), ['0', '4']);
-  assert.deepEqual(items[0].groups, ['Primary logos', 'Variations']);
-  assert.equal(items.filter(a => studio.inGroup(a, studio.ALL, [])).length, 2);
-  assert.ok(studio.matchesArt(items[0], 'raised sample', 'Wide'));
-  assert.ok(!studio.matchesArt(items[0], '', 'Transparent'));
-  assert.ok(studio.inGroup(items[0], studio.FAVORITES, [items[0].key]));
-  assert.ok(!studio.inGroup(other[0], studio.FAVORITES, [items[0].key]));
-  assert.equal(studio.stepArt(items, items[0].key, -1), items[1]);
-  assert.equal(studio.stepArt(items, items[1].key, 1), items[0]);
-  assert.deepEqual(logos[0].tags, []);
-});
-
-test('studio exports fit each preset without cropping or stretching and reject invalid sizes', () => {
-  for (const size of Object.values(studio.sizes)) {
-    assert.equal(studio.validation(size), '');
-    for (const align of ['Left', 'Center', 'Right']) {
-      for (const [w, h] of [[4000, 200], [300, 300], [770, 1420]]) {
-        const box = studio.placement({ ...size, align }, w, h);
-        assert.ok(Math.abs(box.w / box.h - w / h) < 1e-6);
-        assert.ok(box.x >= size.padding - 1e-6 && box.y >= size.padding - 1e-6);
-        assert.ok(box.x + box.w <= size.width - size.padding + 1e-6);
-        assert.ok(box.y + box.h <= size.height - size.padding + 1e-6);
-      }
-    }
-  }
-  for (const patch of [{width: 0}, {width: NaN}, {height: 4097}, {padding: -1}, {padding: 150}]) {
-    assert.ok(studio.validation({ width: 500, height: 300, padding: 0, ...patch }));
-  }
-});
+const { logosForGallery, logoCategoryLabel, logoOrderViews, mergeLogoOrder } = await import('data:text/javascript,' + encodeURIComponent(orderModule.outputText));
 
 test('logo tools open on primary, uploaded category, or the exact gallery results in saved order', () => {
   const all = ['Primary logos', 'Variations', 'Retired', 'Primary logos', 'Variations', 'Needs review']

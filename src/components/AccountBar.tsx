@@ -1,4 +1,4 @@
-import { Layers, ListOrdered, LogIn, Upload } from 'lucide-react';
+import { ListOrdered, LogIn, Upload } from 'lucide-react';
 import { Link, useLocation, useMatch, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { SignOutButton } from '@/components/SignOutButton';
@@ -9,17 +9,12 @@ export function LogoActions({ gymCode, gallery }: {
   gallery?: { ids: string[]; label: string; category?: string };
 }) {
   const path = `/gym/${encodeURIComponent(gymCode)}`;
-  const location = useLocation();
   return <div className="logo-actions" role="group" aria-label={gallery ? 'Gallery logo tools' : 'Primary logo tools'}>
     <Link to={`${path}#upload-logo`} state={{ fromLogoActions: true, category: gallery?.category }} aria-haspopup="dialog">
       <Upload size={18} aria-hidden="true" />Upload logo
     </Link>
     <Link to={`${path}#reorder-logos`} state={{ fromLogoActions: true, gallery }} aria-haspopup="dialog">
       <ListOrdered size={19} aria-hidden="true" />Reorder logos
-    </Link>
-    <Link to={{ pathname: location.pathname, search: location.search, hash: '#logo-studio' }}
-      className="studio-link" state={{ fromKit: true }} aria-haspopup="dialog">
-      <Layers size={18} aria-hidden="true" />New experience
     </Link>
   </div>;
 }
