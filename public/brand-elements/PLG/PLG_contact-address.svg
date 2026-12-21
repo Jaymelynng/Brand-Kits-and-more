@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+<title id="title">Address — Planet Gymnastics</title>
+<desc id="desc">Location pin on a raised badge with a transparent background.</desc>
+<defs>
+<linearGradient id="face" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#463088"/><stop offset=".5" stop-color="#2D1478"/><stop offset="1" stop-color="#1d0d4e"/></linearGradient>
+<linearGradient id="band" x1="0" y1="0" x2="0.16" y2="1"><stop offset="0" stop-color="#d966be"/><stop offset="0.17" stop-color="#C4149B"/><stop offset="0.56" stop-color="#C4149B"/><stop offset="0.8" stop-color="#890e6d"/><stop offset="0.99" stop-color="#C4149B"/></linearGradient>
+<linearGradient id="lip" x1="0" y1="0" x2="0.12" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.28" stop-color="#1FA6D7"/><stop offset="0.72" stop-color="#156f90"/><stop offset="1" stop-color="#1FA6D7"/></linearGradient>
+<linearGradient id="glint" x1="0" y1="0" x2="0.28" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.54" stop-color="#1FA6D7"/><stop offset="1" stop-color="#1c97c4"/></linearGradient>
+<linearGradient id="frame" x1="0" y1="0" x2="0.28" y2="1"><stop offset="0" stop-color="#261166"/><stop offset="1" stop-color="#160a3c"/></linearGradient>
+</defs>
+<rect x="72" y="95" width="880" height="880" rx="258" fill="#2D1478" opacity=".13"/>
+<rect x="72" y="84" width="880" height="880" rx="258" fill="#2D1478" opacity=".24"/>
+<rect x="72" y="72" width="880" height="880" rx="258" fill="url(#lip)" stroke="url(#frame)" stroke-width="9"/>
+<rect x="93" y="90" width="838" height="838" rx="237" fill="url(#band)"/>
+<rect x="129" y="128" width="766" height="766" rx="201" fill="#1d0d4e" opacity=".62"/>
+<rect x="129" y="116" width="766" height="766" rx="201" fill="url(#face)" stroke="url(#glint)" stroke-width="10"/>
+<path d="M163 304 A167 167 0 0 1 330 137 H 694 A167 167 0 0 1 861 304" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".30"/>
+<g fill="#000000" color="#000000" transform="translate(0 4)" opacity=".30"><path fill-rule="evenodd" d="M 512 251 C 412 251 332 329 332 429 C 332 519 425 629 496 700 Q 512 716 528 700 C 599 629 692 519 692 429 C 692 329 612 251 512 251 Z M 512 353 A 76 76 0 1 0 512 505 A 76 76 0 0 0 512 353 Z"/><path d="M 381 653 C 251 693 352 765 512 765 C 672 765 773 693 643 653" fill="none" stroke="#000000" stroke-width="39" stroke-linecap="round"/></g>
+<g fill="#ffffff" color="#ffffff" transform="translate(0 -9)"><path fill-rule="evenodd" d="M 512 251 C 412 251 332 329 332 429 C 332 519 425 629 496 700 Q 512 716 528 700 C 599 629 692 519 692 429 C 692 329 612 251 512 251 Z M 512 353 A 76 76 0 1 0 512 505 A 76 76 0 0 0 512 353 Z"/><path d="M 381 653 C 251 693 352 765 512 765 C 672 765 773 693 643 653" fill="none" stroke="#ffffff" stroke-width="39" stroke-linecap="round"/></g>
+</svg>

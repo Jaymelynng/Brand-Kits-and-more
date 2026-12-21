@@ -362,6 +362,35 @@ All colors MUST be HSL.
   .font-specimen-copy { position: absolute; top: 12px; right: 12px; }
 }
 .gym-profile #logo-gallery, .gym-profile #brand-colors, .gym-profile #brand-fonts, .gym-profile #brand-elements { scroll-margin-top: calc(var(--strip-h, 110px) + 76px); }
+
+/* Each download stays paired with the URL for that exact file. */
+[data-graphic-view] > article[data-contact] > button { padding-bottom: 34px; }
+[data-graphic-view] > article[data-contact] > button > span { inset: auto 5px 5px auto; }
+.contact-formats { container-type: inline-size; display: grid; gap: 9px; min-width: 0; }
+.contact-formats > div { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+.contact-formats :is(a, button) {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 44px; min-width: 44px; padding: 5px 9px; border-radius: 8px;
+  font-size: 15px; font-weight: 700; line-height: 1.15; cursor: pointer;
+  box-shadow: inset 0 1px 0 #ffffff55, 0 2px 0 #0005, 0 4px 7px #0002;
+  transition: transform .13s ease, filter .13s ease;
+}
+.contact-formats a { justify-content: flex-start; background-image: linear-gradient(#ffffff12, transparent 45%, #00000010); }
+.contact-formats a span:last-child { margin-left: auto; font-weight: 500; }
+.contact-formats button { color: #0b1d30; background: linear-gradient(white,#e7edf4); border: 1px solid #bdcbd9; }
+.contact-formats :is(a, button):hover { filter: brightness(.92); transform: translateY(-1px); }
+.contact-formats :is(a, button):active { transform: translateY(2px); box-shadow: inset 0 2px 5px #0003; }
+.contact-formats :is(a, button):focus-visible { outline: 3px solid #111827; outline-offset: 2px; }
+@container (max-width: 304px) { .contact-formats button span { display: none; } }
+@container (max-width: 238px) {
+  .contact-formats a { flex-direction: column; gap: 2px; padding-inline: 2px; }
+  .contact-formats a svg { display: none; }
+  .contact-formats a span:last-child { margin: 0; }
+}
+@container (max-width: 169px) {
+  .contact-formats > div { grid-template-columns: 1fr; }
+  .contact-formats button span { display: inline; }
+}
 @container brand-colors (max-width: 430px) {
   .gym-profile .kit-color-list:not(.is-editing) [data-color-swatch] { grid-template-columns: 1fr; grid-template-rows: minmax(44px, 1fr) auto auto; }
   .gym-profile .kit-color-list:not(.is-editing) [data-color-swatch] > div:first-child { width: 100%; height: 100%; }
@@ -463,6 +492,7 @@ All colors MUST be HSL.
   .gym-profile [data-brand-elements] [aria-label="Browse from graphics"] { display: none; }
   .gym-profile [data-brand-elements] button { min-height: 44px; }
   .gym-profile [data-graphic-view="grid"] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .gym-profile [data-graphic-view="grid"][data-category="contact"] { grid-template-columns: 1fr; }
   .gym-profile [data-graphic-view="grid"] > article { padding: 8px; }
   .gym-profile [data-graphic-view="grid"] > article > button { height: 120px; padding-bottom: 30px; }
   .gym-profile [data-graphic-view="grid"] > article > button > span { inset: auto 4px 4px auto; padding: 3px 5px; }
@@ -500,4 +530,5 @@ All colors MUST be HSL.
 }
 .app-view .sticky.top-0 { top: var(--account-bar-height); }
 .app-view .gym-profile-navigation > .sticky { position: static; }
+.app-view .gym-profile #brand-elements { scroll-margin-top: calc(var(--strip-h, 110px) + var(--account-bar-height) + 72px); }
 .app-view .admin-shell { height: calc(100dvh - var(--account-bar-height)); }

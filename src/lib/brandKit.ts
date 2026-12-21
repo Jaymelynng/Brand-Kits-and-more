@@ -3,7 +3,7 @@ import type { GymElement, GymLogo, GymWithColors } from '@/hooks/useGyms';
 import { bundledFont, fontSource } from './brandKitFonts';
 import { luminance } from './shade';
 import { compareLogoOrder, isActiveLogo } from './logoOrder';
-import { elementCollectionName, elementFilename, loadElementFile } from './brandElements';
+import { elementCollectionName, elementFilename, graphicCompanions, loadElementFile } from './brandElements';
 import { publicGraphics } from './publicGraphics';
 import { brandPresentation, exampleProvenance, type BrandExample, type BrandPresentation } from './brandExamples';
 import { assetFilename, fetchAssetFile, inspectAsset, safeFilename, uniqueAssetPath, type AssetInfo } from './assetFiles';
@@ -168,7 +168,10 @@ export async function createBrandKitZip(kit: BrandKit, pdf: Blob) {
   kit.elements.forEach(e => root.file(e.path, e.blob));
   const graphicPaths = new Set(kit.elements.map(e => e.path.toLowerCase()));
   for (const e of kit.elements.filter(e => e.format === 'SVG')) {
-    root.file(uniqueAssetPath(e.path.replace(/\.svg$/i, '.png'), graphicPaths), await (await fetch(e.preview)).blob());
+    const dir = e.path.slice(0, e.path.lastIndexOf('/') + 1);
+    for (const file of await graphicCompanions(e.element, e.path.slice(dir.length), e.blob, e.preview)) {
+      root.file(uniqueAssetPath(dir + file.name, graphicPaths), file.blob);
+    }
   }
   kit.examples.forEach(e => root.file(e.path, e.blob));
   if (kit.video) root.file(kit.video.path, kit.video.blob, { compression: 'STORE' });

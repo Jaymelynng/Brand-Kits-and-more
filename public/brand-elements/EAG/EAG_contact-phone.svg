@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+<title id="title">Phone — Eagle Gymnastics</title>
+<desc id="desc">Ringing telephone handset on a raised badge with a transparent background.</desc>
+<defs>
+<linearGradient id="face" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#262626"/><stop offset=".5" stop-color="#080808"/><stop offset="1" stop-color="#050505"/></linearGradient>
+<linearGradient id="band" x1="0" y1="0" x2="0.16" y2="1"><stop offset="0" stop-color="#d65959"/><stop offset="0.17" stop-color="#c00000"/><stop offset="0.56" stop-color="#c00000"/><stop offset="0.8" stop-color="#860000"/><stop offset="0.99" stop-color="#c00000"/></linearGradient>
+<linearGradient id="lip" x1="0" y1="0" x2="0.12" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.28" stop-color="#6b6b6b"/><stop offset="0.72" stop-color="#484848"/><stop offset="1" stop-color="#6b6b6b"/></linearGradient>
+<linearGradient id="glint" x1="0" y1="0" x2="0.28" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.54" stop-color="#6b6b6b"/><stop offset="1" stop-color="#616161"/></linearGradient>
+<linearGradient id="frame" x1="0" y1="0" x2="0.28" y2="1"><stop offset="0" stop-color="#070707"/><stop offset="1" stop-color="#040404"/></linearGradient>
+</defs>
+<rect x="72" y="95" width="880" height="880" rx="258" fill="#080808" opacity=".13"/>
+<rect x="72" y="84" width="880" height="880" rx="258" fill="#080808" opacity=".24"/>
+<rect x="72" y="72" width="880" height="880" rx="258" fill="url(#lip)" stroke="url(#frame)" stroke-width="9"/>
+<rect x="93" y="90" width="838" height="838" rx="237" fill="url(#band)"/>
+<rect x="129" y="128" width="766" height="766" rx="201" fill="#050505" opacity=".62"/>
+<rect x="129" y="116" width="766" height="766" rx="201" fill="url(#face)" stroke="url(#glint)" stroke-width="10"/>
+<path d="M163 304 A167 167 0 0 1 330 137 H 694 A167 167 0 0 1 861 304" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".30"/>
+<g fill="#000000" color="#000000" transform="translate(0 4)" opacity=".30"><path d="M 350 275 C 367 267 389 272 398 293 L 443 392 Q 453 415 436 431 L 392 469 Q 389 472 392 479 C 425 545 480 600 547 632 Q 553 636 557 632 L 595 588 Q 611 571 633 581 L 731 625 C 752 635 759 654 750 676 L 726 732 C 718 749 702 757 679 756 C 475 744 280 551 268 345 C 267 323 275 308 293 300 Z"/><path d="M535 294 A213 213 0 0 1 730 489 M532 388 A119 119 0 0 1 636 492" stroke="#000000" fill="none" stroke-width="46" stroke-linecap="round"/></g>
+<g fill="#ffffff" color="#ffffff" transform="translate(0 -9)"><path d="M 350 275 C 367 267 389 272 398 293 L 443 392 Q 453 415 436 431 L 392 469 Q 389 472 392 479 C 425 545 480 600 547 632 Q 553 636 557 632 L 595 588 Q 611 571 633 581 L 731 625 C 752 635 759 654 750 676 L 726 732 C 718 749 702 757 679 756 C 475 744 280 551 268 345 C 267 323 275 308 293 300 Z"/><path d="M535 294 A213 213 0 0 1 730 489 M532 388 A119 119 0 0 1 636 492" stroke="#ffffff" fill="none" stroke-width="46" stroke-linecap="round"/></g>
+</svg>

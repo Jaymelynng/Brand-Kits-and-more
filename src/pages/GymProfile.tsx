@@ -2333,6 +2333,8 @@ const GymProfile = ({ solo = false }: GymProfileProps) => {
                     <SelectItem value="shape">Shape</SelectItem>
                     <SelectItem value="background">Background</SelectItem>
                     <SelectItem value="icon">Icon</SelectItem>
+                    <SelectItem value="social">Social icons</SelectItem>
+                    <SelectItem value="contact">Contact icons</SelectItem>
                     <SelectItem value="other">Other</SelectItem>
                   </SelectContent>
                 </Select>

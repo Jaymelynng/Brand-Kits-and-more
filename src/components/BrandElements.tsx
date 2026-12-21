@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Download, Copy, Grid3X3, Rows3, Columns, Plus, Trash2, Moon, Sun, Loader2, Eye, ArrowUp } from 'lucide-react';
 import type { GymElement, GymWithColors } from '@/hooks/useGyms';
 import { Button } from '@/components/ui/button';
@@ -10,7 +11,8 @@ import { cn, scrollToSection } from '@/lib/utils';
 import { LogoPreview, type PreviewAsset } from '@/components/LogoPreview';
 import { contrast, luminance } from '@/lib/shade';
 import { copyText } from '@/lib/copyText';
-import { elementCollectionName, elementFilename, elementSource, elementTypes, elementTypeLabel, elementPng, isInlineSvg, loadElementFile } from '@/lib/brandElements';
+import { contactFiles, elementCollectionName, elementFilename, elementSource, elementTypes, elementTypeLabel, elementPng, graphicCompanions, isInlineSvg, loadElementFile } from '@/lib/brandElements';
+import { uniqueAssetPath } from '@/lib/assetFiles';
 import { safeFilename, saveDownload } from '@/lib/brandKit';
 import { isActiveLogo } from '@/lib/logoOrder';
 import { graphicRank, socialDestination } from '@/lib/publicGraphics';
@@ -35,9 +37,9 @@ export function BrandElements({ gym, isAdmin, onUpload, onRename, onTypeChange, 
   const ink = [...gym.colors].sort((a, b) => luminance(a.color_hex) - luminance(b.color_hex))[0]?.color_hex || '#111827';
   const darkFill = contrast(ink, '#FFFFFF') >= 4.5 ? ink : '#111827';
   const accentText = contrast(accent, '#FFFFFF') >= 4.5 ? '#FFFFFF' : '#111111';
-  const typeOrder: Record<string, number> = { icon: 0, social: 1, shape: 2, banner: 3, background: 4, divider: 5 };
+  const typeOrder: Record<string, number> = { icon: 0, social: 1, contact: 2, shape: 3, banner: 4, background: 5, divider: 6 };
   const orderedElements = [...gym.elements].sort((a, b) => graphicRank(a) - graphicRank(b)
-    || (typeOrder[a.element_type] ?? 5) - (typeOrder[b.element_type] ?? 5));
+    || (typeOrder[a.element_type] ?? 7) - (typeOrder[b.element_type] ?? 7));
   const socialActions = (element: GymElement) => {
     const url = element.element_type === 'social' && socialDestination(gym, element.display_name);
     if (!url) return null;
@@ -52,16 +54,50 @@ export function BrandElements({ gym, isAdmin, onUpload, onRename, onTypeChange, 
     </div>;
   };
   const types = [...new Set(orderedElements.map(e => e.element_type))];
+  const location = useLocation();
+  const hasContacts = types.includes('contact');
+  useEffect(() => {
+    if (location.hash !== '#contact-icons' || !hasContacts) return;
+    setFilter('contact');
+    // Jump directly on entry so the browser can anchor this section while logos above it load.
+    const frame = requestAnimationFrame(() => {
+      document.getElementById('brand-elements')?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [location.hash, location.key, hasContacts]);
   const collectionName = elementCollectionName(gym.elements);
   const visible = filter === 'all' ? orderedElements : orderedElements.filter(e => e.element_type === filter);
   const previewAssets: PreviewAsset[] = visible.map(element => ({
-    id: element.id, filename: elementFilename(element), file_url: elementSource(element), variant: element.element_type,
+    id: element.id, filename: elementFilename(element), file_url: elementSource(element), variant: elementTypeLabel(element.element_type),
+    displayTitle: element.element_type === 'contact' ? element.display_name || undefined : undefined,
   }));
   const preview = previewAssets.find(asset => asset.id === previewId);
   const previewElement = visible.find(element => element.id === previewId);
   const buttonClass = 'h-10 min-w-0 cursor-pointer px-2 text-[15px] font-semibold shadow-sm hover:brightness-90';
   const actionStyle = { backgroundColor: accent, color: accentText };
   const secondaryStyle = { backgroundColor: darkFill, color: '#FFFFFF' };
+
+  const contactActions = (element: GymElement) => {
+    const files = contactFiles(element);
+    if (!files) return null;
+    return <div className="contact-formats mt-auto" role="group" aria-label={element.display_name + ' files'}>
+      {[...files.pngs, files.original].map(({ url, name, label, detail }, i) => {
+        const description = [element.display_name, label, detail].join(' ');
+        return <div key={url}>
+          <a href={url} download={name} aria-label={'Download ' + description} style={i === 0 ? actionStyle : secondaryStyle}>
+            <Download size={17} aria-hidden="true" /><span>{label}</span><span>{detail}</span>
+          </a>
+          <button type="button" title={'Copy ' + description + ' URL'} aria-label={'Copy ' + description + ' URL'}
+            onClick={async () => {
+              const ok = await copyText(new URL(url, window.location.origin).href);
+              toast({ variant: ok ? 'default' : 'destructive', description: ok ? description + ' URL copied.' : 'Could not copy that URL.' });
+            }}>
+            <Copy size={16} aria-hidden="true" /><span>Copy URL</span>
+          </button>
+        </div>;
+      })}
+    </div>;
+  };
 
   const download = async (elements: GymElement[], zipped = false, png = false) => {
     if (busy) return;
@@ -80,16 +116,12 @@ export function BrandElements({ gym, isAdmin, onUpload, onRename, onTypeChange, 
           const batch = await Promise.all(elements.slice(i, i + 4).map(async element => ({ element, blob: await loadElementFile(element) })));
           for (const { element, blob } of batch) {
             const original = elementFilename(element);
-            let name = original, n = 2;
-            while (used.has(name.toLowerCase())) name = original.replace(/(\.[^.]+)$/, `-${n++}$1`);
-            used.add(name.toLowerCase());
+            const name = uniqueAssetPath(original, used);
             zip.file(`${folder}/${name}`, blob);
             if (blob.type === 'image/svg+xml') {
-              const base = name.replace(/\.svg$/i, '.png');
-              let companion = base, suffix = 2;
-              while (used.has(companion.toLowerCase())) companion = base.replace(/\.png$/i, `-${suffix++}.png`);
-              used.add(companion.toLowerCase());
-              zip.file(`${folder}/${companion}`, await elementPng(blob));
+              for (const file of await graphicCompanions(element, name, blob)) {
+                zip.file(folder + '/' + uniqueAssetPath(file.name, used), file.blob);
+              }
             }
           }
         }
@@ -136,8 +168,8 @@ export function BrandElements({ gym, isAdmin, onUpload, onRename, onTypeChange, 
     </CardHeader>
     <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
       {!gym.elements.length ? <p className="text-base text-slate-950">Add dividers, banners, backgrounds or icons to this kit.</p> :
-        <div data-graphic-view={view} className={cn(view === 'strip' ? 'flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4' : 'grid auto-rows-fr gap-4', view === 'grid' && (filter === 'social' ? 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-4' : 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-3'))}>
-          {visible.map(element => <article key={element.id} data-element-id={element.id} data-activity-asset={element.display_name || element.element_type} className={cn('flex min-w-0 flex-col rounded-xl border-2 bg-white p-4 shadow-md', view === 'strip' && 'w-[min(90%,440px)] shrink-0 snap-start', view === 'list' && 'sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-center sm:gap-5')} style={{ borderColor: `${accent}55` }}>
+        <div data-graphic-view={view} data-category={filter} className={cn(view === 'strip' ? 'flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4' : 'grid auto-rows-fr gap-4', view === 'grid' && (filter === 'social' || filter === 'contact' ? 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-4' : 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-3'))}>
+          {visible.map(element => <article key={element.id} data-element-id={element.id} data-activity-asset={element.display_name || element.element_type} data-contact={element.element_type === 'contact' || undefined} className={cn('flex min-w-0 flex-col rounded-xl border-2 bg-white p-4 shadow-md', view === 'strip' && 'w-[min(90%,440px)] shrink-0 snap-start', view === 'list' && 'sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-center sm:gap-5')} style={{ borderColor: `${accent}55` }}>
             <button type="button" aria-label={`Preview ${elementCollectionName([element], false).toLowerCase()}: ${element.display_name || element.element_type}`} onClick={() => setPreviewId(element.id)}
               className="group relative flex h-40 w-full min-w-0 cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-slate-300 p-2 transition-shadow hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style={{ backgroundColor: darkPreview ? darkFill : '#FFFFFF' }}>
               <img src={elementSource(element)} alt={element.display_name || element.element_type} className="max-h-full w-full object-contain" loading="lazy" />
@@ -148,7 +180,7 @@ export function BrandElements({ gym, isAdmin, onUpload, onRename, onTypeChange, 
                 {isAdmin ? <InlineRename value={element.display_name || element.element_type} onSave={name => onRename(element.id, name)} /> : element.display_name || element.element_type}
               </h3>
               {socialActions(element)}
-              <div className={cn('mt-auto grid gap-2', /\.svg$/i.test(elementFilename(element)) ? 'grid-cols-3' : 'grid-cols-2')}>
+              {contactActions(element) ?? <div className={cn('mt-auto grid gap-2', /\.svg$/i.test(elementFilename(element)) ? 'grid-cols-3' : 'grid-cols-2')}>
                 <Button disabled={!!busy} onClick={() => download([element])} className={buttonClass} style={actionStyle}><Download className="hidden h-4 w-4 shrink-0 sm:block" />{/\.svg$/i.test(elementFilename(element)) ? 'SVG' : 'Download'}</Button>
                 {/\.svg$/i.test(elementFilename(element)) && <Button disabled={!!busy} onClick={() => download([element], false, true)} className={buttonClass} style={secondaryStyle}>PNG</Button>}
                 <Button title="Copy artwork" onClick={async () => {
@@ -156,7 +188,7 @@ export function BrandElements({ gym, isAdmin, onUpload, onRename, onTypeChange, 
                   const ok = await copyText(value);
                   toast({ variant: ok ? 'default' : 'destructive', description: ok ? 'Copied.' : 'Could not copy. Please try again.' });
                 }} className={buttonClass} style={secondaryStyle}>{!/\.svg$/i.test(elementFilename(element)) && <Copy className="hidden h-4 w-4 shrink-0 sm:block" />}{isInlineSvg(element.svg_data) ? 'Copy SVG' : 'Copy URL'}</Button>
-              </div>
+              </div>}
               {isAdmin && <div className="mt-2 flex gap-2">
                 <Select value={element.element_type} onValueChange={type => onTypeChange(element.id, type)}>
                   <SelectTrigger aria-label="Graphic category" className="min-w-0 flex-1 capitalize text-slate-950"><SelectValue /></SelectTrigger>
@@ -170,6 +202,7 @@ export function BrandElements({ gym, isAdmin, onUpload, onRename, onTypeChange, 
     </CardContent>
   </Card>
     {preview && previewElement && <LogoPreview logo={preview} logos={previewAssets} kind="graphic"
+      fileActions={contactActions(previewElement)}
       palette={gym.colors.map(color => color.color_hex)} onChoose={asset => setPreviewId(asset.id)} onClose={() => setPreviewId(null)}
       copyValue={isInlineSvg(previewElement.svg_data) ? previewElement.svg_data : new URL(previewElement.svg_data, window.location.origin).href}
       copyLabel={isInlineSvg(previewElement.svg_data) ? 'Copy SVG' : 'Copy URL'} />}
