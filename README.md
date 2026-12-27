@@ -10,7 +10,7 @@ Brand libraries for independently branded gyms, with a shared dashboard for bulk
 
 Start at [Home](https://brandkits.mygymtools.com/). **Copy all gym colors** works without selecting anything. It groups HEX values by gym name and code. Choose **Colors only (HEX)** for just the values. Picking gyms changes the action to **Copy selected colors**. Clearing the selection restores all gyms.
 
-**Brand kit** opens the working library at `/library/:gymCode`. **Home · All gyms** returns to the dashboard. **Copy all gym colors** works from a kit, too. The controls next to the swatches apply only to the current gym. Use **Profile** for the existing editor and `/kit/:gymCode` for a focused external share.
+**Brand kit** opens the working library at `/library/:gymCode`. **Home · All gyms** returns to the dashboard. **Copy all gym colors** works from a kit, too. The controls next to the swatches apply only to the current gym. In [Email Tools](https://emailtools.mygymtools.com/#brand-kit) the same dashboard opens inside Command Center. The gym card artwork, Brand kit button and corner shortcut all open the redesigned kit. Clicking the top logo itself selects the gym for bulk actions.
 
 The overview keeps the video, rotating primary logos, downloads and palette together. The four navigation cards stay in place as the view changes. Logos offer Styles, Grid and Fit all. Assets open in Fit all so a collection can be scanned before inspecting a file. Email logos are existing artwork. Resizing creates a copy.
 
@@ -23,11 +23,11 @@ Different views should reuse the same files. Keep a design family, visual variat
 ## Sharing and workflow
 
 - **`/kit/:gymCode`** is the external share page. The top strip shows every gym's logo, with the current gym highlighted. The strip is display-only on share pages, so visitors stay on the linked gym's colors, primary-logo carousel, actual font specimens, gallery, graphics and downloads. Home and administrator tools remain on the working pages. TIGAR: [`/kit/TIG`](https://brandkits.mygymtools.com/kit/TIG). The original production hostname redirects to the branded domain and preserves the requested path.
-- **`/`** is the dashboard: responsive gym cards, selection, bulk copying of colors or logo links, and per-gym profile, copy and download actions.
+- **`/`** is the dashboard: responsive gym cards, selection, bulk copying of colors or logo links, and per-gym kit, copy and download actions.
 - **`/kits`** is the view-only directory for sharing the overall collection. It uses the same gym cards and bulk copy controls, opens each gym at `/kit/:gymCode`, and suppresses editing controls even in an administrator session. Its logo lists and downloads use active artwork. The shared account bar remains available.
-- **`/gym/:gymCode`** includes the gym navigation. On both the shared kit and the working page, signed-in administrators see **Upload logo** and **Reorder logos** together at the top and beside **Primary logos** and **Logo Gallery**. Both shortcuts open the editor for that gym on the working page. Admins can also rename, categorize and tag logos, change the display logo and edit fonts or colors. Visitors see the kit and downloads.
-  - **Upload logo** opens `/gym/:gymCode#upload-logo`. Confirm the gym and category, then choose or drop files to upload immediately. The default is **Primary logos**, or the single active category selected in the gallery. When the group has multiple logos, select **Reorder logos** after uploading to position the new files. The featured logo stays in place.
-  - **Reorder logos** opens `/gym/:gymCode#reorder-logos`. The top and carousel shortcuts start with primary logos. The gallery shortcut starts with the files currently shown, including filters. Choose a **Position**, drag a logo or use its arrows, then select **Save order**. **Reset changes** restores the draft and **Cancel** closes it without saving.
+- **Manage gym** is available to signed-in administrators. It opens the protected editor at `/manage/:gymCode` for logo uploads, ordering, naming, categories, tags, display logo, graphics, colors, fonts, video and variation galleries. **Back to kit** returns to the view that opened the editor, or to the gym overview on direct entry. Existing `/gym/:gymCode` bookmarks open the same library as `/library/:gymCode`. Explicit upload and reorder bookmarks still work for admins.
+  - **Upload logo** opens `/manage/:gymCode#upload-logo`. Confirm the gym and category, then choose or drop files to upload immediately. The default is **Primary logos**, or the single active category selected in the gallery. When the group has multiple logos, select **Reorder logos** after uploading to position the new files. The featured logo stays in place.
+  - **Reorder logos** opens `/manage/:gymCode#reorder-logos`. The top and carousel shortcuts start with primary logos. The gallery shortcut starts with the files currently shown, including filters. Choose a **Position**, drag a logo or use its arrows, then select **Save order**. **Reset changes** restores the draft and **Cancel** closes it without saving.
 - Each administrator logo card, enlarged preview and logo editor shows **Logo category** with its current assignment. Open it, choose from the shared category list, and press **Move to…**. Single-logo changes show the before/after assignment and offer Undo; concurrent changes are rejected and refreshed. Choose another display logo before retiring the current one. **Retired / Inactive** keeps replaced or temporarily set-aside logos in the administrator library, separate from active visitor pages and downloads. For several logos, use **Select → Move to**.
 - The card's pencil opens the same `gym_logos` record by ID for every logo, including new uploads. Name, image URL and gym changes save atomically through `save_logo_details`; the editor previews a gym transfer and offers checked Undo. A display logo must be replaced before transfer. Category changes use the existing category control and save independently. The image preview and Copy/Download actions use the saved original. The former all-gym assignment matrix and legacy Standard theme label are replaced by the actual saved gym and gallery category.
 - The primary carousel supports thumbnails, arrows, dragging and pause/resume. Rotation pauses during inspection, while offscreen, behind a preview, and when the tab is hidden. Reduced-motion preference disables automatic rotation and depth animation.
@@ -95,10 +95,13 @@ The icon library is organized in `public/brand-elements/<kit-code>/`. Separate V
 | `/` | Dashboard and bulk brand actions |
 | `/kits` | View-only directory with links to individual public kits |
 | `/kit/:gymCode` | Focused public share page |
-| `/gym/:gymCode` | Gym profile and authorized editing |
+| `/library/:gymCode`, `/gym/:gymCode` | Working brand kit |
+| `/library/:gymCode/assets`, `/kit/:gymCode/assets` | Working and focused asset browsers |
+| `/manage/:gymCode` | Manage gym, administrator only |
 | `/kit/:gymCode/variations`, `/gym/:gymCode/variations` | Named variation collections for this gym |
 | `/kit/:gymCode/variations/:gallerySlug` | Read-only, shareable collection |
-| `/gym/:gymCode/variations/:gallerySlug` | Collection with authorized editing |
+| `/gym/:gymCode/variations/:gallerySlug` | Existing read-only collection link |
+| `/manage/:gymCode/variations`, `/manage/:gymCode/variations/:gallerySlug` | Protected gallery management |
 | `/assets`, `/themes` | Redirect to dashboard |
 | `/themes/:categoryId` | Theme detail |
 | `/admin` | Administration |

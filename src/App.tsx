@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Outlet, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import { PageBoundary } from "@/components/PageBoundary";
 import { AccountBar } from "@/components/AccountBar";
@@ -29,6 +29,18 @@ function Login() {
 
 const queryClient = new QueryClient();
 
+/** Ordinary gym bookmarks open the kit. Preserve explicit editor shortcuts for admins. */
+function GymEntry() {
+  const { gymCode } = useParams();
+  const { hash, search, state } = useLocation();
+  const { isAdmin, loading } = useAuth();
+  if (hash === '#upload-logo' || hash === '#reorder-logos' || state?.kitSelection) {
+    if (loading) return <p role="status">Checking access…</p>;
+    if (isAdmin) return <Navigate replace to={`/manage/${encodeURIComponent(gymCode!)}${search}${hash}`} state={state} />;
+  }
+  return <GymProfile solo library />;
+}
+
 function Workspace() {
   const { loading, isAdmin } = useAuth();
   if (loading) return <p role="status">Loading page.</p>;
@@ -52,15 +64,16 @@ const App = () => (
               <Route path="/library/:gymCode/assets" element={<GymProfile solo library assetsPage />} />
               <Route path="/kit/:gymCode/variations" element={<VariationGallery solo />} />
               <Route path="/kit/:gymCode/variations/:gallerySlug" element={<VariationGallery solo />} />
-              {import.meta.env.DEV && <Route path="/kit/:gymCode/assets" element={<GymProfile solo assetsPage />} />}
+              <Route path="/kit/:gymCode/assets" element={<GymProfile solo assetsPage />} />
               {/* Public share link: visible gym-logo strip, no editing or routes out. */}
               <Route path="/kit/:gymCode" element={<GymProfile solo />} />
               <Route path="/" element={<Index />} />
               <Route path="/kits" element={<Index readOnly />} />
-              <Route path="/gym/:gymCode" element={<GymProfile />} />
-              <Route path="/gym/:gymCode/variations" element={<VariationGallery />} />
-              <Route path="/gym/:gymCode/variations/:gallerySlug" element={<VariationGallery />} />
+              <Route path="/gym/:gymCode" element={<GymEntry />} />
+              <Route path="/gym/:gymCode/variations/:gallerySlug?" element={<VariationGallery solo />} />
               <Route element={<Workspace />}>
+                <Route path="/manage/:gymCode" element={<GymProfile />} />
+                <Route path="/manage/:gymCode/variations/:gallerySlug?" element={<VariationGallery />} />
                 <Route path="/assets" element={<Themes />} />
                 <Route path="/themes" element={<Themes />} />
                 <Route path="/themes/:categoryId" element={<ThemeDetail />} />

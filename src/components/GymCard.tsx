@@ -1,9 +1,9 @@
 import { useState, useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { GymWithColors, useUpdateGymColor, useUploadLogo, useSetMainLogo, useDeleteLogo, useAddGymColor, useDeleteGymColor } from "@/hooks/useGyms";
-import { Upload, Star, X, Copy, Eye, Download, Plus, ChevronDown } from "lucide-react";
+import { Star, X, Copy, Eye, Download, Plus, ChevronDown } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -16,13 +16,16 @@ import { assetFilename, downloadLogoArchive, fetchAssetFile, saveDownload } from
 interface GymCardProps {
   gym: GymWithColors;
   readOnly?: boolean;
+  canManage?: boolean;
   editMode: boolean;
   showAllLogos?: boolean;
   selected?: boolean;
   onToggleSelect?: (code: string) => void;
 }
 
-export const GymCard = ({ gym, editMode, readOnly = false, showAllLogos = false, selected = false, onToggleSelect }: GymCardProps) => {
+export const GymCard = ({ gym, editMode, readOnly = false, canManage = false, showAllLogos = false, selected = false, onToggleSelect }: GymCardProps) => {
+  const navigate = useNavigate();
+  const kitPath = `/${readOnly ? 'kit' : 'library'}/${encodeURIComponent(gym.code)}`;
   const [copiedStates, setCopiedStates] = useState<Record<string, boolean>>({});
   const [uploadProgress, setUploadProgress] = useState<{ total: number; completed: number } | null>(null);
   const [isDragOver, setIsDragOver] = useState(false);
@@ -323,7 +326,7 @@ export const GymCard = ({ gym, editMode, readOnly = false, showAllLogos = false,
         <BrandCardContent className="px-3 pb-3 pt-2">
           {/* Main Logo Display — compact */}
           <div className="mb-2">
-            <div 
+            <button type="button" aria-label={editMode ? `Upload logo for ${gym.name}` : `View ${gym.name} brand kit`}
               className={cn(
                 "w-full rounded-xl flex items-center justify-center cursor-pointer transition-all duration-300",
                 isDragOver 
@@ -339,7 +342,7 @@ export const GymCard = ({ gym, editMode, readOnly = false, showAllLogos = false,
                   boxShadow: `0 1px 2px rgba(0,0,0,0.06), 0 4px 10px rgba(0,0,0,0.08), 0 12px 28px rgba(0,0,0,0.12), 0 0 32px ${primaryColor}35, inset 0 1px 0 rgba(255,255,255,0.95)`
                 } : {})
               }}
-              onClick={triggerFileUpload}
+              onClick={() => editMode ? triggerFileUpload() : navigate(kitPath)}
               onDragOver={handleDragOver}
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
@@ -352,14 +355,11 @@ export const GymCard = ({ gym, editMode, readOnly = false, showAllLogos = false,
                   style={{ filter: `drop-shadow(0 3px 4px rgba(0,0,0,0.25)) drop-shadow(0 12px 18px ${primaryColor}40)` }}
                 />
               ) : (
-                <div className="text-center">
-                  <Upload className="w-5 h-5 mx-auto mb-1 text-muted-foreground" />
-                  <div className="text-muted-foreground font-medium text-[10px]">
-                    {isDragOver ? "Drop here" : "Add logo"}
-                  </div>
-                </div>
+                <span className="text-center text-muted-foreground font-bold">
+                  {editMode ? (isDragOver ? "Drop here" : "Add logo") : gym.code}
+                </span>
               )}
-            </div>
+            </button>
             
             {/* Upload Progress */}
             {uploadProgress && (
@@ -377,9 +377,9 @@ export const GymCard = ({ gym, editMode, readOnly = false, showAllLogos = false,
             )}
           </div>
 
-          {/* Profile Button — directly under logo */}
+          {/* The same kit opens from the artwork and the primary action. */}
           <div className="flex w-full gap-2 mb-2">
-            <Link to={`/${readOnly ? 'kit' : 'library'}/${gym.code}`} aria-label={`Open ${gym.name} brand kit`}
+            <Link to={kitPath} aria-label={`Open ${gym.name} brand kit`}
                     className="flex flex-1 items-center justify-center rounded-lg h-14 cursor-pointer text-base font-extrabold tracking-wide uppercase hover:brightness-110 active:translate-y-px"
                     style={{
                       ...buttonStyle,
@@ -388,8 +388,8 @@ export const GymCard = ({ gym, editMode, readOnly = false, showAllLogos = false,
               <Eye className="w-5 h-5 mr-2" />
               Brand kit
             </Link>
-            {!readOnly && <Link to={`/gym/${gym.code}`} aria-label={`Open ${gym.name} profile`}
-              className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-gradient-to-b from-white to-slate-100 px-4 font-bold text-slate-900 shadow-[0_3px_0_#a5b4c5,0_5px_9px_#0002] hover:brightness-95 active:translate-y-px">Profile</Link>}
+            {canManage && !readOnly && <Link to={`/manage/${encodeURIComponent(gym.code)}`} aria-label={`Manage gym · ${gym.name}`}
+              className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-gradient-to-b from-white to-slate-100 px-3 font-bold text-slate-900 shadow-[0_3px_0_#a5b4c5,0_5px_9px_#0002] hover:brightness-95 active:translate-y-px">Manage gym</Link>}
           </div>
 
           {/* Brand Colors */}

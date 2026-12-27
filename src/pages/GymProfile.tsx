@@ -67,7 +67,7 @@ const HeroVideoManager = lazy(() => import('@/components/HeroVideoManager').then
 const LogoOrderEditor = lazy(() => import('@/components/LogoOrderEditor').then(module => ({ default: module.LogoOrderEditor })));
 
 interface GymProfileProps {
-  /** Shared kit. Only authenticated admins see links to the working page. */
+  /** Browse the kit. Only the protected management route mounts the editor. */
   solo?: boolean;
   library?: boolean;
   assetsPage?: boolean;
@@ -87,7 +87,7 @@ const GymProfile = ({ solo = false, assetsPage = false, library = false }: GymPr
   const { gymCode } = useParams<{ gymCode: string }>();
   const { data: gyms = [], isLoading, error, refetch, isFetching } = useGyms();
   const { user, session, isAdmin: isAdminUser, loading: authLoading } = useAuth();
-  // Show shortcuts where admins are looking, keep mutations on /gym only.
+  // Selection can follow an administrator into Manage gym. Editing stays there.
   const canManageLogos = !authLoading && !!user && isAdminUser;
   const isAdmin = canManageLogos && !solo;
   
@@ -97,8 +97,10 @@ const GymProfile = ({ solo = false, assetsPage = false, library = false }: GymPr
     ? { ...savedGym, elements: publicGraphics(savedGym.elements) }
     : savedGym, [savedGym, isAdmin]);
   const location = useLocation();
-  // Keep earlier local bookmarks working without changing existing public share links.
-  const preview = library || (import.meta.env.DEV && solo && (assetsPage || new URLSearchParams(location.search).get('preview') === 'logos'));
+  // Every reader uses the same layout. Shared links stay scoped to a single gym.
+  const preview = solo;
+  const multiGym = library || (import.meta.env.DEV && solo && new URLSearchParams(location.search).get('preview') === 'logos');
+  const visibleGyms = useMemo(() => multiGym ? gyms : gym ? [gym] : [], [multiGym, gyms, gym]);
   const separateAssets = preview;
   const elementCollection = separateAssets ? 'Assets' : elementCollectionName(gym?.elements || []);
   const activeLogos = useMemo(() => gym?.logos.filter(isActiveLogo) || [], [gym]);
@@ -113,7 +115,7 @@ const GymProfile = ({ solo = false, assetsPage = false, library = false }: GymPr
   const bulkToggleTag = useBulkToggleLogoTag();
   const navigate = useNavigate();
   const assetLibrary = preview && assetsPage;
-  const sharedLibrary = preview && /^#across-gyms(?:\/(?:colors|assets|matrix))?$/.test(location.hash);
+  const sharedLibrary = multiGym && /^#across-gyms(?:\/(?:colors|assets|matrix))?$/.test(location.hash);
   const mobile = useIsMobile();
   const basePath = library ? '/library/' : '/kit/';
   const kitPath = basePath + encodeURIComponent(gymCode || '');
@@ -122,7 +124,7 @@ const GymProfile = ({ solo = false, assetsPage = false, library = false }: GymPr
   const primaries = activeLogos.filter(logo => logo.variant === 'Primary logos');
   const sectionId = (assetsPage ? returnPoint?.hash : sharedLibrary ? location.state?.kitFrom ?? '#kit-overview' : location.hash)?.slice(1);
   const examples = brandPresentation(gym?.code ?? '')?.examples ?? [];
-  const section = !preview ? '' : library && !sectionId ? 'kit-overview'
+  const section = !preview ? '' : !sectionId || (!multiGym && sectionId.startsWith('across-gyms')) ? 'kit-overview'
     : sectionId === 'primary-carousel' && primaries.length ? sectionId
     : sectionId === 'brand-in-use' ? (examples.length ? sectionId : 'kit-overview')
     : sectionId === 'base-logo-package' && brandPresentation(gym?.code ?? '')?.baseLogoPackage ? sectionId
@@ -189,7 +191,7 @@ const GymProfile = ({ solo = false, assetsPage = false, library = false }: GymPr
   }, [assetsPage, separateAssets, gym?.id, returnPoint, assetPath, location.key, location.hash, location.search, navigate, preview, section]);
   const [previewGroup, setPreviewGroup] = useState('All logos');
   function openSection(id: string) {
-    if (preview && id === 'across-gyms') {
+    if (multiGym && id === 'across-gyms') {
       const scope = assetsPage ? '/assets' : reference ? '/colors' : '';
       navigate({pathname:location.pathname, search:location.search, hash:'#across-gyms' + scope},
         {state:{kitFrom:location.hash, libraryDepth:1}});
@@ -989,7 +991,7 @@ const GymProfile = ({ solo = false, assetsPage = false, library = false }: GymPr
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-muted-foreground text-xl">Loading gym profile...</div>
+        <div className="text-muted-foreground text-xl">Loading brand kit…</div>
       </div>
     );
   }
@@ -1337,10 +1339,10 @@ const GymProfile = ({ solo = false, assetsPage = false, library = false }: GymPr
     ...(mobile || !gym.colors.length ? [fontLink] : []),
     ...(hasBase ? [{...baseLink, label: mobile ? 'Base logo' : 'Base logo · SVG + PDF'}] : []),
     ...(primaries.length ? [{ id: 'primary-carousel', label: 'Primary carousel' }] : []),
-    { id: across ? 'logo-gallery' : 'across-gyms', label: across ? gym.code+' logos' : 'Across gyms' },
+    ...(multiGym ? [{ id: across ? 'logo-gallery' : 'across-gyms', label: across ? gym.code+' logos' : 'Across gyms' }] : []),
   ] : [
     ...(hasBase ? [baseLink] : []), ...(activeLogos.length ? [logoLink] : []),
-    ...(gym.elements.length ? [assetLink] : []), colorLink, ...(primaries.length ? [fontLink] : []),
+    ...(gym.elements.length || isAdmin ? [assetLink] : []), colorLink, ...(primaries.length || isAdmin ? [fontLink] : []),
   ];
   return (
     <GymColorProvider primaryColor={primaryColor} secondaryColor={secondaryColor}>
@@ -1350,7 +1352,7 @@ const GymProfile = ({ solo = false, assetsPage = false, library = false }: GymPr
       <div hidden={sharedLibrary} ref={kitRef} className={preview ? 'kit-preview-shell' : 'contents'} data-library={assetLibrary || (showWorkbench && !assetsPage) || undefined}
         style={preview ? { background: kitBackground, '--kit-ink': browseInk } as React.CSSProperties : undefined}>
       <div ref={navRef} className="gym-profile-navigation sticky top-0 z-50" data-kit-preview={preview || undefined}>
-        <GymPillStrip readOnly={solo} browseKit={assetsPage ? code => {
+        <GymPillStrip readOnly={solo} browseKit={!multiGym ? undefined : assetsPage ? code => {
           if (code !== gym.code) navigate(basePath + encodeURIComponent(code) + '/assets' + location.search);
         } : preview ? code => {
           const hash = across ? '' : location.hash;
@@ -1358,8 +1360,8 @@ const GymProfile = ({ solo = false, assetsPage = false, library = false }: GymPr
           else navigate(basePath + encodeURIComponent(code) + location.search + hash);
         } : undefined} />
         {(!assetsPage || preview) && <nav className="kit-mobile-navigation" aria-label="Jump to kit section" style={{ background: preview ? browseInk : showcaseInk }}>
-          {preview && <button type="button" data-section="all-gyms" onClick={()=>navigate('/')}><Home size={18}/>Home · All gyms</button>}
-          {preview && atHome && palettes.length > 0 && <button type="button" data-section="copy-palettes" onClick={copyGymPalettes}
+          {multiGym && <button type="button" data-section="all-gyms" onClick={()=>navigate('/')}><Home size={18}/>Home · All gyms</button>}
+          {multiGym && atHome && palettes.length > 0 && <button type="button" data-section="copy-palettes" onClick={copyGymPalettes}
             title="Copy every gym's colors with gym names" aria-live="polite">
             {copiedStates['all-gyms'] ? <><Check size={18}/>Copied {palettes.length} palettes</> : <><Copy size={18}/>Copy all gym colors</>}
           </button>}
@@ -1392,23 +1394,13 @@ const GymProfile = ({ solo = false, assetsPage = false, library = false }: GymPr
       <div className="relative overflow-hidden" hidden={preview && !overview && !reference}>
         <div className="kit-intro relative container mx-auto px-6 py-8">
           {/* Navigation */}
-          {!solo && (
-            <div className="flex items-center gap-4 mb-8">
-              <Link to="/">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="backdrop-blur-sm font-semibold bg-white/90 hover:bg-white border shadow-md"
-                  style={{
-                    borderColor: `${primaryColor}50`,
-                    color: primaryColor
-                  }}
-                >
-                  <ArrowLeft className="w-4 h-4 mr-2" />
-                  Dashboard
-                </Button>
-              </Link>
-            </div>
+          {isAdmin && (
+            <nav aria-label="Manage gym" className="gym-management mb-6 flex flex-wrap items-center gap-2 rounded-xl bg-slate-950 p-3 text-white shadow-lg">
+              <strong className="mr-auto px-2 text-lg">Manage gym · {gym.code}</strong>
+              <Link to={`/manage/${encodeURIComponent(gym.code)}/variations`}>Variation galleries</Link>
+              <Link to="/admin?tab=inventory">Logo manager</Link>
+              <Link to="/">Home · All gyms</Link>
+            </nav>
           )}
 
           {/* Hero Video or Compact Hero Header */}
@@ -1780,6 +1772,7 @@ const GymProfile = ({ solo = false, assetsPage = false, library = false }: GymPr
       <div className="kit-library container mx-auto px-6 pb-12" hidden={overview || reference}>
           {section === 'brand-in-use' && <BrandExamples key={gym.id} code={gym.code} ink={browseInk} accent={primaryColor} inline />}
           {(!preview || section === 'base-logo-package') && <BaseLogoPackage code={gym.code} />}
+          {isAdmin && !primaries.length && fonts}
 
           {/* The preview uses this carousel as an alternative to the library. */}
           {(!preview || carousel) && (() => {
@@ -1806,7 +1799,7 @@ const GymProfile = ({ solo = false, assetsPage = false, library = false }: GymPr
                     <div className="flex min-w-0 flex-col">
                       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                         <CardTitle className="flex-auto text-center text-2xl text-white">{preview && gym.name + ' · '}Primary logos</CardTitle>
-                        {canManageLogos && <LogoActions gymCode={gym.code} />}
+                        {isAdmin && <LogoActions gymCode={gym.code} />}
                       </div>
                       {/* A continuous width avoids the old 80% to 50% jump. */}
                       {renderCarousel(reel, "primary-logo-slide", true)}
@@ -1884,7 +1877,7 @@ const GymProfile = ({ solo = false, assetsPage = false, library = false }: GymPr
 
         {/* Logo Gallery */}
         {preview && <Suspense fallback={null}>
-          <LogoWorkbench gym={gym} gyms={gyms} hidden={sharedLibrary || !showWorkbench || assetsPage} across={across} canManage={canManageLogos}
+          <LogoWorkbench gym={gym} gyms={visibleGyms} hidden={sharedLibrary || !showWorkbench || assetsPage} across={across} canManage={multiGym && canManageLogos}
             detail={logoDetail} onOpenLogo={openLogo} onCloseLogo={() => navigate(-1)}
             resizing={resizing} onResize={openResize} onCloseResize={() => navigate(-1)}
             group={previewGroup} onGroup={setPreviewGroup} />
@@ -1907,7 +1900,7 @@ const GymProfile = ({ solo = false, assetsPage = false, library = false }: GymPr
                   <CardTitle className="text-2xl text-white">
                     {isDragOver ? '⬇️ Drop files to upload' : `📁 Logo Gallery (${filteredLogos.length} files)`}
                   </CardTitle>
-                  {canManageLogos && <LogoActions gymCode={gym.code} gallery={{
+                  {isAdmin && <LogoActions gymCode={gym.code} gallery={{
                     ids: filteredLogos.map(logo => logo.id),
                     label: activeCategories.length ? activeCategories.map(logoCategoryLabel).join(' + ') : 'All active logos',
                     category: activeCategories.length === 1 && !['Retired', 'Needs review'].includes(activeCategories[0])
@@ -2866,7 +2859,7 @@ const GymProfile = ({ solo = false, assetsPage = false, library = false }: GymPr
           ink={showcaseInk} accent={primaryColor} onClose={closeLogoTool} />}
         {isAdmin && assetModalOpen && <AssetModal open={assetModalOpen} onOpenChange={setAssetModalOpen} logoId={selectedAssetLogoId} />}
       </Suspense>
-      <KitActivityTracker gymId={gym.id} enabled={!preview && !assetsPage && !authLoading && !isAdminUser} token={session?.access_token} />
+      <KitActivityTracker gymId={gym.id} enabled={/^\/(kit|gym)\/[^/]+$/.test(location.pathname) && !sharedLibrary && !authLoading && !isAdminUser} token={session?.access_token} />
     </div>}
       {preview && <nav ref={shortcutsRef} className="kit-shortcuts" aria-label="Browse the kit">
         <KitShortcut kind="logos" label={mobile ? 'Logos' : 'Logo files'} name="Go to logo gallery"

@@ -28,4 +28,4 @@ export function useGalleryItems(galleryId?: string, admin = false) {
     } });
 }
 export const galleryPath = (code: string, slug: string, solo = true) =>
-  `/${solo ? 'kit' : 'gym'}/${encodeURIComponent(code)}/variations/${encodeURIComponent(slug)}`;
+  `/${solo ? 'kit' : 'manage'}/${encodeURIComponent(code)}/variations/${encodeURIComponent(slug)}`;

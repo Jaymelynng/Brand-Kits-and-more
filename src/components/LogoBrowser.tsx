@@ -129,7 +129,7 @@ function Tray({p}: {p:Props}) {
     {p.busy ? <button onClick={p.cancel}>Cancel download</button> : <>
       {n>=2 && n<=4 && <button onClick={p.compare}><Columns2/>Compare</button>}
       {canResize && <button onClick={p.resize}><Scaling/>Resize</button>}
-      {p.manage && gyms===1 && <button onClick={()=>p.manage!(p.selected)}><FolderInput/>Manage</button>}
+      {p.manage && gyms===1 && <button onClick={()=>p.manage!(p.selected)}><FolderInput/>Manage gym</button>}
       <button onClick={()=>p.copy(p.selected)}><Copy/>Copy {n>1?'URLs':'URL'}</button>
       {p.review&&<button onClick={()=>p.copy(p.selected,true)}><Copy/>With filenames</button>}
       <button className="lb-go" onClick={()=>p.download(p.selected)}><Download/>Download{n>1?' ZIP':''}</button>

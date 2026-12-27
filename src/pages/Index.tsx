@@ -275,6 +275,7 @@ const Index = ({ readOnly = false }: { readOnly?: boolean }) => {
                   key={gym.id}
                   gym={gym}
                   readOnly={readOnly}
+                  canManage={isAdmin}
                   editMode={isAdmin && editMode}
                   showAllLogos={false}
                   selected={selectedGyms.has(gym.code)}

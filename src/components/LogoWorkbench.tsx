@@ -196,8 +196,8 @@ export default function LogoWorkbench({gym, gyms, hidden, across, group, onGroup
   };
   const manage=canManage?(files:Artwork[])=>{
     if(!files.length||files.some(a=>a.gym.id!==files[0].gym.id))return;
-    navigate('/gym/'+encodeURIComponent(files[0].gym.code)+'#logo-gallery',
-      {state:{kitSelection:files.map(a=>a.logo.id)}});
+    navigate('/manage/'+encodeURIComponent(files[0].gym.code)+'#logo-gallery',
+      {state:{fromKitView:true,kitSelection:files.map(a=>a.logo.id)}});
   }:undefined;
   const step=(n:number)=>{
     if(!active)return;
@@ -543,7 +543,7 @@ export default function LogoWorkbench({gym, gyms, hidden, across, group, onGroup
               <Scaling/> Resize {items.length>1?'copies':'a copy'} <ChevronRight/>
             </button>}
           {manage&&items.length>0&&items.every(a=>a.gym.id===items[0].gym.id)&&
-            <button onClick={()=>manage(items)}><FolderInput/> Manage in editor <ChevronRight/></button>}
+            <button onClick={()=>manage(items)}><FolderInput/> Manage gym <ChevronRight/></button>}
         </div>}
       </aside>
     </div>

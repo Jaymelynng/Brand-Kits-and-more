@@ -531,6 +531,28 @@ All colors MUST be HSL.
 .account-bar { position: sticky; top: 0; z-index: 50; height: var(--account-bar-height); display: flex; align-items: center; justify-content: flex-end; gap: 14px; padding: 4px 16px; border-bottom: 1px solid #cbd5e1; background: #fff; color: #0f172a; font-size: 15px; font-weight: 650; }
 .logo-actions { display: inline-flex; align-items: stretch; gap: 6px; max-width: 100%; }
 .account-bar .logo-actions { margin-right: auto; }
+.gym-mode-link {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 37px; padding: 0 14px; border-radius: 8px; white-space: nowrap; cursor: pointer;
+  color: #fff; background: linear-gradient(#344861, #13243b); font-weight: 750;
+  box-shadow: inset 0 1px #ffffff55, 0 3px 0 #08172b, 0 4px 7px #07132230;
+}
+.gym-mode-link:hover { filter: brightness(1.2); }
+.gym-mode-link:active { transform: translateY(2px); }
+.account-bar > .gym-mode-link { margin-right: auto; }
+@media (min-width: 768px) {
+  body:has([data-kit-preview]) .account-bar > .gym-mode-link { margin-right: 0; }
+}
+.gym-management a {
+  display: inline-flex; align-items: center; min-height: 38px; padding: 0 12px;
+  border-radius: 7px; color: #10233b; background: linear-gradient(#fff, #e1ebf5);
+  font-weight: 700; box-shadow: 0 3px 0 #8495a9;
+}
+.gym-management a:hover { background: #fff; }
+@media (max-width: 639px) {
+  .account-bar .gym-mode-link + .logo-actions { display: none; }
+  .account-bar:has(.gym-mode-link) { padding-inline: 8px; gap: 6px; }
+}
 .logo-actions a {
   display: inline-flex; align-items: center; justify-content: center; gap: 7px;
   min-height: 40px; padding: 6px 12px; border-radius: 8px; border: 1px solid #ffffffb3;

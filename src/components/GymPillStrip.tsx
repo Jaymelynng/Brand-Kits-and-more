@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { useGyms } from "@/hooks/useGyms";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ExternalLink, Home, LayoutGrid, Settings } from "lucide-react";
 
 interface GymPillStripProps {
@@ -95,7 +95,7 @@ export const GymPillStrip = ({
     if (isDashboard && onToggleGymSelection) {
       onToggleGymSelection(gymCode);
     } else if (!readOnly) {
-      navigate(`/gym/${gymCode}`);
+      navigate(`/library/${encodeURIComponent(gymCode)}`);
     }
   };
 
@@ -105,14 +105,8 @@ export const GymPillStrip = ({
     if (isDashboard && onScrollToGym) {
       onScrollToGym(gymCode);
     } else if (!readOnly) {
-      navigate(`/gym/${gymCode}`);
+      navigate(`/library/${encodeURIComponent(gymCode)}`);
     }
-  };
-
-  const handleProfileClick = (e: React.MouseEvent, gymCode: string) => {
-    e.stopPropagation();
-    if (readOnly) return;
-    navigate(`/gym/${gymCode}`);
   };
 
   if (gyms.length === 0) return null;
@@ -215,7 +209,7 @@ export const GymPillStrip = ({
         const logoUrl = mainLogo?.file_url || gym.logos[0]?.file_url;
 
         return (
-          <div key={gym.id} data-active-gym={isSelected} className="group flex min-w-[54px] max-w-[76px] flex-[0_0_54px] flex-col items-stretch gap-1 sm:flex-1">
+          <div key={gym.id} data-active-gym={isSelected} className="group relative flex min-w-[54px] max-w-[76px] flex-[0_0_54px] flex-col items-stretch gap-1 sm:flex-1">
             {/* Logo tile — click to select */}
             <button
               onClick={() => handlePillClick(gym.code)}
@@ -249,17 +243,6 @@ export const GymPillStrip = ({
                 transition: "box-shadow 220ms ease, transform 220ms ease, background 220ms ease, border-color 220ms ease",
               }}
             >
-              {isDashboard && !readOnly && (
-                <span
-                  className="absolute -right-1 -top-1 z-10 flex h-4 w-4 cursor-pointer items-center justify-center rounded-full opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-                  style={{ backgroundColor: primaryColor }}
-                  onClick={(e) => handleProfileClick(e, gym.code)}
-                  title={`Go to ${gym.name} profile`}
-                >
-                  <ExternalLink className="h-2.5 w-2.5 text-white" />
-                </span>
-              )}
-
               {logoUrl ? (
                 <img
                   src={logoUrl}
@@ -271,6 +254,13 @@ export const GymPillStrip = ({
               )}
             </button>
 
+            {isDashboard && !readOnly && (
+              <Link to={`/library/${encodeURIComponent(gym.code)}`}
+                className="absolute -right-1 -top-1 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-slate-900 text-white shadow-md opacity-0 pointer-events-none group-hover:pointer-events-auto group-hover:opacity-100 focus-visible:opacity-100"
+                title={`Go to ${gym.name} brand kit`} aria-label={`Go to ${gym.name} brand kit`}>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </Link>
+            )}
             {/* Code label — click to jump to that gym */}
             <button
               onClick={(e) => handleCodeClick(e, gym.code)}

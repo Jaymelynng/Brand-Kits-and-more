@@ -56,9 +56,9 @@ export default function VariationGallery({ solo = false }: { solo?: boolean }) {
       <div className="mx-auto max-w-[1600px]">
         <div className="mb-4 flex flex-wrap justify-center gap-2">
           {[["logo-gallery","Logos"],["brand-elements","Graphics"],["brand-colors","Colors"],["brand-fonts","Fonts"]].map(([id,label]) => {
-            const assets = import.meta.env.DEV && solo && id === 'brand-elements';
+            const assets = id === 'brand-elements';
             return <Link key={id} className="rounded-md border border-white/40 px-5 py-2 font-bold text-white" style={{backgroundColor:surface}}
-              to={assets ? `/kit/${gym.code}/assets` : `/${solo?'kit':'gym'}/${gym.code}#${id}`}>{assets ? 'Assets' : label}</Link>;
+              to={`/${solo?'kit':'library'}/${gym.code}${assets ? '/assets' : '#'+id}`}>{assets ? 'Assets' : label}</Link>;
           })}
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2"><Link className="flex items-center gap-2 text-sm font-bold hover:underline" to={`/${solo?'kit':'gym'}/${gym.code}#logo-gallery`}><ArrowLeft className="h-4 w-4"/>{gym.name} · Brand kit</Link><div className="flex items-center gap-1" aria-label="Gym palette">{palette.map((hex,index)=><span key={`${hex}-${index}`} title={hex} className="h-5 w-5 rounded-full border border-slate-400" style={{backgroundColor:hex}}/>)}</div></div>
