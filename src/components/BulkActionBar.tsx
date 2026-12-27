@@ -61,11 +61,11 @@ export const BulkActionBar = ({
 
   return (
     <div
-      className="sticky z-40 px-4 pb-3 pt-3 sm:px-6"
+      className="dashboard-bulk-bar sticky z-40 px-4 pb-3 pt-3 sm:px-6"
       style={{
         // Cards must pass BEHIND this, not through it. A transparent sticky
         // wrapper lets them show in the gaps around the white pill.
-        top: "var(--strip-h, 96px)",
+        top: "calc(var(--account-bar-height, 48px) + var(--strip-h, 96px))",
         background: "rgba(233,235,238,0.92)",
         backdropFilter: "blur(10px)",
         WebkitBackdropFilter: "blur(10px)",

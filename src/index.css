@@ -318,11 +318,18 @@ All colors MUST be HSL.
   [data-dashboard-strip] > .order-first { flex-direction: column; padding-right: 0; }
   [data-dashboard-strip] > [data-active-gym] { min-width: 0; }
 }
-@media (min-width: 640px) and (max-width: 979px) {
+@media (min-width: 930px) and (max-width: 979px) {
+  [data-dashboard-strip][role="region"] { padding-inline: 8px; column-gap: 5px; }
+}
+@media (min-width: 640px) and (max-width: 929px) {
   [data-dashboard-strip][role="region"] {
     grid-template-columns: repeat(var(--strip-tools), auto) repeat(var(--gym-half), minmax(52px, 76px));
     grid-template-rows: repeat(2, auto);
   }
+}
+/* Leave the cards reachable below the pinned roster in short embeds and on phones. */
+@media (max-height: 780px), (max-width: 929px) {
+  .dashboard-bulk-bar { position: static; }
 }
 
 .gym-profile-navigation [aria-label="Gym logos"] { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; }

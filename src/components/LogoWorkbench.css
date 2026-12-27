@@ -399,6 +399,30 @@
   .kit-palette [data-color-copy] {min-height:37px}
   [data-kit-view=kit-overview] [data-brand-overview]>:first-child>div {padding:12px}
 }
+/* This panel uses the two-column overview even at tablet widths. Keep the video actions visible. */
+@media(min-width:768px) and (max-width:1023px) and (max-height:980px) {
+  .gym-profile[data-kit-view=kit-overview] .kit-intro .kit-hero-video {display:grid}
+  .gym-profile[data-kit-view=kit-overview] .kit-hero-heading {
+    position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal;margin:0;
+  }
+  [data-kit-view=kit-overview] .kit-hero-heading button {min-height:36px;padding:6px 8px;gap:5px;font-size:14px}
+}
+/* Fit the file actions and both palette copy modes between the pinned bars in Email Tools. */
+@media(min-width:768px) and (max-height:745px) {
+  .gym-profile[data-kit-view=kit-overview] .kit-hero-heading {padding:8px 12px;gap:6px}
+  [data-kit-view=kit-overview] .kit-hero-heading>span:first-child {display:none}
+  [data-kit-view=kit-overview] .kit-hero-heading>h1 {font-size:23px;line-height:1.1}
+  [data-kit-view=kit-overview] [data-brand-overview]>:first-child>div {padding:10px}
+  .kit-files .kit-logo-well {min-height:124px}
+  .kit-files [role=group][aria-label="Download files"] {gap:8px}
+  .kit-files [data-brand-kit-download] button {height:clamp(37px,calc((var(--kit-space) - 225px)/3),54px)}
+  .kit-files .kit-palette {margin-top:8px}
+  .kit-files .kit-palette header {gap:4px;margin-bottom:6px}
+  .kit-files .kit-palette h2 {font-size:17px}
+  .kit-files .kit-palette :is(header button,[data-color-copy]) {min-height:32px;font-size:14px}
+  .kit-files .kit-palette [data-color-swatch] {padding:4px 5px 7px;gap:5px}
+  .kit-files .kit-palette [data-color-label] {height:clamp(36px,calc(var(--kit-space) - 306px),58px)}
+}
 @media(min-width:768px) and (max-width:1099px) and (min-height:981px) {
   .gym-profile[data-kit-view=kit-overview] .kit-intro {padding-block:8px}
   .gym-profile[data-kit-view=kit-overview] .kit-hero-video {margin-bottom:12px}
