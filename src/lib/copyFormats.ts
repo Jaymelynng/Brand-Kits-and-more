@@ -3,6 +3,11 @@ import type { GymWithColors } from "@/hooks/useGyms";
 export type CopyWhat = "colors" | "logos" | "both" | "colors-main";
 export type CopyStyle = "named" | "bare";
 
+/** Color shortcuts default to every saved palette. A stale selection must never widen the copy. */
+export function paletteScope(gyms: GymWithColors[], codes?: ReadonlySet<string>) {
+  return gyms.filter(g => g.colors.length > 0 && (!codes?.size || codes.has(g.code)));
+}
+
 const sortedLogos = (gym: GymWithColors) =>
   [...(gym.logos || [])].sort(
     (a, b) => Number(!!b.is_main_logo) - Number(!!a.is_main_logo)

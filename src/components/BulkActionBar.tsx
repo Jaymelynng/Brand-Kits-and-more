@@ -3,7 +3,7 @@ import { Check, CheckCheck, ChevronDown, Copy, X } from "lucide-react";
 import { GymWithColors } from "@/hooks/useGyms";
 import { useToast } from "@/hooks/use-toast";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { buildCopyText, CopyWhat, CopyStyle } from "@/lib/copyFormats";
+import { buildCopyText, paletteScope, CopyWhat, CopyStyle } from "@/lib/copyFormats";
 import { copyText } from "@/lib/copyText";
 
 interface BulkActionBarProps {
@@ -20,12 +20,13 @@ interface BulkActionBarProps {
 const FORMATS: { label: string; what: CopyWhat; style: CopyStyle }[] = [
   { label: "Copy colors", what: "colors", style: "named" },
   { label: "Colors + main logo URL", what: "colors-main", style: "named" },
+  { label: "Colors only (HEX)", what: "colors", style: "bare" },
   { label: "All logo URLs + gym names", what: "logos", style: "named" },
 ];
 
 const ACCENT = "#16B8A0";
 
-/** Copy actions always use the gyms selected in the strip above. */
+/** Only the explicitly labeled all-color actions can run without a selection. */
 export const BulkActionBar = ({
   gyms,
   selectedCodes,
@@ -35,13 +36,16 @@ export const BulkActionBar = ({
   tapsLeft,
   onOpenInventory,
 }: BulkActionBarProps) => {
-  const [justCopied, setJustCopied] = useState<CopyWhat | null>(null);
+  const [justCopied, setJustCopied] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const { toast } = useToast();
 
   const selected = gyms.filter((g) => selectedCodes.has(g.code));
+  const all = !selectedCodes.size || selected.length === gyms.length;
+  const palettes = paletteScope(gyms, selectedCodes);
   const copy = async (f: (typeof FORMATS)[number]) => {
-    const text = buildCopyText(selected, f.what, f.style, window.location.origin);
+    const source = f.what === "colors" ? palettes : selected;
+    const text = buildCopyText(source, f.what, f.style, window.location.origin);
     if (!text.trim()) {
       toast({ description: "No gyms picked", variant: "destructive", duration: 2000 });
       return;
@@ -50,9 +54,9 @@ export const BulkActionBar = ({
       toast({ description: "Could not copy. Please try again.", variant: "destructive" });
       return;
     }
-    setJustCopied(f.what);
+    setJustCopied(f.label);
     setTimeout(() => setJustCopied(null), 1800);
-    toast({ description: `Copied with gym names for ${selected.length} ${selected.length === 1 ? "gym" : "gyms"}`, duration: 2000 });
+    toast({ description: `Copied ${f.style === "bare" ? "HEX codes" : "with gym names"} for ${source.length} ${source.length === 1 ? "gym" : "gyms"}`, duration: 2000 });
   };
 
   return (
@@ -81,16 +85,16 @@ export const BulkActionBar = ({
           <div
             key={selected.length}
             className="animate-in fade-in zoom-in-95 text-[15px] font-extrabold duration-200"
-            style={{ color: selected.length === 0 ? "#B23A2E" : "#161C24" }}
+            style={{ color: "#161C24" }}
           >
-            {selected.length} {selected.length === 1 ? "gym" : "gyms"}
+            {all ? gyms.length : selected.length} {!all && selected.length === 1 ? "gym" : "gyms"}
           </div>
           <div className="text-[15px] font-semibold text-slate-700">
             {typeof tapsLeft === "number" && tapsLeft > 0
               ? `${tapsLeft} more`
               : selected.length === 0
-                ? "tap a logo above"
-                : selected.length === gyms.length
+                ? "Pick logos to narrow"
+                : all
                   ? "all selected"
                   : "selected above"}
           </div>
@@ -135,22 +139,23 @@ export const BulkActionBar = ({
             disabled={selected.length === 0}
             className="flex cursor-pointer items-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-[15px] font-extrabold text-white shadow-md transition-colors hover:bg-slate-700 disabled:cursor-default disabled:opacity-50"
           >
-            {justCopied === "colors-main" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-            {justCopied === "colors-main" ? "Copied colors + main logo URL" : FORMATS[1].label}
+            {justCopied === FORMATS[1].label ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+            {justCopied === FORMATS[1].label ? "Copied colors + main logo URL" : FORMATS[1].label}
           </button>
           <div className="flex">
           <button
             onClick={() => copy(FORMATS[0])}
-            disabled={selected.length === 0}
+            disabled={!palettes.length}
+            title="Copy HEX colors with gym names"
             className="flex cursor-pointer items-center gap-2 rounded-l-xl py-3 pl-5 pr-4 text-[15px] font-extrabold transition-all duration-150 hover:-translate-y-0.5 active:translate-y-[3px] active:shadow-none disabled:translate-y-0"
             style={{
-              background: selected.length === 0 ? "#8FA3B4" : justCopied ? "#2F9E6F" : ACCENT,
-              color: selected.length === 0 ? "#F4F7FA" : "#06231F",
+              background: justCopied === FORMATS[0].label ? "#48D5AA" : ACCENT,
+              color: "#06231F",
               border: "none",
-              boxShadow: `0 4px 0 ${selected.length === 0 ? "#66798A" : justCopied ? "#1C6B4A" : "#0E8C79"}, 0 8px 18px rgba(22,28,36,0.3)`,
+              boxShadow: "0 4px 0 #0E8C79, 0 8px 18px rgba(22,28,36,0.3)",
             }}
           >
-            {justCopied === "colors" ? (
+            {justCopied === FORMATS[0].label ? (
               <>
                 <Check className="h-4 w-4 animate-in zoom-in duration-200" strokeWidth={3} />
                 Copied
@@ -158,7 +163,7 @@ export const BulkActionBar = ({
             ) : (
               <>
                 <Copy className="h-4 w-4" strokeWidth={3} />
-                Copy colors
+                {all ? "Copy all gym colors" : "Copy selected colors"}
               </>
             )}
           </button>
@@ -166,15 +171,15 @@ export const BulkActionBar = ({
           <Popover open={menuOpen} onOpenChange={setMenuOpen}>
             <PopoverTrigger asChild>
               <button
-                disabled={selected.length === 0}
+                disabled={!palettes.length && !selected.length}
                 title="Copy something else"
                 aria-label="More copy options"
                 className="flex items-center rounded-r-xl border-l px-2.5 py-3 transition-all duration-150 hover:-translate-y-0.5 active:translate-y-[3px] active:shadow-none disabled:translate-y-0"
                 style={{
-                  background: selected.length === 0 ? "#8FA3B4" : justCopied ? "#2F9E6F" : ACCENT,
-                  borderLeftColor: selected.length === 0 ? "#66798A" : "#0E8C79",
-                  color: selected.length === 0 ? "#F4F7FA" : "#06231F",
-                  boxShadow: `0 4px 0 ${selected.length === 0 ? "#66798A" : justCopied ? "#1C6B4A" : "#0E8C79"}, 0 8px 18px rgba(22,28,36,0.3)`,
+                  background: ACCENT,
+                  borderLeftColor: "#0E8C79",
+                  color: "#06231F",
+                  boxShadow: "0 4px 0 #0E8C79, 0 8px 18px rgba(22,28,36,0.3)",
                 }}
               >
                 <ChevronDown
@@ -187,14 +192,15 @@ export const BulkActionBar = ({
               {FORMATS.slice(2).map((f) => (
                 <button
                   key={f.label}
+                  disabled={f.what === 'colors' ? !palettes.length : !selected.length}
                   onClick={() => {
                     setMenuOpen(false);
                     copy(f);
                   }}
-                  className="flex w-full cursor-pointer items-center justify-between rounded px-2 py-2.5 text-left text-[15px] font-semibold hover:bg-muted"
+                  className="flex w-full cursor-pointer items-center justify-between rounded px-2 py-2.5 text-left text-[15px] font-semibold hover:bg-muted disabled:cursor-default disabled:opacity-50"
                 >
                   {f.label}
-                  {f.what === justCopied && (
+                  {f.label === justCopied && (
                     <Check className="h-3.5 w-3.5" strokeWidth={3} style={{ color: ACCENT }} />
                   )}
                 </button>

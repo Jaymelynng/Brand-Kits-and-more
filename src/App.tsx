@@ -47,6 +47,9 @@ const App = () => (
           <Suspense fallback={<div role="status" className="flex min-h-[60vh] items-center justify-center bg-white p-6 text-lg font-semibold text-slate-900">Loading page…</div>}>
             <Routes>
               <Route path="/auth" element={<Login />} />
+              {/* The full library is separate from focused, single-gym share links. */}
+              <Route path="/library/:gymCode" element={<GymProfile solo library />} />
+              <Route path="/library/:gymCode/assets" element={<GymProfile solo library assetsPage />} />
               <Route path="/kit/:gymCode/variations" element={<VariationGallery solo />} />
               <Route path="/kit/:gymCode/variations/:gallerySlug" element={<VariationGallery solo />} />
               {import.meta.env.DEV && <Route path="/kit/:gymCode/assets" element={<GymProfile solo assetsPage />} />}

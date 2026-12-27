@@ -3,7 +3,7 @@
   padding-block:10px 14px;
 }
 @media (min-width:640px) {
-  body:has(.asset-library-page) .account-bar::before {content:'Local preview · Assets';margin-right:auto}
+  body:has(.asset-library-page) .account-bar::before {content:'Assets';margin-right:auto}
 }
 .asset-library-page .lw.ab[data-browsing] {
   height:max(360px,calc(var(--kit-space) - 24px));
@@ -169,4 +169,3 @@
   .ab .lb-links button[aria-pressed=true] b {display:none}
   .ab-extras .ab-png button {padding:7px 10px;font-size:14px}
 }
-

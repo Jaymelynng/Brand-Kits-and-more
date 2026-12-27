@@ -141,7 +141,7 @@ export const GymPillStrip = ({
             className="text-[11px] font-extrabold leading-none tracking-[0.2em]"
             style={{ color: ACCENT }}
           >
-            BULK
+            PICKED
           </span>
           <span className="mt-1.5 flex items-baseline gap-1 leading-none">
             <span className="text-[26px] font-extrabold text-white">

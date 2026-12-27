@@ -39,6 +39,9 @@ function render(path, state = {}, development = false) {
 
 test('the kit assets preview stays read-only and separate from the admin assets route', () => {
   for (const state of [{}, { isAdmin: true }]) {
+    assert.equal(render('/library/CRR', state), 'public ./pages/GymProfile');
+    assert.equal(render('/library/CRR/assets', state), 'public ./pages/GymProfile assets');
+    assert.equal(render('/library/TIG#across-gyms/matrix', state), 'public ./pages/GymProfile');
     assert.equal(render('/kit/TEST/assets', state, true), 'public ./pages/GymProfile assets');
     assert.equal(render('/kit/TEST', state, true), 'public ./pages/GymProfile');
     assert.match(render('/kit/TEST/assets', state), /NotFound/);

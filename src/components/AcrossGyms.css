@@ -36,7 +36,7 @@
 .ag-main:has(.lw[data-browsing=false]:not([hidden])) {overflow:auto;border-radius:18px;scrollbar-width:thin}
 .ag-shell .kit-shortcuts {position:relative;background:transparent}
 @media(min-width:768px) {
-  body:has(.app-view .ag-shell) .account-bar::before {content:'Local preview · Across gyms';margin-right:auto}
+  body:has(.app-view .ag-shell) .account-bar::before {content:'Across gyms';margin-right:auto}
 }
 .ag-shell .kit-shortcuts button {min-height:clamp(58px,7.7dvh,100px);padding-block:7px}
 .ag-shell .kit-samples {--sample:clamp(34px,4.7dvh,60px)}

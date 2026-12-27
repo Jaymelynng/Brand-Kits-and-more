@@ -8,7 +8,7 @@
   [data-kit-preview] [data-active-gym] {max-width:calc(76px + var(--strip-growth))}
 }
 @media(min-width:768px) {
-  body:has([data-kit-preview]) .account-bar::before {content:'Local preview · Brand kit';margin-right:auto}
+  body:has([data-kit-preview]) .account-bar::before {content:'Brand kit';margin-right:auto}
 }
 [data-kit-preview] .kit-mobile-navigation {align-items:center; justify-content:flex-start; gap:8px; flex-wrap:nowrap; overflow-x:auto;scrollbar-width:thin;padding-inline:var(--kit-inset)}
 [data-kit-preview] .kit-mobile-navigation button {display:inline-flex; align-items:center; justify-content:center; gap:7px; flex:none; padding:0 14px; white-space:nowrap}
@@ -20,6 +20,16 @@
 [data-kit-preview] .kit-mobile-navigation [data-section=kit-overview]:active {transform:translateY(2px)}
 [data-kit-preview] .kit-mobile-navigation button[aria-current] {background:white;color:#0d1928;box-shadow:0 3px 8px #0004}
 [data-kit-preview] .kit-mobile-navigation button:hover {background:white; color:#0d1928}
+[data-kit-preview] .kit-mobile-navigation button[data-section=all-gyms] {
+  color:#091827;background:linear-gradient(white,#e5edf5);font-weight:800;
+  box-shadow:inset 0 1px 0 white,0 3px 0 #0006,0 5px 9px #0004;
+}
+[data-kit-preview] .kit-mobile-navigation button[data-section=copy-palettes] {
+  margin-right:auto;background:linear-gradient(#335570,#10253c);color:white;
+  border:1px solid #aec5d7;box-shadow:0 3px 0 #061320,0 5px 9px #0004;
+}
+[data-kit-preview] .kit-mobile-navigation button:is([data-section=all-gyms],[data-section=copy-palettes]):hover {filter:brightness(1.12);transform:translateY(-1px)}
+[data-kit-preview] .kit-mobile-navigation button:is([data-section=all-gyms],[data-section=copy-palettes]):active {transform:translateY(2px)}
 .kit-preview-shell {
   --kit-top:calc(var(--account-bar-height,48px) + var(--kit-nav-h,168px));
   --kit-space:calc(100dvh - var(--kit-top) - var(--kit-foot-h,120px));
@@ -795,9 +805,10 @@
   .lw-wall {padding:12px;grid-template-columns:repeat(auto-fit,minmax(143px,1fr));gap:10px}
   [data-kit-preview] .kit-mobile-navigation {padding-block:6px}
 }
-@media(max-width:359px) {
+@media(max-width:580px) {
   [data-kit-preview] .kit-mobile-navigation {display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
   [data-kit-preview] .kit-mobile-navigation button[data-section] {grid-column:span 2}
+  [data-kit-preview] .kit-mobile-navigation:has(>button:nth-child(4):last-child) button[data-section] {grid-column:span 3}
   [data-kit-preview] .kit-mobile-navigation:has(>button:nth-child(5):last-child) button:nth-child(-n + 2) {grid-column:span 3}
 }
 @media(max-width:600px) {

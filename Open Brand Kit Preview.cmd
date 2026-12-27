@@ -2,7 +2,7 @@
 setlocal
 cd /d "%~dp0" || exit /b 1
 title Brand Kit preview - leave this window open
-set "KIT_PATH=/kit/TIG?preview=logos#across-gyms"
+set "KIT_PATH=/"
 set "KIT_URL=http://127.0.0.1:5284%KIT_PATH%"
 
 curl.exe --silent --fail --noproxy "*" --max-time 3 "%KIT_URL%" | findstr.exe /i /c:"Gym Brand Kits" >nul

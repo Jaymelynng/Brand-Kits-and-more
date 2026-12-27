@@ -25,7 +25,8 @@ export function AccountBar() {
   const location = useLocation(), navigate = useNavigate();
   const shared = useMatch('/kit/:gymCode');
   const working = useMatch('/gym/:gymCode');
-  const gymCode = (shared ?? working)?.params.gymCode;
+  const library = useMatch('/library/:gymCode/*');
+  const gymCode = (shared ?? working ?? library)?.params.gymCode;
   const canManageLogos = !loading && user && isAdmin && gymCode;
   return <div className="account-bar" role="region" aria-label="Account access" data-no-activity>
     {canManageLogos && <LogoActions gymCode={gymCode} />}

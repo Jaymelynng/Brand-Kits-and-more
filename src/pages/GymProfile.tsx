@@ -21,7 +21,7 @@ import { ArrowLeft, Download, Copy, Star, Upload, X, Trash2, Loader2, Grid3X3, L
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { copyText } from "@/lib/copyText";
-import { buildCopyText, type CopyStyle } from "@/lib/copyFormats";
+import { buildCopyText, paletteScope, type CopyStyle } from "@/lib/copyFormats";
 import { LogoMedia } from "@/components/LogoMedia";
 import { FontSpecimen } from "@/components/FontSpecimen";
 import { BrandElements } from '@/components/BrandElements';
@@ -60,10 +60,8 @@ import { useLogoCategories, useBulkSetLogoCategory } from "@/hooks/useLogoCatego
 import { useLogoTags, useToggleLogoTag, useBulkToggleLogoTag } from "@/hooks/useLogoTags";
 
 const AssetModal = lazy(() => import('@/components/AssetModal'));
-const LogoWorkbench = import.meta.env.DEV ? lazy(() => import('@/components/LogoWorkbench')) : null;
-const AcrossGyms = import.meta.env.DEV ? lazy(() => import('@/components/AcrossGyms')) : null;
-// Direct links to Assets can load without mounting the logo viewer.
-if (import.meta.env.DEV) void import('@/components/LogoWorkbench.css');
+const LogoWorkbench = lazy(() => import('@/components/LogoWorkbench'));
+const AcrossGyms = lazy(() => import('@/components/AcrossGyms'));
 const AssetRenamer = lazy(() => import('@/components/AssetRenamer').then(module => ({ default: module.AssetRenamer })));
 const HeroVideoManager = lazy(() => import('@/components/HeroVideoManager').then(module => ({ default: module.HeroVideoManager })));
 const LogoOrderEditor = lazy(() => import('@/components/LogoOrderEditor').then(module => ({ default: module.LogoOrderEditor })));
@@ -71,6 +69,7 @@ const LogoOrderEditor = lazy(() => import('@/components/LogoOrderEditor').then(m
 interface GymProfileProps {
   /** Shared kit. Only authenticated admins see links to the working page. */
   solo?: boolean;
+  library?: boolean;
   assetsPage?: boolean;
 }
 
@@ -84,7 +83,7 @@ const VIEW_LABELS: Record<string, string> = {
 };
 
 
-const GymProfile = ({ solo = false, assetsPage = false }: GymProfileProps) => {
+const GymProfile = ({ solo = false, assetsPage = false, library = false }: GymProfileProps) => {
   const { gymCode } = useParams<{ gymCode: string }>();
   const { data: gyms = [], isLoading, error, refetch, isFetching } = useGyms();
   const { user, session, isAdmin: isAdminUser, loading: authLoading } = useAuth();
@@ -97,7 +96,10 @@ const GymProfile = ({ solo = false, assetsPage = false }: GymProfileProps) => {
   const gym = useMemo(() => savedGym && !isAdmin
     ? { ...savedGym, elements: publicGraphics(savedGym.elements) }
     : savedGym, [savedGym, isAdmin]);
-  const separateAssets = import.meta.env.DEV && solo;
+  const location = useLocation();
+  // Keep earlier local bookmarks working without changing existing public share links.
+  const preview = library || (import.meta.env.DEV && solo && (assetsPage || new URLSearchParams(location.search).get('preview') === 'logos'));
+  const separateAssets = preview;
   const elementCollection = separateAssets ? 'Assets' : elementCollectionName(gym?.elements || []);
   const activeLogos = useMemo(() => gym?.logos.filter(isActiveLogo) || [], [gym]);
   const fileCount = useMemo(() => new Set(activeLogos.map(logo => logo.file_url)).size, [activeLogos]);
@@ -109,19 +111,19 @@ const GymProfile = ({ solo = false, assetsPage = false }: GymProfileProps) => {
   const toggleTag = useToggleLogoTag();
   const bulkSetCategory = useBulkSetLogoCategory();
   const bulkToggleTag = useBulkToggleLogoTag();
-  const location = useLocation();
   const navigate = useNavigate();
-  const preview = !!LogoWorkbench && solo && new URLSearchParams(location.search).get('preview') === 'logos';
-  const assetLibrary = preview && assetsPage && gym?.code === 'TIG';
-  const sharedLibrary = preview && gym?.code === 'TIG' && /^#across-gyms(?:\/(?:colors|assets|matrix))?$/.test(location.hash);
+  const assetLibrary = preview && assetsPage;
+  const sharedLibrary = preview && /^#across-gyms(?:\/(?:colors|assets|matrix))?$/.test(location.hash);
   const mobile = useIsMobile();
-  const kitPath = '/kit/' + encodeURIComponent(gymCode || '');
+  const basePath = library ? '/library/' : '/kit/';
+  const kitPath = basePath + encodeURIComponent(gymCode || '');
   const assetPath = kitPath + '/assets';
   const [returnPoint, setReturnPoint] = useState<{ path: string; key: string; y: number; hash: string }>();
   const primaries = activeLogos.filter(logo => logo.variant === 'Primary logos');
   const sectionId = (assetsPage ? returnPoint?.hash : sharedLibrary ? location.state?.kitFrom ?? '#kit-overview' : location.hash)?.slice(1);
   const examples = brandPresentation(gym?.code ?? '')?.examples ?? [];
-  const section = !preview ? '' : sectionId === 'primary-carousel' && primaries.length ? sectionId
+  const section = !preview ? '' : library && !sectionId ? 'kit-overview'
+    : sectionId === 'primary-carousel' && primaries.length ? sectionId
     : sectionId === 'brand-in-use' ? (examples.length ? sectionId : 'kit-overview')
     : sectionId === 'base-logo-package' && brandPresentation(gym?.code ?? '')?.baseLogoPackage ? sectionId
     : sectionId && ['kit-overview', 'brand-colors', 'brand-fonts', 'across-gyms'].includes(sectionId)
@@ -187,7 +189,7 @@ const GymProfile = ({ solo = false, assetsPage = false }: GymProfileProps) => {
   }, [assetsPage, separateAssets, gym?.id, returnPoint, assetPath, location.key, location.hash, location.search, navigate, preview, section]);
   const [previewGroup, setPreviewGroup] = useState('All logos');
   function openSection(id: string) {
-    if (preview && gym?.code === 'TIG' && id === 'across-gyms') {
+    if (preview && id === 'across-gyms') {
       const scope = assetsPage ? '/assets' : reference ? '/colors' : '';
       navigate({pathname:location.pathname, search:location.search, hash:'#across-gyms' + scope},
         {state:{kitFrom:location.hash, libraryDepth:1}});
@@ -204,7 +206,7 @@ const GymProfile = ({ solo = false, assetsPage = false }: GymProfileProps) => {
       window.scrollTo({top: 0, behavior: 'instant'});
       return;
     }
-    navigate(kitPath + location.search + (id === 'logo-gallery' ? '' : '#' + id));
+    navigate(kitPath + location.search + '#' + id);
   }
   const showUpload = isAdmin && location.hash === '#upload-logo';
   const showOrder = isAdmin && location.hash === '#reorder-logos';
@@ -272,7 +274,7 @@ const GymProfile = ({ solo = false, assetsPage = false }: GymProfileProps) => {
   // still use the existing protected editor and its normal confirmation flow.
   const loadedSelection = useRef('');
   useEffect(() => {
-    if (!import.meta.env.DEV || !isAdmin || !gym || !Array.isArray(location.state?.kitSelection)
+    if (!isAdmin || !gym || !Array.isArray(location.state?.kitSelection)
       || loadedSelection.current === location.key) return;
     const requested = new Set(location.state.kitSelection);
     const ids = activeLogos.filter(l => requested.has(l.id)).map(l => l.id);
@@ -413,6 +415,14 @@ const GymProfile = ({ solo = false, assetsPage = false }: GymProfileProps) => {
         ? `Copied all colors with ${gym.name} (${gym.code})`
         : 'Copied all hex codes');
     } else setCopyFallbackText(text);
+  };
+
+  const palettes = paletteScope(gyms);
+  const copyGymPalettes = async () => {
+    const text = buildCopyText(palettes, 'colors', 'named');
+    if (!text) return;
+    if (await copyText(text)) showCopyFeedback('all-gyms', `Copied colors with gym names for ${palettes.length} gyms`);
+    else setCopyFallbackText(text);
   };
 
   const normalizeHexInput = (rawValue: string) => {
@@ -1334,20 +1344,25 @@ const GymProfile = ({ solo = false, assetsPage = false }: GymProfileProps) => {
   ];
   return (
     <GymColorProvider primaryColor={primaryColor} secondaryColor={secondaryColor}>
-      {sharedLibrary && AcrossGyms && <Suspense fallback={<p role="status">Opening shared library…</p>}>
+      {sharedLibrary && <Suspense fallback={<p role="status">Opening shared library…</p>}>
         <AcrossGyms origin={gym} gyms={gyms} canManage={canManageLogos}/>
       </Suspense>}
       <div hidden={sharedLibrary} ref={kitRef} className={preview ? 'kit-preview-shell' : 'contents'} data-library={assetLibrary || (showWorkbench && !assetsPage) || undefined}
         style={preview ? { background: kitBackground, '--kit-ink': browseInk } as React.CSSProperties : undefined}>
       <div ref={navRef} className="gym-profile-navigation sticky top-0 z-50" data-kit-preview={preview || undefined}>
         <GymPillStrip readOnly={solo} browseKit={assetsPage ? code => {
-          if (code !== gym.code) navigate('/kit/' + encodeURIComponent(code) + '/assets' + location.search);
+          if (code !== gym.code) navigate(basePath + encodeURIComponent(code) + '/assets' + location.search);
         } : preview ? code => {
           const hash = across ? '' : location.hash;
           if (gym.code === code && !across) openSection(section);
-          else navigate('/kit/' + encodeURIComponent(code) + location.search + hash);
+          else navigate(basePath + encodeURIComponent(code) + location.search + hash);
         } : undefined} />
         {(!assetsPage || preview) && <nav className="kit-mobile-navigation" aria-label="Jump to kit section" style={{ background: preview ? browseInk : showcaseInk }}>
+          {preview && <button type="button" data-section="all-gyms" onClick={()=>navigate('/')}><Home size={18}/>Home · All gyms</button>}
+          {preview && atHome && palettes.length > 0 && <button type="button" data-section="copy-palettes" onClick={copyGymPalettes}
+            title="Copy every gym's colors with gym names" aria-live="polite">
+            {copiedStates['all-gyms'] ? <><Check size={18}/>Copied {palettes.length} palettes</> : <><Copy size={18}/>Copy all gym colors</>}
+          </button>}
           {sections.map(({ id, label }) => <button key={id} type="button"
             id={separateAssets && id === 'brand-elements' ? 'kit-assets-link' : undefined}
             data-section={id} aria-current={id === activePage ? 'page' : undefined}
@@ -1505,7 +1520,7 @@ const GymProfile = ({ solo = false, assetsPage = false }: GymProfileProps) => {
           <div className="grid grid-cols-1 items-stretch md:grid-cols-2 gap-[clamp(16px,2vw,32px)] max-w-6xl mx-auto" data-brand-overview>
             {/* Left Column: Logo + Brand Assets Stats */}
             {!reference && <BrandCard variant="hero" className="flex flex-col" style={{ borderColor: `${primaryColor}35`, boxShadow: `0 12px 40px -8px ${primaryColor}35, 0 4px 16px rgba(0,0,0,0.08)` }}>
-              <BrandCardContent className={cn("flex flex-1 flex-col p-[clamp(12px,1.5vw,24px)]", overview && "kit-files")}>
+              <BrandCardContent className={cn("flex-1 p-[clamp(12px,1.5vw,24px)]", overview ? "kit-files" : "flex flex-col")}>
                 {overview ? (
                   <OverviewLogoFiles key={gym.id} gym={gym} primaries={primaries} ink={browseInk} />
                 ) : (
@@ -1868,7 +1883,7 @@ const GymProfile = ({ solo = false, assetsPage = false }: GymProfileProps) => {
         )}
 
         {/* Logo Gallery */}
-        {preview && LogoWorkbench && <Suspense fallback={null}>
+        {preview && <Suspense fallback={null}>
           <LogoWorkbench gym={gym} gyms={gyms} hidden={sharedLibrary || !showWorkbench || assetsPage} across={across} canManage={canManageLogos}
             detail={logoDetail} onOpenLogo={openLogo} onCloseLogo={() => navigate(-1)}
             resizing={resizing} onResize={openResize} onCloseResize={() => navigate(-1)}

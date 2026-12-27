@@ -6,6 +6,20 @@ Brand libraries for independently branded gyms, with a shared dashboard for bulk
 **Repository:** [Jaymelynng/Brand-Kits-and-more](https://github.com/Jaymelynng/Brand-Kits-and-more)
 **Original Lovable project:** [Project editor](https://lovable.dev/projects/4567f4e3-1d91-48bc-a40a-7900771efd38)
 
+## Working with one gym or all gyms
+
+Start at [Home](https://brandkits.mygymtools.com/). **Copy all gym colors** works without selecting anything. It groups HEX values by gym name and code. Choose **Colors only (HEX)** for just the values. Picking gyms changes the action to **Copy selected colors**. Clearing the selection restores all gyms.
+
+**Brand kit** opens the working library at `/library/:gymCode`. **Home · All gyms** returns to the dashboard. **Copy all gym colors** works from a kit, too. The controls next to the swatches apply only to the current gym. Use **Profile** for the existing editor and `/kit/:gymCode` for a focused external share.
+
+The overview keeps the video, rotating primary logos, downloads and palette together. The four navigation cards stay in place as the view changes. Logos offer Styles, Grid and Fit all. Assets open in Fit all so a collection can be scanned before inspecting a file. Email logos are existing artwork. Resizing creates a copy.
+
+**Across gyms** changes the scope to the whole portfolio. The [raised logo matrix](https://brandkits.mygymtools.com/library/TIG#across-gyms/matrix) compares four related treatments against gym columns. Choose a row to compare a treatment or a column to examine one gym. A blank cell means the current matching rules found no file. Only a confirmed collection requirement can establish that artwork is missing.
+
+### Inventory direction
+
+Different views should reuse the same files. Keep a design family, visual variation, revision history, gym assignments and output sizes distinct. A shared file can serve multiple gyms. Inventory settings for expected coverage, exceptions, theme and usage tags, and generation of missing artwork are proposed work. The matrix reads existing artwork and makes no inventory changes.
+
 ## Sharing and workflow
 
 - **`/kit/:gymCode`** is the external share page. The top strip shows every gym's logo, with the current gym highlighted. The strip is display-only on share pages, so visitors stay on the linked gym's colors, primary-logo carousel, actual font specimens, gallery, graphics and downloads. Home and administrator tools remain on the working pages. TIGAR: [`/kit/TIG`](https://brandkits.mygymtools.com/kit/TIG). The original production hostname redirects to the branded domain and preserves the requested path.

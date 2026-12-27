@@ -378,16 +378,19 @@ export const GymCard = ({ gym, editMode, readOnly = false, showAllLogos = false,
           </div>
 
           {/* Profile Button — directly under logo */}
-          <Link to={`/${readOnly ? 'kit' : 'gym'}/${gym.code}`} className="block w-full mb-2">
-            <Button className="w-full h-14 cursor-pointer text-base font-extrabold tracking-wide uppercase hover:brightness-110 active:translate-y-px"
+          <div className="flex w-full gap-2 mb-2">
+            <Link to={`/${readOnly ? 'kit' : 'library'}/${gym.code}`} aria-label={`Open ${gym.name} brand kit`}
+                    className="flex flex-1 items-center justify-center rounded-lg h-14 cursor-pointer text-base font-extrabold tracking-wide uppercase hover:brightness-110 active:translate-y-px"
                     style={{
                       ...buttonStyle,
                       letterSpacing: '0.08em',
                     }}>
               <Eye className="w-5 h-5 mr-2" />
-              Profile
-            </Button>
-          </Link>
+              Brand kit
+            </Link>
+            {!readOnly && <Link to={`/gym/${gym.code}`} aria-label={`Open ${gym.name} profile`}
+              className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-gradient-to-b from-white to-slate-100 px-4 font-bold text-slate-900 shadow-[0_3px_0_#a5b4c5,0_5px_9px_#0002] hover:brightness-95 active:translate-y-px">Profile</Link>}
+          </div>
 
           {/* Brand Colors */}
           <div className="flex-1 flex flex-col mb-1.5">

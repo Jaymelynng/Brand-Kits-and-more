@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import type { GymWithColors as Gym } from '@/hooks/useGyms';
 import { brandPresentation } from '@/lib/brandExamples';
 import { activeArtwork, ALL } from '@/lib/logoStudio';
-import { buildCopyText } from '@/lib/copyFormats';
+import { buildCopyText, paletteScope } from '@/lib/copyFormats';
 import { copyText } from '@/lib/copyText';
 import { assetLink } from '@/lib/assetLibrary';
 import { publicEntries } from '@/lib/acrossGyms';
@@ -23,9 +23,9 @@ const paths = {logos:'#across-gyms', colors:'#across-gyms/colors', assets:'#acro
 function Palettes({catalog}:{catalog:Catalog}) {
   const [selected,setSelected]=useState(new Set<string>());
   const [feedback,setFeedback]=useState('');
-  const available=catalog.filter(row=>row.gym.colors.length);
-  const targets=available.filter(row=>selected.has(row.gym.id)).map(row=>row.gym);
-  const all=targets.length===available.length;
+  const available=paletteScope(catalog.map(row=>row.gym));
+  const targets=paletteScope(available,selected);
+  const all=selected.size>0&&targets.length===available.length;
   const toggle=(id:string)=>{
     const next = new Set(selected);
     if(next.has(id)) next.delete(id); else next.add(id);
@@ -42,17 +42,17 @@ function Palettes({catalog}:{catalog:Catalog}) {
   return <section className="lw ag-palettes" data-shared="true" data-browsing="true" aria-label="Brand colors">
     <header className="lb-tools">
       <h2><Palette/>Brand colors</h2>
-      <button className="lb-all" disabled={!available.length} onClick={()=>setSelected(new Set(all?[]:available.map(row=>row.gym.id)))}>
+      <button className="lb-all" disabled={!available.length} onClick={()=>setSelected(new Set(all?[]:available.map(gym=>gym.code)))}>
         <SquareCheck/>{all?'Clear selection':'Select all'} · {available.length}
       </button>
     </header>
     <div className="ag-cards">
       {catalog.map(({gym,files},i)=>{
         const logo=files.find(a=>a.logo.is_main_logo)??files[0];
-        const picked=selected.has(gym.id);
+        const picked=selected.has(gym.code);
         return <article key={gym.id} style={{...theme(gym).vars,'--lag':Math.min(i,8)*15+'ms'} as Vars} data-picked={picked}>
           <button className="ag-pick" aria-label={'Select '+gym.name+' colors'} aria-pressed={picked}
-            title={gym.name} disabled={!gym.colors.length} onClick={()=>toggle(gym.id)}>
+            title={gym.name} disabled={!gym.colors.length} onClick={()=>toggle(gym.code)}>
             {logo && <Thumbnail a={logo}/>}
             <span><strong>{gym.code}</strong><small>{gym.name}</small></span>
             {picked?<Check/>:<Plus/>}
@@ -67,11 +67,11 @@ function Palettes({catalog}:{catalog:Catalog}) {
       })}
     </div>
     <div className="lb-tray" role="group" aria-label="Copy brand colors">
-      <strong aria-live="polite" data-confirmed={!!feedback}>{feedback||(targets.length?targets.length+' selected':'Pick gyms to copy together')}</strong>
-      <button className="lb-go" disabled={!targets.length} onClick={()=>copy(buildCopyText(targets,'colors','named'),targets.length+(targets.length===1?' palette':' palettes'))}><Copy/>With gym names</button>
+      <strong aria-live="polite" data-confirmed={!!feedback}>{feedback||(selected.size?targets.length+' selected':'All '+targets.length+' gyms')}</strong>
+      <button className="lb-go" disabled={!targets.length} onClick={()=>copy(buildCopyText(targets,'colors','named'),targets.length+(targets.length===1?' palette':' palettes'))}><Copy/>Copy with gym names</button>
       <button disabled={!targets.length} onClick={()=>copy(buildCopyText(targets,'colors','bare'),'HEX codes')}><Copy/>Colors only</button>
       <button disabled={!targets.length} onClick={()=>copy(buildCopyText(targets,'colors-main','named',assetLink('/')),'Colors + links')}><Copy/>Colors + logo URLs</button>
-      {targets.length>0&&<button className="lb-clear" aria-label="Clear color selection" onClick={()=>setSelected(new Set())}><X/></button>}
+      {selected.size>0&&<button className="lb-clear" aria-label="Clear color selection" onClick={()=>setSelected(new Set())}><X/></button>}
     </div>
   </section>;
 }
@@ -92,7 +92,7 @@ export default function AcrossGyms({origin,gyms,canManage}:{origin:Gym;gyms:Gym[
   };
   const leave=()=>{
     if(state.libraryDepth) navigate(-state.libraryDepth);
-    else navigate('/kit/'+encodeURIComponent(origin.code)+search+'#kit-overview',{replace:true});
+    else navigate(pathname.replace(/\/assets$/, '')+search+'#kit-overview',{replace:true});
   };
   const go=(tab:Page)=>{
     const atHome=tab==='assets'?!state.assetFolder&&!state.assetReview:
@@ -111,11 +111,12 @@ export default function AcrossGyms({origin,gyms,canManage}:{origin:Gym;gyms:Gym[
   // A resumed folder's previous browser entry belongs to a different tab.
   const up=()=>state.resumed?next({[page==='assets'?'assetFolder':'shelf']:undefined,resumed:false},true):back();
   const detail=!!state.logoDetail;
-  const chooserLabel=pathname.endsWith('/assets')?'assets':state.kitFrom===''?'logos':
+  const fromLogos=state.kitFrom==='#logo-gallery'||(state.kitFrom===''&&pathname.startsWith('/kit/'));
+  const chooserLabel=pathname.endsWith('/assets')?'assets':fromLogos?'logos':
     ['#brand-colors','#brand-fonts'].includes(state.kitFrom)?'colors':'kit';
   return <div className="ag-shell kit-preview-shell" data-library="true" data-page={page}>
     <header className="ag-heading">
-      <button onClick={leave}><ArrowLeft/>Back to {origin.name.split(' ')[0].toUpperCase()} {chooserLabel}</button>
+      <button onClick={leave}><ArrowLeft/>Back to {origin.code} {chooserLabel}</button>
       <h1><Building2/>Across gyms</h1>
       <div className="ag-total"><b>{gyms.length} gyms</b>
         <span aria-hidden>{gyms.map(gym=><i key={gym.id} style={{background:theme(gym).accent}}/>)}</span>
