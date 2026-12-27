@@ -303,6 +303,28 @@ All colors MUST be HSL.
   .gym-profile .variation-actions svg { display: none; }
 }
 
+/* Keep the dashboard roster together when the admin tools share a narrow panel. */
+@media (min-width: 640px) and (max-width: 1100px) {
+  [data-dashboard-strip][role="region"] {
+    display: grid;
+    grid-template-columns: repeat(var(--strip-tools), auto) repeat(var(--gym-count), minmax(52px, 76px));
+    grid-template-rows: auto;
+    padding-inline: 10px;
+    column-gap: 6px;
+    overflow-x: auto;
+    justify-content: safe center;
+  }
+  [data-dashboard-strip] > :not([data-active-gym]) { grid-row: 1 / -1; margin-right: 0; padding-right: 6px; }
+  [data-dashboard-strip] > .order-first { flex-direction: column; padding-right: 0; }
+  [data-dashboard-strip] > [data-active-gym] { min-width: 0; }
+}
+@media (min-width: 640px) and (max-width: 979px) {
+  [data-dashboard-strip][role="region"] {
+    grid-template-columns: repeat(var(--strip-tools), auto) repeat(var(--gym-half), minmax(52px, 76px));
+    grid-template-rows: repeat(2, auto);
+  }
+}
+
 .gym-profile-navigation [aria-label="Gym logos"] { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; }
 .gym-profile-navigation [aria-label="Gym logos"] > :first-child { margin-left: auto; }
 .gym-profile-navigation [aria-label="Gym logos"] > :last-child { margin-right: auto; }

@@ -122,9 +122,12 @@ export const GymPillStrip = ({
       ref={stripRef}
       role="region"
       aria-label="Gym logos"
+      data-dashboard-strip={isDashboard || undefined}
       className="sticky top-0 z-50 flex flex-nowrap overflow-x-auto items-center justify-start gap-x-2 gap-y-2 px-4 py-3 sm:flex-wrap sm:overflow-visible sm:justify-center"
       style={{
         "--gym-count": gyms.length,
+        "--gym-half": Math.ceil(gyms.length / 2),
+        "--strip-tools": isAdmin && !readOnly ? 2 : 1,
         background: `linear-gradient(180deg, #1B222B 0%, ${SHELL} 60%, #10151B 100%)`,
         borderBottom: "1px solid #0A0E13",
         boxShadow:
