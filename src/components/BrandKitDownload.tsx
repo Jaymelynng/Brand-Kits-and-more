@@ -1,7 +1,8 @@
 import { useState } from 'react';
+import { Download, FileDown, ImageDown, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useFontPairings } from '@/hooks/useFontPairings';
-import { useGyms, type GymWithColors } from '@/hooks/useGyms';
+import { useGyms, type GymLogo, type GymWithColors } from '@/hooks/useGyms';
 import { useToast } from '@/hooks/use-toast';
 import { contrast, luminance, shade } from '@/lib/shade';
 import { isActiveLogo } from '@/lib/logoOrder';
@@ -10,7 +11,11 @@ import { BrandExamples } from './BrandExamples';
 import { elementCollectionName } from '@/lib/brandElements';
 import { publicGraphics } from '@/lib/publicGraphics';
 
-export function BrandKitDownload({ gym }: { gym: GymWithColors }) {
+export function BrandKitDownload({ gym, overview = false, displayedLogo }: {
+  gym: GymWithColors;
+  overview?: boolean;
+  displayedLogo?: GymLogo;
+}) {
   const fonts = useFontPairings(gym.id);
   const graphics = publicGraphics(gym.elements);
   const collectionName = elementCollectionName(graphics).toLowerCase();
@@ -19,7 +24,7 @@ export function BrandKitDownload({ gym }: { gym: GymWithColors }) {
   const [working, setWorking] = useState<'zip' | 'pdf' | 'logo' | null>(null);
   const [status, setStatus] = useState('');
   const { toast } = useToast();
-  const featuredLogo = gym.logos.find(logo => logo.is_main_logo && isActiveLogo(logo));
+  const featuredLogo = displayedLogo ?? gym.logos.find(logo => logo.is_main_logo && isActiveLogo(logo));
   const palette = gym.colors.map(color => color.color_hex);
   const accent = palette[0] || '#0F172A';
   const darkest = [...palette].sort((a, b) => luminance(a) - luminance(b))[0] || '#0F172A';
@@ -29,7 +34,7 @@ export function BrandKitDownload({ gym }: { gym: GymWithColors }) {
   const buttonClass = 'h-11 min-w-0 cursor-pointer rounded-lg px-1 text-[15px] font-semibold whitespace-nowrap shadow-md transition-[filter,box-shadow] hover:brightness-90 hover:shadow-lg focus-visible:ring-2 focus-visible:ring-offset-2';
   const download = async (format: 'zip' | 'pdf' | 'logo') => {
     if (working) return;
-    setWorking(format); setStatus(format === 'logo' ? 'Downloading logo…' : 'Preparing brand kit…');
+    setWorking(format); setStatus(format === 'logo' ? 'Downloading logo…' : format === 'pdf' ? 'Preparing PDF guide…' : 'Preparing brand kit…');
     try {
       if (format === 'logo') {
         if (!featuredLogo) throw new Error('No featured logo is selected.');
@@ -47,8 +52,7 @@ export function BrandKitDownload({ gym }: { gym: GymWithColors }) {
       if (result.error) throw new Error('Could not load the saved fonts. Please try again.');
       const [kitTools, pdfTools] = await Promise.all([import('@/lib/brandKit'), import('@/lib/brandKitPdf')]);
       const kit = await kitTools.prepareBrandKit(currentGym, result.data || [], setStatus, format === 'zip');
-      setStatus('Building visual guide…');
-      const pdf = await pdfTools.createBrandGuide(kit);
+      const pdf = await pdfTools.createBrandGuide(kit, setStatus);
       if (format === 'pdf') kitTools.saveDownload(pdf, `${gym.code}-Brand-Guide.pdf`);
       else {
         setStatus('Packing files…');
@@ -62,26 +66,32 @@ export function BrandKitDownload({ gym }: { gym: GymWithColors }) {
       toast({ title: 'Download could not finish', description: message, variant: 'destructive' });
     } finally { setWorking(null); }
   };
+  const fileIcon = (format: 'zip' | 'pdf' | 'logo') => {
+    if (!overview) return null;
+    const Icon = working === format ? Loader2 : { zip: Download, logo: ImageDown, pdf: FileDown }[format];
+    return <Icon aria-hidden="true" className={working === format ? 'motion-safe:animate-spin' : undefined} />;
+  };
   return (
     <div className="my-3" data-brand-kit-download aria-busy={!!working}>
       <div className="grid grid-cols-3 gap-2" role="group" aria-label="Download files">
         <Button onClick={() => download('zip')} disabled={!!working} aria-label="Download brand kit"
           title={`Brand kit ZIP with active logos, original animations, ${graphics.length ? `${collectionName}, ` : ''}${gym.hero_video_url ? 'facility introduction, ' : ''}colors, saved fonts and licenses, and the PDF guide.`}
           className={buttonClass} style={{ backgroundColor: kitFill, color: kitText }}>
-          Brand kit
+          {fileIcon('zip')}{overview ? 'Download kit' : 'Brand kit'}
         </Button>
-        <Button onClick={() => download('logo')} disabled={!!working || !featuredLogo} aria-label="Download featured logo"
-          title={featuredLogo ? 'Download the logo shown above in its original format' : 'No featured logo is selected'}
+        <Button onClick={() => download('logo')} disabled={!!working || !featuredLogo}
+          aria-label={displayedLogo ? 'Download displayed logo' : 'Download featured logo'}
+          title={displayedLogo ? `Download ${displayedLogo.filename}` : featuredLogo ? 'Download the featured logo in its original format' : 'No featured logo is selected'}
           className={buttonClass} style={{ backgroundColor: darkFill, color: '#FFFFFF' }}>
-          Logo only
+          {fileIcon('logo')}Logo only
         </Button>
         <Button onClick={() => download('pdf')} disabled={!!working} aria-label="PDF guide"
           title="Download the visual brand guide separately. It is also included in the ZIP."
           className={buttonClass} style={{ backgroundColor: darkFill, color: '#FFFFFF' }}>
-          PDF guide
+          {fileIcon('pdf')}PDF guide
         </Button>
       </div>
-      <BrandExamples code={gym.code} ink={darkFill} accent={accent} />
+      {!overview && <BrandExamples code={gym.code} ink={darkFill} accent={accent} />}
       <p role="status" aria-live="polite" className={status ? 'mt-2 text-sm leading-relaxed text-slate-950' : 'sr-only'}>
         {status}
       </p>

@@ -10,12 +10,12 @@ import { renderToStaticMarkup } from 'react-dom/server';
 // Render the actual route tree, isolating page bodies and service calls.
 const require = createRequire(import.meta.url);
 const source = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
-  .replace('import.meta.env.DEV', 'false')
+  .replaceAll('import.meta.env.DEV', 'development')
   .replace(/lazy\(\(\) => import\("([^"]+)"\)\)/g, 'require("$1").default');
 const { outputText } = ts.transpileModule(source, {compilerOptions: {
   jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022,
 }});
-function render(path, state = {}) {
+function render(path, state = {}, development = false) {
   const exports = {};
   function dependency(name) {
     if (name === 'react-router-dom') return {
@@ -29,12 +29,23 @@ function render(path, state = {}) {
     if (name.startsWith('@/components/')) return {
       Toaster: () => null, AccountBar: () => null, PageBoundary: React.Fragment, TooltipProvider: React.Fragment,
     };
-    if (name.startsWith('./pages/')) return {default: ({solo,readOnly}) => (solo || readOnly ? 'public ' : '') + name};
+    if (name.startsWith('./pages/')) return {default: ({solo,readOnly,assetsPage}) =>
+      (solo || readOnly ? 'public ' : '') + name + (assetsPage ? ' assets' : '')};
     return require(name);
   }
-  new Function('exports','require',outputText)(exports,dependency);
+  new Function('exports','require','development',outputText)(exports,dependency,development);
   return renderToStaticMarkup(React.createElement(exports.default)).replace(/<[^>]+>/g, '');
 }
+
+test('the kit assets preview stays read-only and separate from the admin assets route', () => {
+  for (const state of [{}, { isAdmin: true }]) {
+    assert.equal(render('/kit/TEST/assets', state, true), 'public ./pages/GymProfile assets');
+    assert.equal(render('/kit/TEST', state, true), 'public ./pages/GymProfile');
+    assert.match(render('/kit/TEST/assets', state), /NotFound/);
+  }
+  assert.match(render('/assets', {}, true), /NotFound/);
+  assert.equal(render('/assets', {isAdmin: true}, true), './pages/Themes');
+});
 
 test('production visitors and ordinary accounts see only public routes', () => {
   for (const state of [{}, {user: {id: 'ordinary'}, isAdmin: false}]) {

@@ -1,8 +1,8 @@
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import { X } from 'lucide-react';
+import { Check, Copy, X } from 'lucide-react';
 import { contrast } from '@/lib/shade';
 import { copyText } from '@/lib/copyText';
 
@@ -10,10 +10,11 @@ interface ColorSwatchProps {
   color: string;
   label?: string;
   size?: 'sm' | 'md' | 'lg';
-  layout?: 'row' | 'cell';
+  layout?: 'row' | 'cell' | 'palette';
   showControls?: boolean;
   onEdit?: () => void;
   onDelete?: () => void;
+  onCopyBlocked?: (text: string) => void;
   editMode?: boolean;
   compact?: boolean;
   className?: string;
@@ -27,11 +28,14 @@ export const ColorSwatch = ({
   showControls = false, 
   onEdit, 
   onDelete,
+  onCopyBlocked,
   editMode = false,
   compact = false,
   className 
 }: ColorSwatchProps) => {
-  const [copied, setCopied] = useState<string | null>(null);
+  const [copied, setCopied] = useState<'hash' | 'hex' | null>(null);
+  const resetCopy = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => clearTimeout(resetCopy.current), []);
   const { toast } = useToast();
 
   const sizes = {
@@ -43,11 +47,15 @@ export const ColorSwatch = ({
   const copyColor = (colorCode: string, includeHash: boolean = true) => {
     const textToCopy = includeHash ? colorCode : colorCode.replace('#', '');
     copyText(textToCopy).then(ok => {
-      if (!ok) { toast({ description: 'Your browser blocked copying. Select the HEX code to copy it.', variant: 'destructive' }); return; }
-      const message = includeHash ? 'Copied with #!' : 'Copied HEX!';
+      if (!ok) {
+        if (onCopyBlocked) onCopyBlocked(textToCopy);
+        else toast({ description: 'Your browser blocked copying. Select the HEX code to copy it.', variant: 'destructive' });
+        return;
+      }
       setCopied(includeHash ? 'hash' : 'hex');
-      toast({ description: message, duration: 2000 });
-      setTimeout(() => setCopied(null), 2000);
+      if (layout !== 'palette') toast({ description: `Copied ${textToCopy}`, duration: 2000 });
+      clearTimeout(resetCopy.current);
+      resetCopy.current = setTimeout(() => setCopied(null), 1600);
     });
   };
 
@@ -172,10 +180,26 @@ export const ColorSwatch = ({
     );
   }
 
-  // Original row layout
+  if (layout === 'palette') {
+    const Icon = copied ? Check : Copy;
+    return (
+      <button type="button" className={className} data-color-swatch data-copied={copied || undefined}
+        aria-label={`Copy ${label || 'color'} ${color}`} onClick={() => copyColor(color)}>
+        <span data-color-label style={{ backgroundColor: color, color: contrast(color, '#FFFFFF') >= 4.5 ? '#fff' : '#000' }}>
+          <code aria-hidden="true">{color}</code>
+        </span>
+        {showControls && (
+          <span data-color-copy aria-live="polite">
+            <Icon aria-hidden="true" />{copied ? 'Copied' : 'Copy'}
+          </span>
+        )}
+      </button>
+    );
+  }
+
   return (
     <div data-color-swatch className={cn("flex items-center gap-2 relative", className)}>
-      <div 
+      <div
         className={cn(
           "rounded-xl flex-shrink-0 cursor-pointer transition-smooth hover:scale-105",
           sizes[size],
@@ -208,6 +232,8 @@ export const ColorSwatch = ({
       {showControls && (
         <div data-color-controls className="flex gap-1.5">
           <button
+            type="button" aria-label={`Copy ${color} with #`}
+            data-copied={copied === 'hash' || undefined}
             onClick={() => copyColor(color, true)}
             className={cn(
               "px-3 py-1.5 h-9 text-xs font-bold rounded-lg transition-all duration-150 active:translate-y-[1px]",
@@ -216,7 +242,7 @@ export const ColorSwatch = ({
                 : "text-foreground"
             )}
             style={{
-              background: copied === 'hash' 
+              background: copied === 'hash'
                 ? color
                 : 'linear-gradient(to bottom, #ffffff, #e0e0e0)',
               color: copied === 'hash' ? (contrast(color, '#FFFFFF') >= 4.5 ? '#FFFFFF' : '#111111') : undefined,
@@ -225,11 +251,13 @@ export const ColorSwatch = ({
                 ? `0 3px 6px ${color}55, inset 0 1px 0 rgba(255,255,255,0.3)`
                 : '0 3px 6px rgba(0,0,0,0.15), 0 1px 2px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(0,0,0,0.08)',
             }}
-            title="Copy with #"
+            title={`Copy with # (${color})`}
           >
             #
           </button>
           <button
+            type="button" aria-label={`Copy ${color} without #`} data-copy-format="hex"
+            data-copied={copied === 'hex' || undefined}
             onClick={() => copyColor(color, false)}
             className={cn(
               "px-3 py-1.5 h-9 text-xs font-bold rounded-lg transition-all duration-150 active:translate-y-[1px]",
@@ -238,7 +266,7 @@ export const ColorSwatch = ({
                 : "text-foreground"
             )}
             style={{
-              background: copied === 'hex' 
+              background: copied === 'hex'
                 ? color
                 : 'linear-gradient(to bottom, #ffffff, #e0e0e0)',
               color: copied === 'hex' ? (contrast(color, '#FFFFFF') >= 4.5 ? '#FFFFFF' : '#111111') : undefined,
@@ -247,7 +275,7 @@ export const ColorSwatch = ({
                 ? `0 3px 6px ${color}55, inset 0 1px 0 rgba(255,255,255,0.3)`
                 : '0 3px 6px rgba(0,0,0,0.15), 0 1px 2px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(0,0,0,0.08)',
             }}
-            title="Copy without #"
+            title={`Copy without # (${color.replace(/^#/, '')})`}
           >
             HEX
           </button>

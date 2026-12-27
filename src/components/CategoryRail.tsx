@@ -17,7 +17,7 @@ interface CategoryRailProps {
   onToggleSelection: () => void;
   /** A share link must not offer a way back into the rest of the app. */
   solo?: boolean;
-  sections?: { id: string; label: string; count?: number }[];
+  sections?: { id: string; label: string; count?: number; open?: () => void }[];
 }
 
 /**
@@ -79,6 +79,7 @@ export const CategoryRail = ({
         boxShadow: "0 20px 60px rgba(0,0,0,0.30), 0 8px 20px rgba(0,0,0,0.20)",
       }}
     >
+      {sections.length > 0 && <>
       <div
         className="mb-3 px-1 text-[15px] font-extrabold"
         style={{ color: ink }}
@@ -88,13 +89,14 @@ export const CategoryRail = ({
 
       <nav aria-label="Kit sections" className="mb-3 grid grid-cols-2 gap-2 pb-2">
         {sections.map(section => <button key={section.id} type="button"
-          onClick={() => scrollToSection(section.id)}
+          onClick={section.open ?? (() => scrollToSection(section.id))}
           className="flex min-h-10 cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-[15px] font-bold shadow-md transition-[filter] hover:brightness-125"
           style={{ background: ink, color: '#FFFFFF', gridColumn: section.count !== undefined ? '1 / -1' : undefined }}>
           <span>{section.label}</span>
           {section.count !== undefined && <span className="rounded-full bg-white px-2 text-[13px]" style={{ color: ink }}>{section.count}</span>}
         </button>)}
       </nav>
+      </>}
 
       <div className="mb-2 px-1 text-[15px] font-bold" style={{ color: ink }}>Logos</div>
 

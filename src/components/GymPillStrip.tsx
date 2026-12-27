@@ -16,6 +16,7 @@ interface GymPillStripProps {
    * sense for her (home, sign in, settings, review) are not drawn at all.
    */
   readOnly?: boolean;
+  browseKit?: (code: string) => void;
 }
 
 const SHELL = "#161C24";
@@ -50,6 +51,7 @@ export const GymPillStrip = ({
   onToggleGymSelection,
   onScrollToGym,
   readOnly = false,
+  browseKit,
 }: GymPillStripProps) => {
   const { data: gyms = [] } = useGyms();
   const { isAdmin } = useAuth();
@@ -58,6 +60,7 @@ export const GymPillStrip = ({
   const { gymCode: activeGymCode } = useParams<{ gymCode: string }>();
 
   const isDashboard = location.pathname === "/" || location.pathname === "/kits";
+  const inert = readOnly && !isDashboard && !browseKit;
 
   // Publish this strip's real height so the bar below can pin directly under
   // it. A hardcoded offset breaks the moment the tiles change size.
@@ -88,6 +91,7 @@ export const GymPillStrip = ({
   }, [activeGymCode, gyms.length]);
 
   const handlePillClick = (gymCode: string) => {
+    if (browseKit) return browseKit(gymCode);
     if (isDashboard && onToggleGymSelection) {
       onToggleGymSelection(gymCode);
     } else if (!readOnly) {
@@ -97,6 +101,7 @@ export const GymPillStrip = ({
 
   const handleCodeClick = (e: React.MouseEvent, gymCode: string) => {
     e.stopPropagation();
+    if (browseKit) return browseKit(gymCode);
     if (isDashboard && onScrollToGym) {
       onScrollToGym(gymCode);
     } else if (!readOnly) {
@@ -119,11 +124,12 @@ export const GymPillStrip = ({
       aria-label="Gym logos"
       className="sticky top-0 z-50 flex flex-nowrap overflow-x-auto items-center justify-start gap-x-2 gap-y-2 px-4 py-3 sm:flex-wrap sm:overflow-visible sm:justify-center"
       style={{
+        "--gym-count": gyms.length,
         background: `linear-gradient(180deg, #1B222B 0%, ${SHELL} 60%, #10151B 100%)`,
         borderBottom: "1px solid #0A0E13",
         boxShadow:
           "0 14px 28px -12px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255,255,255,0.07)",
-      }}
+      } as React.CSSProperties}
     >
       {/* Say what this row IS, at a size that can actually be read. */}
       {isDashboard && (
@@ -206,17 +212,16 @@ export const GymPillStrip = ({
         const logoUrl = mainLogo?.file_url || gym.logos[0]?.file_url;
 
         return (
-          <div key={gym.id} data-active-gym={isSelected} className="group flex min-w-[54px] flex-[0_0_54px] flex-col items-stretch gap-1 sm:flex-1"
-            style={{ maxWidth: 76 }}>
+          <div key={gym.id} data-active-gym={isSelected} className="group flex min-w-[54px] max-w-[76px] flex-[0_0_54px] flex-col items-stretch gap-1 sm:flex-1">
             {/* Logo tile — click to select */}
             <button
               onClick={() => handlePillClick(gym.code)}
               // Inert on a share link, and it must look inert: a button that
               // does nothing when pressed is worse than one that is clearly
               // not for pressing.
-              disabled={readOnly && !isDashboard}
+              disabled={inert}
               title={
-                readOnly && !isDashboard
+                inert
                   ? gym.name
                   : isDashboard
                     ? `${isSelected ? "Deselect" : "Select"} ${gym.name}`
@@ -224,7 +229,7 @@ export const GymPillStrip = ({
               }
               className={cn(
                 "relative flex items-center justify-center rounded-lg px-1.5 py-1",
-                readOnly && !isDashboard ? "cursor-default" : "cursor-pointer active:translate-y-[2px]"
+                inert ? "cursor-default" : "cursor-pointer active:translate-y-[2px]"
               )}
               style={{
                 height: "clamp(40px, 4.2vw, 56px)",
@@ -266,11 +271,11 @@ export const GymPillStrip = ({
             {/* Code label — click to jump to that gym */}
             <button
               onClick={(e) => handleCodeClick(e, gym.code)}
-              disabled={readOnly && !isDashboard}
-              title={readOnly && !isDashboard ? gym.name : isDashboard ? `Scroll to ${gym.code}` : `Go to ${gym.code}`}
+              disabled={inert}
+              title={inert ? gym.name : isDashboard ? `Scroll to ${gym.code}` : `Go to ${gym.code}`}
               className={cn(
                 "rounded-full py-1 text-center text-[15px] font-extrabold leading-none tracking-[0.05em] transition-transform duration-150",
-                readOnly && !isDashboard ? "cursor-default" : "cursor-pointer hover:scale-105"
+                inert ? "cursor-default" : "cursor-pointer hover:scale-105"
               )}
               style={{
                 // Always filled. The halo on the tile above already says what is

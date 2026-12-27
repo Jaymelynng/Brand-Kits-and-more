@@ -13,7 +13,134 @@ const orderSource = readFileSync(new URL('../src/lib/logoOrder.ts', import.meta.
 const orderModule = ts.transpileModule(orderSource, { compilerOptions: {
   module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022,
 } });
-const { logosForGallery, logoCategoryLabel, logoOrderViews, mergeLogoOrder } = await import('data:text/javascript,' + encodeURIComponent(orderModule.outputText));
+const { logosForGallery, logoCategoryLabel, logoOrderViews, mergeLogoOrder, isActiveLogo } = await import('data:text/javascript,' + encodeURIComponent(orderModule.outputText));
+
+const studio = {};
+const studioCode = ts.transpileModule(readFileSync(new URL('../src/lib/logoStudio.ts', import.meta.url), 'utf8'), {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+});
+new Function('exports', 'require', studioCode.outputText)(studio, name => {
+  if (name === './logoOrder') return { isActiveLogo };
+  if (name === './logoGallery') return { logoTitles };
+  throw new Error('Unexpected studio dependency ' + name);
+});
+
+test('logo sheets fit TIG on a laptop, preserve touch targets and adapt to category size', () => {
+  const cols = studio.logoColumns(43, 1140, 395, 9);
+  assert.equal(cols, 9);
+  assert.equal(Math.ceil(43 / cols), 5);
+  assert.equal(studio.logoColumns(10, 1140, 395, 9), 5);
+  assert.equal(studio.logoColumns(43, 350, 420, 6), 6);
+  assert.equal(studio.logoColumns(1, 800, 600, 8), 1);
+  assert.equal(studio.logoColumns(43, 0, 0, 0), 1);
+});
+
+test('style stacks preserve the original filing, unique artwork and saved order', () => {
+  const titles = ['Raised circle badge', 'Brush lettering on navy', 'Thin outline', 'Blue glow',
+    'Textured block on navy', 'Circle plus ring', 'Shadow sticker', 'Claw strike', 'White vector'];
+  const items = titles.map((title, i) => ({
+    key:String(i), title, logo:{}, tags:[], groups:[i===7?'Animation':'Variations'], format:i===8?'SVG':'PNG',
+  }));
+  const unchanged = JSON.stringify(items);
+  const shelves = studio.styleShelves(items);
+  const inShelf = name => shelves.find(s=>s.name===name).files.map(f=>f.key);
+  assert.deepEqual(inShelf('Raised & layered'), ['0','4']);
+  assert.deepEqual(inShelf('Glow & shadow'), ['3','6']);
+  assert.deepEqual(inShelf('Themes & motion'), ['7']);
+  assert.deepEqual(inShelf('Vectors'), ['8']);
+  assert.deepEqual(inShelf('Lettering'), ['1']);
+  assert.deepEqual(shelves.flatMap(s=>s.files.map(a=>a.key)).sort(), items.map(a=>a.key));
+  assert.equal(JSON.stringify(items),unchanged);
+});
+
+test('bulk picks can add several files per gym, then deselect only the filtered files', () => {
+  const a = {key:'TIG|brush'}, b = {key:'TIG|circle'}, c = {key:'PLG|circle'};
+  const first = studio.toggleArtwork([], [a,b]);
+  const both = studio.toggleArtwork(first, [b,c,c]);
+  assert.deepEqual(both,[a.key,b.key,c.key]);
+  assert.deepEqual(studio.toggleArtwork(both,[b,c]),[a.key]);
+  assert.deepEqual(studio.toggleArtwork(both,[]),both);
+  assert.deepEqual(first,[a.key,b.key]);
+});
+
+test('all logos keeps primary files first, category order stable and email as a filter', () => {
+  const items = [
+    {key:'a',groups:['Animation']}, {key:'b',groups:['Variations','Email logos']},
+    {key:'c',groups:['Variations','Primary logos']}, {key:'d',groups:['Variations']},
+  ];
+  const ordered = studio.byCollection(items, ['Primary logos','Variations','Email logos','Animation']);
+  assert.deepEqual(ordered.map(a => a.key), ['c','b','d','a']);
+  assert.deepEqual(items.map(a => a.key), ['a','b','c','d']);
+});
+
+test('email browsing uses the saved tag, preserving original groups and unique active files', () => {
+  const file = (id, variant, tags = []) => ({ id, variant, tags, filename: id + '.png', file_url: id + '.png' });
+  const items = studio.activeArtwork({id:'example',code:'TEST',logos:[
+    file('one','Primary logos',['Email size']), file('two','Variations',['Email size']),
+    file('two','Variations',['Email size']), file('email-1200x400','Variations'),
+    file('old','Retired',['Email size']), file('private','Needs review',['Email size']),
+  ]});
+  assert.deepEqual(items.filter(a => studio.inGroup(a, studio.EMAIL, [])).map(a => a.logo.id), ['one', 'two']);
+  assert.equal(items.length, 3);
+  assert.ok(studio.inGroup(items[0], studio.PRIMARY, []));
+  assert.ok(studio.inGroup(items[1], 'Variations', []));
+  assert.equal(items[1].groups.filter(g => g === studio.EMAIL).length, 1);
+});
+
+test('the artwork name and the recommended background stay separate for each exact file', () => {
+  const gym = { id: 'sample', code: 'EX', logos: [
+    { id: '1', variant: 'Primary logos', filename: 'EX - Dark backgrounds - Transparent.png', file_url: 'first.png' },
+    { id: '2', variant: 'Primary logos', filename: 'EX - Light backgrounds - Transparent.png', file_url: 'second.png' },
+    { id: '3', variant: 'Primary logos', filename: 'EX - Circle.png', file_url: 'third.png' },
+  ] };
+  const presentation = {
+    logoRoles: { dark: 'first.png', light: 'second.png' },
+    logoLabels: { dark: 'Orange lettering', light: 'Navy lettering' },
+  };
+  const items = studio.activeArtwork(gym, presentation);
+  assert.deepEqual(items.map(a => a.title), ['Orange lettering', 'Navy lettering', 'Circle']);
+  assert.ok(studio.matchesArt(items[0], 'orange lettering', ''));
+  assert.ok(studio.matchesArt(items[0], 'dark backgrounds', ''));
+  assert.equal(items[0].logo.filename, 'EX - Dark backgrounds - Transparent.png');
+  assert.equal(studio.activeArtwork(gym)[0].title, 'Dark backgrounds · Transparent');
+});
+
+test('studio keeps active categories and order while grouping shared originals within each gym', () => {
+  const logos = ['Primary logos', 'Variations', 'Retired', 'Needs review', 'Variations'].map((variant, i) => ({
+    id: String(i), variant, filename: 'Sample ' + i + '.png', file_url: (i === 1 ? '0' : i) + '.png',
+    tags: i === 1 ? ['Wide', 'Raised'] : [], has_alpha: false,
+  }));
+  const items = studio.activeArtwork({ id: 'left', code: 'TEST', logos });
+  const other = studio.activeArtwork({ id: 'right', code: 'TEST', logos });
+  assert.deepEqual(items.map(a => a.logo.id), ['0', '4']);
+  assert.deepEqual(items[0].groups, ['Primary logos', 'Variations']);
+  assert.equal(items.filter(a => studio.inGroup(a, studio.ALL, [])).length, 2);
+  assert.ok(studio.matchesArt(items[0], 'raised sample', 'Wide'));
+  assert.ok(!studio.matchesArt(items[0], '', 'Transparent'));
+  assert.ok(studio.inGroup(items[0], studio.FAVORITES, [items[0].key]));
+  assert.ok(!studio.inGroup(other[0], studio.FAVORITES, [items[0].key]));
+  assert.equal(studio.stepArt(items, items[0].key, -1), items[1]);
+  assert.equal(studio.stepArt(items, items[1].key, 1), items[0]);
+  assert.deepEqual(logos[0].tags, []);
+});
+
+test('studio exports fit each preset without cropping or stretching and reject invalid sizes', () => {
+  for (const size of Object.values(studio.sizes)) {
+    assert.equal(studio.validation(size), '');
+    for (const align of ['Left', 'Center', 'Right']) {
+      for (const [w, h] of [[4000, 200], [300, 300], [770, 1420]]) {
+        const box = studio.placement({ ...size, align }, w, h);
+        assert.ok(Math.abs(box.w / box.h - w / h) < 1e-6);
+        assert.ok(box.x >= size.padding - 1e-6 && box.y >= size.padding - 1e-6);
+        assert.ok(box.x + box.w <= size.width - size.padding + 1e-6);
+        assert.ok(box.y + box.h <= size.height - size.padding + 1e-6);
+      }
+    }
+  }
+  for (const patch of [{width: 0}, {width: NaN}, {height: 4097}, {padding: -1}, {padding: 150}]) {
+    assert.ok(studio.validation({ width: 500, height: 300, padding: 0, ...patch }));
+  }
+});
 
 test('logo tools open on primary, uploaded category, or the exact gallery results in saved order', () => {
   const all = ['Primary logos', 'Variations', 'Retired', 'Primary logos', 'Variations', 'Needs review']

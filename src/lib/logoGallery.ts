@@ -1,4 +1,5 @@
 import type { GymLogo } from "@/hooks/useGyms";
+import type { BrandPresentation } from "./brandExamples";
 
 // null is the opening view. [] is an explicit choice of All logos.
 export function galleryCategories(
@@ -8,7 +9,15 @@ export function galleryCategories(
 }
 
 // Presentation only. Keep the original filenames for downloads and editing.
-export function logoTitles(code: string, logos: GymLogo[]): Map<string, string> {
+export function logoTitles(code: string, logos: GymLogo[], presentation?: BrandPresentation): Map<string, string> {
+  // A color recommendation describes the design underneath the logo. Name the
+  // artwork itself when the gym has supplied a label for that exact file.
+  const labels = new Map<string, string>();
+  for (const role of Object.keys(presentation?.logoLabels ?? {}) as (keyof BrandPresentation['logoRoles'])[]) {
+    const url = presentation?.logoRoles[role];
+    const label = presentation?.logoLabels?.[role];
+    if (url && label) labels.set(url, label);
+  }
   const singlePrimary = logos.filter(l => l.variant === 'Primary logos').length === 1;
   const titles = new Map<string, string>();
   const counts = new Map<string, number>();
@@ -26,9 +35,9 @@ export function logoTitles(code: string, logos: GymLogo[]): Map<string, string> 
       .replace(/\b3d\b/gi, '3D')
       .replace(/^Circle · (.+?) with shadow$/i, '$1 circle with shadow')
       .replace(/^Horizontal · (.+)$/i, '$1 · Horizontal');
-    const title = singlePrimary && logo.variant === 'Primary logos'
+    const title = labels.get(logo.file_url) ?? (singlePrimary && logo.variant === 'Primary logos'
       ? 'Primary logo'
-      : label.charAt(0).toUpperCase() + label.slice(1) || 'Logo';
+      : label.charAt(0).toUpperCase() + label.slice(1) || 'Logo');
     titles.set(logo.id, title);
     counts.set(title, (counts.get(title) ?? 0) + 1);
   }

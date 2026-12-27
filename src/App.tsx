@@ -49,6 +49,7 @@ const App = () => (
               <Route path="/auth" element={<Login />} />
               <Route path="/kit/:gymCode/variations" element={<VariationGallery solo />} />
               <Route path="/kit/:gymCode/variations/:gallerySlug" element={<VariationGallery solo />} />
+              {import.meta.env.DEV && <Route path="/kit/:gymCode/assets" element={<GymProfile solo assetsPage />} />}
               {/* Public share link: visible gym-logo strip, no editing or routes out. */}
               <Route path="/kit/:gymCode" element={<GymProfile solo />} />
               <Route path="/" element={<Index />} />

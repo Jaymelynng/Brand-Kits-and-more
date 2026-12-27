@@ -5,6 +5,8 @@ interface LogoMediaProps {
   alt: string;
   className?: string;
   onContrast?: (preferDark: boolean) => void;
+  onReady?: () => void;
+  onUnavailable?: () => void;
 }
 
 /** Files an <img> cannot show. */
@@ -39,7 +41,7 @@ function prefersDarkPreview(img: HTMLImageElement): boolean {
  * row pointing at it - rendered as an empty card. A GIF happens to work in
  * an <img>; an MP4 never does.
  */
-export const LogoMedia = ({ url, alt, className, onContrast }: LogoMediaProps) => {
+export const LogoMedia = ({ url, alt, className, onContrast, onReady, onUnavailable }: LogoMediaProps) => {
   const [corsFailedUrl, setCorsFailedUrl] = useState<string | null>(null);
   if (VIDEO.test(url)) {
     return (
@@ -52,6 +54,8 @@ export const LogoMedia = ({ url, alt, className, onContrast }: LogoMediaProps) =
         loop
         muted
         playsInline
+        onLoadedData={onReady}
+        onError={onUnavailable}
         aria-label={alt}
       />
     );
@@ -67,8 +71,10 @@ export const LogoMedia = ({ url, alt, className, onContrast }: LogoMediaProps) =
       onError={() => {
         // External hosts may deny canvas access; still show the original image.
         if (onContrast && corsFailedUrl !== url) setCorsFailedUrl(url);
+        else onUnavailable?.();
       }}
       onLoad={(event) => {
+        onReady?.();
         if (!onContrast) return;
         try {
           let preferDark = contrastByUrl.get(url);

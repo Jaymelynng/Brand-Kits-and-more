@@ -5,7 +5,13 @@ import { contrast, describeColor, readableOn, tint } from './shade';
 import { elementCollectionName } from './brandElements';
 
 /** A visual usage guide. The complete original-file catalog belongs in the ZIP. */
-export async function createBrandGuide(kit: BrandKit): Promise<Blob> {
+export async function createBrandGuide(kit: BrandKit, onProgress?: (message: string) => void): Promise<Blob> {
+  // PDF image encoding runs on the main thread. Let the browser paint between batches.
+  const nextSection = async (section: string) => {
+    onProgress?.(`PDF · ${section}…`);
+    await new Promise<void>(resolve => window.setTimeout(resolve, 0));
+  };
+  await nextSection('Cover');
   const elementCollection = elementCollectionName(kit.elements.map(item => item.element));
   const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4', compress: true, putOnlyUsedFonts: true });
   const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
@@ -41,7 +47,7 @@ export async function createBrandGuide(kit: BrandKit): Promise<Blob> {
     if (!asset?.preview || !asset.width || !asset.height) return;
     const ratio = Math.min(w / asset.width, h / asset.height), dw = asset.width * ratio, dh = asset.height * ratio;
     const bytes = photoBytes.get(asset.sha256);
-    doc.addImage(bytes || asset.preview, bytes ? 'JPEG' : 'PNG', x + (w - dw) / 2, y + (h - dh) / 2, dw, dh, asset.sha256, 'SLOW');
+    doc.addImage(bytes || asset.preview, bytes ? 'JPEG' : 'PNG', x + (w - dw) / 2, y + (h - dh) / 2, dw, dh, asset.sha256, 'FAST');
     if ('logo' in asset) doc.link(x + (w - dw) / 2, y + (h - dh) / 2, dw, dh, { url: asset.logo.file_url });
     if ('element' in asset && !asset.element.svg_data.trimStart().startsWith('<')) {
       doc.link(x + (w - dw) / 2, y + (h - dh) / 2, dw, dh, { url: new URL(asset.element.svg_data, kit.url).href });
@@ -81,6 +87,7 @@ export async function createBrandGuide(kit: BrandKit): Promise<Blob> {
   text(['Identity', 'Color', ...(kit.pairings.length ? ['Type'] : []), ...(kit.elements.length ? [elementCollection] : []), ...(kit.examples.length ? ['Brand in use'] : [])].join('  /  '), M, 535, 13, '#FFFFFF');
 
   // 2. Explicit placement roles prevent a dark-background logo appearing on white.
+  await nextSection('Logos');
   const curated = [
     { asset: role('dark'), label: 'On dark backgrounds', ground: ink, copy: 'Full color with room around the mark.' },
     { asset: role('light'), label: 'On light backgrounds', ground: '#FFFFFF', copy: 'Keep the outline and lettering distinct.' },
@@ -105,6 +112,7 @@ export async function createBrandGuide(kit: BrandKit): Promise<Blob> {
 
   const vectors = kit.logos.filter(l => l.format === 'SVG');
   for (let offset = 0; offset < vectors.length; offset += 4) {
+    await nextSection('Vector logos');
     title('01 / THE IDENTITY', 'Scalable logo files' + (offset ? ' / continued' : ''), 'SVG artwork stays sharp when resized. Click a logo to open its vector file.');
     const batch = vectors.slice(offset, offset + 4), spacious = batch.length <= 2;
     batch.forEach((asset, i) => {
@@ -124,6 +132,7 @@ export async function createBrandGuide(kit: BrandKit): Promise<Blob> {
     if (!email.some(a => a.sha256 === l.sha256)) email.push(l);
   }
   if (email.length) {
+  await nextSection('Email logos');
   title('02 / COMPACT PLACEMENTS', 'Email treatments', 'Circles, cards and shadow. Choose a treatment that suits the composition.');
   const ew = (CW - 20 * (email.length - 1)) / email.length;
   email.forEach((asset, i) => {
@@ -188,6 +197,7 @@ export async function createBrandGuide(kit: BrandKit): Promise<Blob> {
   const selected = (kit.presentation?.featuredGraphics || []).map(name => dividers.find(e => e.element.display_name === name)).filter((e): e is KitElement => !!e);
   const graphics = (selected.length ? selected : dividers).slice(0, 2);
   if (graphics.length) {
+    await nextSection('Dividers');
     title(`05 / ${elementCollectionName(graphics.map(item => item.element)).toUpperCase()}`, 'Let the divider do a job', 'Use a transition to connect two sections, then leave the reading area calm.');
     for (const [i, e] of graphics.entries()) {
       const x = M + i * (cardW + 20), y = 150, width = cardW - 2;
@@ -220,6 +230,7 @@ export async function createBrandGuide(kit: BrandKit): Promise<Blob> {
   ];
   for (const group of graphicGroups) {
     for (let offset = 0; offset < group.items.length; offset += 4) {
+      await nextSection(`${group.name} · ${Math.min(offset + 4, group.items.length)} of ${group.items.length}`);
       title('05 / GRAPHICS', group.name + (offset ? ' / continued' : ''), 'Reusable artwork for email and social designs. Click an image to open its original.');
       group.items.slice(offset, offset + 4).forEach((asset, i) => {
         const x = M + i % 2 * (cardW + 20), y = 148 + Math.floor(i / 2) * 191;
@@ -232,6 +243,7 @@ export async function createBrandGuide(kit: BrandKit): Promise<Blob> {
   }
 
   // Campaign provenance remains in the downloadable manifest.
+  if (kit.examples.length) await nextSection('Brand in use');
   kit.examples.forEach(({ example: e, ...asset }) => {
     title('06 / BRAND IN USE', e.title, e.description);
     image({ example: e, ...asset }, M, 145, 335, 386);
@@ -280,5 +292,6 @@ export async function createBrandGuide(kit: BrandKit): Promise<Blob> {
     text(`${kit.gym.name} / Brand guide`, M, H - 14, 11, color);
     text(`${String(i).padStart(2, '0')} / ${count}`, W - M - 65, H - 14, 11, color, 65);
   }
+  await nextSection('Finishing guide');
   return doc.output('blob');
 }

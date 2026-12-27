@@ -16,6 +16,13 @@ const gyms = [
   ] },
 ];
 
+test('overview copies the same ordered hex codes with or without a gym heading', () => {
+  const gym = gyms[0];
+  const codes = '#123456\n#FFFFFF';
+  assert.equal(buildCopyText([gym], 'colors', 'named'), `First Gym (FIRST):\n${codes}`);
+  assert.equal(buildCopyText([gym], 'colors', 'bare'), codes);
+});
+
 test('multi-gym colors retain names and codes beside each palette', () => {
   assert.equal(buildCopyText(gyms, 'colors', 'named'), 'First Gym (FIRST):\n#123456\n#FFFFFF\n\nSecond Gym (SECOND):\n#ABCDEF');
 });

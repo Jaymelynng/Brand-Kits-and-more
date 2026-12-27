@@ -434,7 +434,7 @@ All colors MUST be HSL.
   .gym-profile .primary-logo-actions > button { height: 44px; }
   .gym-profile [data-font-specimen] { padding-block: 0; }
   .gym-profile .font-specimen-header { gap: 6px; }
-  .gym-profile #logo-gallery > div { padding: 12px; }
+  .gym-profile #logo-gallery:not(.lw) > div { padding: 12px; }
   .gym-profile #logo-gallery h3 { font-size: 21px; line-height: 1.3; }
   .gym-profile .kit-gallery-tools { width: 100%; gap: 8px; }
   .gym-profile .kit-gallery-tools > button { height: 44px; font-size: 15px; }
@@ -501,3 +501,16 @@ All colors MUST be HSL.
 .app-view .sticky.top-0 { top: var(--account-bar-height); }
 .app-view .gym-profile-navigation > .sticky { position: static; }
 .app-view .admin-shell { height: calc(100dvh - var(--account-bar-height)); }
+
+/* Kit navigation and all preview views share one set of content edges.
+   Percentage widths follow the available page area, including any scrollbar. */
+[data-kit-preview], [data-kit-view], .kit-preview-shell {
+  --kit-inset: max(clamp(12px, 1.6vw, 32px), (100% - 2096px) / 2);
+}
+.gym-profile[data-kit-view] :is(.kit-intro, .kit-library),
+.asset-page[data-kit-view] [data-brand-elements] {
+  margin-inline: var(--kit-inset);
+  padding-inline: 0;
+  width: auto;
+  max-width: none;
+}

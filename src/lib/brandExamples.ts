@@ -19,6 +19,7 @@ export interface BrandPresentation {
   };
   heroPoster?: { videoUrl: string; image: string; timeSeconds: number; sha256: string };
   logoRoles: Partial<Record<'circle' | 'dark' | 'light' | 'white' | 'black' | 'ring' | 'square' | 'glow' | 'holiday', string>>;
+  logoLabels?: Partial<Record<keyof BrandPresentation['logoRoles'], string>>;
   featuredGraphics: string[];
   usageNotes?: Record<string, string>;
   vectorNote?: string;
@@ -58,8 +59,8 @@ export function logoUsage(code: string, url: string): string | undefined {
     circle: 'Email headers, signatures & profile images',
     ring: 'Framed badges & profile images',
     square: 'Square layouts & social tiles',
-    dark: 'For dark backgrounds',
-    light: 'For light backgrounds',
+    dark: 'Use this logo on a dark background.',
+    light: 'Use this logo on a light background.',
     white: 'One-color artwork on dark backgrounds',
     black: 'One-color artwork on light backgrounds',
     glow: 'Glow treatments for campaign headers',
