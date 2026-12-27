@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+<title id="title">Maps — Rowland Ballard Atascocita</title>
+<desc id="desc">Folded map on a raised badge with a transparent background.</desc>
+<defs>
+<linearGradient id="face" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#355378"/><stop offset=".5" stop-color="#1a3c66"/><stop offset="1" stop-color="#112742"/></linearGradient>
+<linearGradient id="band" x1="0" y1="0" x2="0.16" y2="1"><stop offset="0" stop-color="#d97473"/><stop offset="0.17" stop-color="#c52928"/><stop offset="0.56" stop-color="#c52928"/><stop offset="0.8" stop-color="#8a1d1c"/><stop offset="0.99" stop-color="#c52928"/></linearGradient>
+<linearGradient id="lip" x1="0" y1="0" x2="0.12" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.28" stop-color="#739ab9"/><stop offset="0.72" stop-color="#4d677c"/><stop offset="1" stop-color="#739ab9"/></linearGradient>
+<linearGradient id="glint" x1="0" y1="0" x2="0.28" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.54" stop-color="#739ab9"/><stop offset="1" stop-color="#698ca8"/></linearGradient>
+<linearGradient id="frame" x1="0" y1="0" x2="0.28" y2="1"><stop offset="0" stop-color="#163357"/><stop offset="1" stop-color="#0d1e33"/></linearGradient>
+</defs>
+<rect x="72" y="95" width="880" height="880" rx="258" fill="#1a3c66" opacity=".13"/>
+<rect x="72" y="84" width="880" height="880" rx="258" fill="#1a3c66" opacity=".24"/>
+<rect x="72" y="72" width="880" height="880" rx="258" fill="url(#lip)" stroke="url(#frame)" stroke-width="9"/>
+<rect x="93" y="90" width="838" height="838" rx="237" fill="url(#band)"/>
+<rect x="129" y="128" width="766" height="766" rx="201" fill="#112742" opacity=".62"/>
+<rect x="129" y="116" width="766" height="766" rx="201" fill="url(#face)" stroke="url(#glint)" stroke-width="10"/>
+<path d="M163 304 A167 167 0 0 1 330 137 H 694 A167 167 0 0 1 861 304" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".30"/>
+<g fill="#000000" color="#000000" transform="translate(0 4)" opacity=".30"><path d="M 258 389 Q 258 366 276 359 L 412 300 V 677 L 288 731 Q 258 744 258 713 Z M 454 300 L 570 350 V 727 L 454 677 Z M 612 350 L 736 296 Q 766 283 766 314 V 638 Q 766 661 748 668 L 612 727 Z"/></g>
+<g fill="#ffffff" color="#ffffff" transform="translate(0 -9)"><path d="M 258 389 Q 258 366 276 359 L 412 300 V 677 L 288 731 Q 258 744 258 713 Z M 454 300 L 570 350 V 727 L 454 677 Z M 612 350 L 736 296 Q 766 283 766 314 V 638 Q 766 661 748 668 L 612 727 Z"/></g>
+</svg>

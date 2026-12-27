@@ -12,12 +12,48 @@ const { fetchAssetFile, assetFilename, uniqueAssetPath } = await loadPureModule(
 const { readAllPages } = await loadPureModule('../src/lib/queryPages.ts');
 const { publicGraphics, socialDestination } = await loadPureModule('../src/lib/publicGraphics.ts');
 
-test('base logo downloads retain verified bytes and reject a changed file', async () => {
+async function loadWithAssetFiles(path) {
   const compile = source => ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText;
   const dataUrl = source => `data:text/javascript;base64,${Buffer.from(source).toString('base64')}`;
   const assets = dataUrl(compile(await readFile(new URL('../src/lib/assetFiles.ts', import.meta.url), 'utf8')));
-  const source = compile(await readFile(new URL('../src/lib/baseLogoPackage.ts', import.meta.url), 'utf8')).replace("'./assetFiles'", JSON.stringify(assets));
-  const { loadBaseLogoFiles } = await import(dataUrl(source));
+  const source = compile(await readFile(new URL(path, import.meta.url), 'utf8')).replace("'./assetFiles'", JSON.stringify(assets));
+  return import(dataUrl(source));
+}
+
+test('contact downloads and ZIPs use the same two transparent PNGs and original SVG for each gym', async t => {
+  const { elementFilename, contactFiles, loadElementFile, graphicCompanions } = await loadWithAssetFiles('../src/lib/brandElements.ts');
+  const readAsset = url => readFile(new URL('../public' + url, import.meta.url));
+  t.mock.method(globalThis, 'fetch', async url => new Response(await readAsset(url)));
+  for (const code of 'AGA CCP CPF CRR EAG EST HGA MGC OAS PLG RBA RBK SGT TIG'.split(' ')) {
+    for (const slug of ['phone', 'email', 'maps', 'address']) {
+      const stem = code + '_contact-' + slug;
+      const svg_data = '/brand-elements/' + code + '/' + stem + '.svg';
+      const element = { svg_data, display_name: 'Renamed' };
+      const files = contactFiles(element);
+      assert.equal(files.original.name, stem + '.svg');
+      assert.equal(elementFilename(element), files.original.name);
+      const svg = await loadElementFile(element);
+      assert.equal(svg.type, 'image/svg+xml');
+      assert.match(await svg.text(), /<svg .*viewBox="0 0 1024 1024"/);
+      const extras = await graphicCompanions(element, files.original.name, svg);
+      assert.equal(extras.length, 2);
+      for (const [i, size] of [240, 1024].entries()) {
+        assert.equal(extras[i].name, stem + '-' + size + '.png');
+        const bytes = Buffer.from(await extras[i].blob.arrayBuffer());
+        assert.deepEqual(bytes, await readAsset(files.pngs[i].url));
+        assert.equal(bytes.readUInt32BE(16), size);
+        assert.equal(bytes.readUInt32BE(20), size);
+        assert.equal(bytes[25], 6, 'RGBA');
+      }
+    }
+  }
+  for (const svg_data of ['/uploads/phone.svg', '/brand-elements/TIG/MGC_contact-email.svg', '/brand-elements/TIG/TIG_social-facebook.svg']) {
+    assert.equal(contactFiles({ element_type: 'contact', svg_data }), undefined);
+  }
+});
+
+test('base logo downloads retain verified bytes and reject a changed file', async () => {
+  const { loadBaseLogoFiles } = await loadWithAssetFiles('../src/lib/baseLogoPackage.ts');
   const bytes = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0L1 1"/></svg>');
   const digest = Buffer.from(await crypto.subtle.digest('SHA-256', bytes)).toString('hex');
   const pkg = { files: [{ label: 'SVG', filename: 'logo.svg', url: '/logo.svg', bytes: bytes.length, sha256: digest }] };

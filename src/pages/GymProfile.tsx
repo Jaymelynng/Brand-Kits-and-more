@@ -163,13 +163,6 @@ const GymProfile = ({ solo = false, assetsPage = false }: GymProfileProps) => {
     setReturnPoint({ path: kitPath, key: location.key, y: window.scrollY, hash: location.hash });
     navigate(assetPath + location.search, { state: { fromKit: kitPath } });
   };
-  function returnToKit(section?: string) {
-    if (!section && location.state?.fromKit === kitPath) {
-      navigate(-1);
-      return;
-    }
-    navigate(kitPath + location.search + (section ? '#' + section : ''));
-  }
   useLayoutEffect(() => {
     if (!separateAssets || !gym?.id) return;
     const returning = previousScreen.current;
@@ -1368,7 +1361,7 @@ const GymProfile = ({ solo = false, assetsPage = false }: GymProfileProps) => {
         </nav>}
       </div>
       {assetsPage && <main className={assetLibrary ? 'asset-library-page' : 'asset-page'} data-kit-view={preview ? 'assets' : undefined}>
-        <BrandElements gym={gym} isAdmin={false} onBack={returnToKit} sharedNavigation={preview} library={assetLibrary}
+        <BrandElements gym={gym} isAdmin={false} library={assetLibrary}
           onUpload={() => setShowElementUpload(true)}
           onRename={handleRenameElement} onTypeChange={handleUpdateElementType} onDelete={handleDeleteElement}/>
       </main>}
@@ -2535,6 +2528,8 @@ const GymProfile = ({ solo = false, assetsPage = false }: GymProfileProps) => {
                     <SelectItem value="shape">Shape</SelectItem>
                     <SelectItem value="background">Background</SelectItem>
                     <SelectItem value="icon">Icon</SelectItem>
+                    <SelectItem value="social">Social icons</SelectItem>
+                    <SelectItem value="contact">Contact icons</SelectItem>
                     <SelectItem value="other">Other</SelectItem>
                   </SelectContent>
                 </Select>

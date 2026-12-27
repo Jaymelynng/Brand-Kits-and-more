@@ -225,7 +225,8 @@ export async function createBrandGuide(kit: BrandKit, onProgress?: (message: str
   const graphicGroups = [
     { name: 'Icons', items: kit.elements.filter(e => e.element.element_type === 'icon') },
     { name: 'Social icons', items: kit.elements.filter(e => e.element.element_type === 'social') },
-    { name: 'Shapes & social graphics', items: kit.elements.filter(e => !['icon', 'social', 'divider', 'animation'].includes(e.element.element_type)) },
+    { name: 'Contact icons', items: kit.elements.filter(e => e.element.element_type === 'contact') },
+    { name: 'Shapes & social graphics', items: kit.elements.filter(e => !['icon', 'social', 'contact', 'divider', 'animation'].includes(e.element.element_type)) },
     { name: 'Animations', items: kit.elements.filter(e => e.element.element_type === 'animation') },
   ];
   for (const group of graphicGroups) {

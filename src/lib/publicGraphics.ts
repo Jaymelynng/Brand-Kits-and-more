@@ -1,6 +1,7 @@
 import type { GymElement, GymWithColors } from '@/hooks/useGyms';
 
-const essentials = ['Vault', 'Bars', 'Beam', 'Floor', 'Facebook', 'Instagram', 'Messenger'];
+const essentials = ['Vault', 'Bars', 'Beam', 'Floor', 'Facebook', 'Instagram', 'Messenger', 'YouTube', 'TikTok',
+  'Phone', 'Email', 'Maps', 'Address'];
 export function graphicRank(element: GymElement) {
   const index = essentials.indexOf(element.display_name ?? '');
   return index < 0 ? essentials.length : index;
